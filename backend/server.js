@@ -2,6 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { MongoClient } = require('mongodb');
+const ExcelJS = require('exceljs');
 
 const ROOT = __dirname;
 const FRONTEND_DIR = path.resolve(ROOT, '..', 'frontend');
@@ -1296,6 +1297,621 @@ async function getTreasuryTransactions() {
   });
 
   return allList;
+}
+
+/**
+ * Collects and normalizes only Cash and Cash at Bank expenses logged via Bank & Cash.
+ * Excludes inflows, internal contra transfers, dealer payouts, and lorry bhada advances.
+ */
+async function getCashAndBankExpenses({ from = '', to = '', source = 'all', search = '' } = {}) {
+  const overview = await getTreasuryOverview();
+  const txns = await getTreasuryTransactions();
+  const database = await connectDb();
+  const settings = (useLocalStorage
+    ? readJsonFile('settings.json', null)
+    : await database.collection('settings').findOne({ _id: 'app_settings' })) || getDefaultSettings();
+
+  const accountDetailsMap = {};
+  for (const a of (overview.accounts || [])) {
+    const maskedNo = a.accountNumber ? ` (•••• ${String(a.accountNumber).slice(-4)})` : '';
+    accountDetailsMap[String(a.id)] = `${a.accountName}${maskedNo}`;
+  }
+  accountDetailsMap['cash_in_hand'] = 'Cash in Hand';
+
+  const searchTerm = String(search || '').trim().toLowerCase();
+
+  const expenses = txns
+    .filter(t => {
+      if (!t.isManual || t.flow !== 'OUT') return false;
+      if (t.type !== 'CASH_OUT' && t.type !== 'BANK_OUT') return false;
+      const amt = Number(t.outflow || t.amount || 0);
+      if (amt <= 0) return false;
+
+      const isCash = String(t.accountId) === 'cash_in_hand' || t.type === 'CASH_OUT';
+      if (source === 'cash' && !isCash) return false;
+      if (source === 'bank' && isCash) return false;
+      if (source && !['all', 'cash', 'bank'].includes(source) && String(t.accountId) !== String(source)) {
+        return false;
+      }
+
+      if (from && t.date && t.date < from) return false;
+      if (to && t.date && t.date > to) return false;
+
+      if (searchTerm) {
+        const haystack = [
+          t.notes,
+          t.category,
+          t.accountName,
+          t.contactName,
+          t.referenceNo
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(searchTerm)) return false;
+      }
+
+      return true;
+    })
+    .map(t => {
+      const isCash = String(t.accountId) === 'cash_in_hand' || t.type === 'CASH_OUT';
+      const amount = Number(t.outflow || t.amount || 0);
+      const particulars = (t.notes || '').trim() || (t.category || 'Office Expense');
+      const fullParticulars = t.contactName ? `${particulars} (${t.contactName})` : particulars;
+      return {
+        id: t.id,
+        date: t.date || '',
+        time: t.time || '',
+        isCash,
+        mode: isCash ? 'Cash' : 'Cash at Bank',
+        accountId: String(t.accountId || (isCash ? 'cash_in_hand' : '')),
+        accountName: accountDetailsMap[String(t.accountId)] || t.accountName || (isCash ? 'Cash in Hand' : 'Bank Account'),
+        category: t.category || 'Office Expense',
+        particulars: fullParticulars,
+        amount,
+        created: t.created || 0
+      };
+    })
+    .sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.created || 0) - (b.created || 0);
+    });
+
+  return { expenses, settings, accounts: overview.accounts || [] };
+}
+
+function parseIsoDateForExcel(dateStr) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim());
+  if (!match) return dateStr || '';
+  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+}
+
+function formatReadablePeriod(from, to) {
+  const fmt = (d) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || ''));
+    if (!m) return d;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${m[3]}-${months[Number(m[2]) - 1]}-${m[1]}`;
+  };
+  if (from && to) return from === to ? fmt(from) : `${fmt(from)} to ${fmt(to)}`;
+  if (from) return `From ${fmt(from)}`;
+  if (to) return `Up to ${fmt(to)}`;
+  return 'All Time';
+}
+
+/**
+ * Generates an easy-to-read multi-sheet .xlsx workbook for Cash & Cash at Bank expenses.
+ */
+async function buildExpensesExcelWorkbook({ expenses, settings, accounts, from = '', to = '', source = 'all' }) {
+  const workbook = new ExcelJS.Workbook();
+  const companyName = settings?.companyName || 'Al Haseena Exports';
+  const harborLocation = settings?.harborLocation || '';
+  workbook.creator = companyName;
+  workbook.created = new Date();
+
+  const hasDecimals = expenses.some(e => Math.round(e.amount * 100) % 100 !== 0);
+  const currencyFmt = hasDecimals ? '₹#,##0.00' : '₹#,##0';
+
+  const cashExpenses = expenses.filter(e => e.isCash);
+  const bankExpenses = expenses.filter(e => !e.isCash);
+  const cashTotal = cashExpenses.reduce((s, e) => s + e.amount, 0);
+  const bankTotal = bankExpenses.reduce((s, e) => s + e.amount, 0);
+  const grandTotal = cashTotal + bankTotal;
+
+  let sourceLabel = 'Cash & Cash at Bank';
+  if (source === 'cash') sourceLabel = 'Cash Only (Cash in Hand)';
+  else if (source === 'bank') sourceLabel = 'Cash at Bank Only';
+  else if (source && source !== 'all') {
+    const matchedAcc = (accounts || []).find(a => String(a.id) === String(source));
+    if (matchedAcc) sourceLabel = matchedAcc.accountName;
+  }
+
+  const periodLabel = formatReadablePeriod(from, to);
+  const generatedLabel = new Date().toLocaleString('en-IN', {
+    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+  });
+
+  const thinBorder = {
+    top: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+    left: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+    bottom: { style: 'thin', color: { argb: 'FFE2E8F0' } },
+    right: { style: 'thin', color: { argb: 'FFE2E8F0' } }
+  };
+
+  const applyTitleBlock = (ws, lastColLetter, title, subtitle) => {
+    ws.mergeCells(`A1:${lastColLetter}1`);
+    const r1 = ws.getCell('A1');
+    r1.value = `${companyName.toUpperCase()} — ${title}`;
+    r1.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FFFFFFFF' } };
+    r1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+    r1.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.getRow(1).height = 32;
+
+    ws.mergeCells(`A2:${lastColLetter}2`);
+    const r2 = ws.getCell('A2');
+    r2.value = harborLocation ? `${subtitle}  •  ${harborLocation}` : subtitle;
+    r2.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF1E293B' } };
+    r2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+    r2.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.getRow(2).height = 22;
+
+    ws.mergeCells(`A3:${lastColLetter}3`);
+    const r3 = ws.getCell('A3');
+    r3.value = `Period: ${periodLabel}   |   Filter: ${sourceLabel}   |   Generated: ${generatedLabel}`;
+    r3.font = { name: 'Calibri', size: 9.5, italic: true, color: { argb: 'FF475569' } };
+    r3.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+    r3.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+    ws.getRow(3).height = 20;
+  };
+
+  const populateRegisterTable = (ws, list, startRow, { includeModeCol = true } = {}) => {
+    const headers = includeModeCol
+      ? ['S.No', 'Date', 'Time', 'Mode', 'Paid From (Account)', 'Expense Name / Particulars', 'Amount (₹)']
+      : ['S.No', 'Date', 'Time', 'Paid From (Account)', 'Expense Name / Particulars', 'Amount (₹)'];
+    const lastColLetter = includeModeCol ? 'G' : 'F';
+    const amtColIdx = includeModeCol ? 7 : 6;
+    const amtColLetter = lastColLetter;
+
+    const headerRow = ws.getRow(startRow);
+    headerRow.values = headers;
+    headerRow.height = 26;
+    headerRow.eachCell((cell, colNum) => {
+      cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: colNum === 1 || colNum === 2 || colNum === 3 ? 'center' : (colNum === amtColIdx ? 'right' : 'left')
+      };
+      cell.border = thinBorder;
+    });
+
+    ws.autoFilter = `A${startRow}:${lastColLetter}${startRow}`;
+    ws.views = [{ state: 'frozen', ySplit: startRow }];
+
+    const firstDataRow = startRow + 1;
+    if (list.length === 0) {
+      const emptyRow = ws.getRow(firstDataRow);
+      ws.mergeCells(`A${firstDataRow}:${lastColLetter}${firstDataRow}`);
+      emptyRow.getCell(1).value = 'No expenses recorded for this selection.';
+      emptyRow.getCell(1).font = { name: 'Calibri', size: 10.5, italic: true, color: { argb: 'FF64748B' } };
+      emptyRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+      emptyRow.height = 28;
+      return { firstDataRow, lastDataRow: firstDataRow - 1 };
+    }
+
+    list.forEach((exp, idx) => {
+      const rowNum = firstDataRow + idx;
+      const row = ws.getRow(rowNum);
+      const rowVals = includeModeCol
+        ? [idx + 1, parseIsoDateForExcel(exp.date), exp.time || '-', exp.mode, exp.accountName, exp.particulars, exp.amount]
+        : [idx + 1, parseIsoDateForExcel(exp.date), exp.time || '-', exp.accountName, exp.particulars, exp.amount];
+
+      row.values = rowVals;
+      row.height = 22;
+      const zebraBg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+
+      row.eachCell((cell, colNum) => {
+        cell.font = { name: 'Calibri', size: 10.5, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebraBg } };
+        cell.border = thinBorder;
+
+        if (colNum === 1) {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.font = { name: 'Calibri', size: 10, color: { argb: 'FF64748B' } };
+        } else if (colNum === 2) {
+          cell.numFmt = 'dd-mmm-yyyy';
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF0F172A' } };
+        } else if (colNum === 3) {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.font = { name: 'Calibri', size: 9.5, color: { argb: 'FF64748B' } };
+        } else if (includeModeCol && colNum === 4) {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.font = {
+            name: 'Calibri',
+            size: 10,
+            bold: true,
+            color: { argb: exp.isCash ? 'FF15803D' : 'FF1D4ED8' }
+          };
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: exp.isCash ? 'FFECFDF5' : 'FFEFF6FF' }
+          };
+        } else if (colNum === amtColIdx) {
+          cell.numFmt = currencyFmt;
+          cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFDC2626' } };
+        } else {
+          cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+        }
+      });
+    });
+
+    const lastDataRow = firstDataRow + list.length - 1;
+    const totalRowNum = lastDataRow + 1;
+    const totalRow = ws.getRow(totalRowNum);
+    totalRow.height = 26;
+
+    const labelEndCol = includeModeCol ? 'F' : 'E';
+    ws.mergeCells(`A${totalRowNum}:${labelEndCol}${totalRowNum}`);
+    const totalLabelCell = totalRow.getCell(1);
+    totalLabelCell.value = `TOTAL EXPENSES (${list.length} ${list.length === 1 ? 'entry' : 'entries'})`;
+    totalLabelCell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+    totalLabelCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+    const totalAmtCell = totalRow.getCell(amtColIdx);
+    const localSum = list.reduce((s, e) => s + e.amount, 0);
+    totalAmtCell.value = { formula: `SUM(${amtColLetter}${firstDataRow}:${amtColLetter}${lastDataRow})`, result: localSum };
+    totalAmtCell.numFmt = currencyFmt;
+    totalAmtCell.font = { name: 'Calibri', size: 11.5, bold: true, color: { argb: 'FFB91C1C' } };
+    totalAmtCell.alignment = { vertical: 'middle', horizontal: 'right' };
+
+    for (let c = 1; c <= amtColIdx; c++) {
+      const cell = totalRow.getCell(c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' } };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        bottom: { style: 'double', color: { argb: 'FF0F172A' } },
+        left: thinBorder.left,
+        right: thinBorder.right
+      };
+    }
+
+    return { firstDataRow, lastDataRow };
+  };
+
+  // ── Sheet 1: Expenses Report (Main Easy-to-Read Report) ──
+  const wsMain = workbook.addWorksheet('Expenses Report', {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+  wsMain.columns = [
+    { width: 8 },
+    { width: 15 },
+    { width: 13 },
+    { width: 16 },
+    { width: 28 },
+    { width: 42 },
+    { width: 18 }
+  ];
+
+  applyTitleBlock(wsMain, 'G', 'DAILY EXPENSES REPORT', 'Cash in Hand & Cash at Bank Expenses Only');
+  wsMain.getRow(4).height = 10;
+
+  // At-a-glance Summary Table (Rows 5-8)
+  wsMain.mergeCells('A5:D5');
+  wsMain.getCell('A5').value = 'EXPENSE SUMMARY (CASH & BANK)';
+  wsMain.getCell('E5').value = 'Entries';
+  wsMain.getCell('F5').value = 'Share of Total';
+  wsMain.getCell('G5').value = 'Total Amount (₹)';
+  wsMain.getRow(5).height = 24;
+  for (let c = 1; c <= 7; c++) {
+    const cell = wsMain.getRow(5).getCell(c);
+    cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+    cell.alignment = { vertical: 'middle', horizontal: c >= 5 ? (c === 7 ? 'right' : 'center') : 'left', indent: c === 1 ? 1 : 0 };
+    cell.border = thinBorder;
+  }
+
+  // Row 10 will be main table header; data starts at row 11
+  const mainTableStartRow = 10;
+  const { firstDataRow, lastDataRow } = populateRegisterTable(wsMain, expenses, mainTableStartRow, { includeModeCol: true });
+  const hasRows = lastDataRow >= firstDataRow;
+
+  // Populate summary rows 6, 7, 8 with live Excel formulas linked to the register
+  wsMain.mergeCells('A6:D6');
+  wsMain.getCell('A6').value = 'Cash Expenses (Cash in Hand)';
+  wsMain.getCell('E6').value = hasRows ? { formula: `COUNTIF(D${firstDataRow}:D${lastDataRow},"Cash")`, result: cashExpenses.length } : 0;
+  wsMain.getCell('F6').value = { formula: 'IF(G8>0,G6/G8,0)', result: grandTotal > 0 ? cashTotal / grandTotal : 0 };
+  wsMain.getCell('G6').value = hasRows ? { formula: `SUMIFS(G${firstDataRow}:G${lastDataRow},D${firstDataRow}:D${lastDataRow},"Cash")`, result: cashTotal } : 0;
+
+  wsMain.mergeCells('A7:D7');
+  wsMain.getCell('A7').value = 'Cash at Bank Expenses (Bank Accounts)';
+  wsMain.getCell('E7').value = hasRows ? { formula: `COUNTIF(D${firstDataRow}:D${lastDataRow},"Cash at Bank")`, result: bankExpenses.length } : 0;
+  wsMain.getCell('F7').value = { formula: 'IF(G8>0,G7/G8,0)', result: grandTotal > 0 ? bankTotal / grandTotal : 0 };
+  wsMain.getCell('G7').value = hasRows ? { formula: `SUMIFS(G${firstDataRow}:G${lastDataRow},D${firstDataRow}:D${lastDataRow},"Cash at Bank")`, result: bankTotal } : 0;
+
+  wsMain.mergeCells('A8:D8');
+  wsMain.getCell('A8').value = 'TOTAL CASH & BANK EXPENSES';
+  wsMain.getCell('E8').value = { formula: 'SUM(E6:E7)', result: expenses.length };
+  wsMain.getCell('F8').value = { formula: 'IF(G8>0,1,0)', result: grandTotal > 0 ? 1 : 0 };
+  wsMain.getCell('G8').value = { formula: 'SUM(G6:G7)', result: grandTotal };
+
+  [6, 7, 8].forEach(rNum => {
+    const row = wsMain.getRow(rNum);
+    row.height = rNum === 8 ? 24 : 21;
+    const isTotal = rNum === 8;
+    const bg = rNum === 6 ? 'FFF0FDF4' : (rNum === 7 ? 'FFEFF6FF' : 'FFFEF2F2');
+    const txtColor = rNum === 6 ? 'FF15803D' : (rNum === 7 ? 'FF1D4ED8' : 'FFB91C1C');
+
+    for (let c = 1; c <= 7; c++) {
+      const cell = row.getCell(c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+      cell.border = isTotal ? {
+        top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        bottom: { style: 'medium', color: { argb: 'FF0F172A' } },
+        left: thinBorder.left,
+        right: thinBorder.right
+      } : thinBorder;
+      cell.font = { name: 'Calibri', size: isTotal ? 11 : 10.5, bold: isTotal || c === 1 || c === 7, color: { argb: c === 7 || isTotal ? txtColor : 'FF0F172A' } };
+      if (c === 1) cell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
+      if (c === 5) cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      if (c === 6) {
+        cell.numFmt = '0.0%';
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      }
+      if (c === 7) {
+        cell.numFmt = currencyFmt;
+        cell.alignment = { vertical: 'middle', horizontal: 'right' };
+      }
+    }
+  });
+  wsMain.getRow(9).height = 12;
+
+  // ── Sheet 2: Expense Summary (Grouped by Expense Name & by Account) ──
+  const wsSummary = workbook.addWorksheet('Expense Summary', {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+  wsSummary.columns = [
+    { width: 8 },
+    { width: 38 },
+    { width: 12 },
+    { width: 18 },
+    { width: 18 },
+    { width: 20 },
+    { width: 14 }
+  ];
+  applyTitleBlock(wsSummary, 'G', 'EXPENSE BREAKDOWN & SUMMARY', 'Grouped by Expense Particulars and Payment Account');
+  wsSummary.getRow(4).height = 10;
+
+  const byParticularMap = new Map();
+  for (const e of expenses) {
+    const key = e.particulars.trim().toLowerCase();
+    if (!byParticularMap.has(key)) {
+      byParticularMap.set(key, { label: e.particulars.trim(), count: 0, cash: 0, bank: 0, total: 0 });
+    }
+    const g = byParticularMap.get(key);
+    g.count += 1;
+    if (e.isCash) g.cash += e.amount;
+    else g.bank += e.amount;
+    g.total += e.amount;
+  }
+  const particularGroups = Array.from(byParticularMap.values()).sort((a, b) => b.total - a.total);
+
+  const pHeadRow = wsSummary.getRow(5);
+  pHeadRow.values = ['S.No', 'Expense Name / Particulars', 'Entries', 'Cash (₹)', 'Cash at Bank (₹)', 'Total (₹)', '% Share'];
+  pHeadRow.height = 25;
+  pHeadRow.eachCell((cell, colNum) => {
+    cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+    cell.alignment = { vertical: 'middle', horizontal: colNum === 1 || colNum === 3 || colNum === 7 ? 'center' : (colNum >= 4 ? 'right' : 'left') };
+    cell.border = thinBorder;
+  });
+
+  let nextRow = 6;
+  const pFirstRow = 6;
+  if (particularGroups.length === 0) {
+    wsSummary.mergeCells('A6:G6');
+    wsSummary.getCell('A6').value = 'No expenses to summarize for this period.';
+    wsSummary.getCell('A6').alignment = { vertical: 'middle', horizontal: 'center' };
+    wsSummary.getCell('A6').font = { name: 'Calibri', size: 10.5, italic: true, color: { argb: 'FF64748B' } };
+    wsSummary.getRow(6).height = 26;
+    nextRow = 8;
+  } else {
+    const pLastRow = pFirstRow + particularGroups.length - 1;
+    const pTotalRowNum = pLastRow + 1;
+
+    particularGroups.forEach((g, idx) => {
+      const rNum = pFirstRow + idx;
+      const row = wsSummary.getRow(rNum);
+      row.values = [
+        idx + 1,
+        g.label,
+        g.count,
+        g.cash,
+        g.bank,
+        { formula: `D${rNum}+E${rNum}`, result: g.total },
+        { formula: `IF($F$${pTotalRowNum}>0,F${rNum}/$F$${pTotalRowNum},0)`, result: grandTotal > 0 ? g.total / grandTotal : 0 }
+      ];
+      row.height = 22;
+      const bg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+      row.eachCell((cell, colNum) => {
+        cell.font = { name: 'Calibri', size: 10.5, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+        cell.border = thinBorder;
+        if (colNum === 1 || colNum === 3) cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        else if (colNum === 2) cell.alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+        else if (colNum === 7) {
+          cell.numFmt = '0.0%';
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        } else {
+          cell.numFmt = currencyFmt;
+          cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          if (colNum === 6) cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FF0F172A' } };
+        }
+      });
+    });
+
+    const pTotalRow = wsSummary.getRow(pTotalRowNum);
+    pTotalRow.height = 25;
+    wsSummary.mergeCells(`A${pTotalRowNum}:B${pTotalRowNum}`);
+    pTotalRow.getCell(1).value = 'TOTAL';
+    pTotalRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+    pTotalRow.getCell(3).value = { formula: `SUM(C${pFirstRow}:C${pLastRow})`, result: expenses.length };
+    pTotalRow.getCell(3).alignment = { vertical: 'middle', horizontal: 'center' };
+    pTotalRow.getCell(4).value = { formula: `SUM(D${pFirstRow}:D${pLastRow})`, result: cashTotal };
+    pTotalRow.getCell(5).value = { formula: `SUM(E${pFirstRow}:E${pLastRow})`, result: bankTotal };
+    pTotalRow.getCell(6).value = { formula: `SUM(F${pFirstRow}:F${pLastRow})`, result: grandTotal };
+    pTotalRow.getCell(7).value = { formula: `IF(F${pTotalRowNum}>0,1,0)`, result: grandTotal > 0 ? 1 : 0 };
+    pTotalRow.getCell(7).numFmt = '0.0%';
+    pTotalRow.getCell(7).alignment = { vertical: 'middle', horizontal: 'center' };
+
+    for (let c = 1; c <= 7; c++) {
+      const cell = pTotalRow.getCell(c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' } };
+      cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: c === 6 ? 'FFB91C1C' : 'FF0F172A' } };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        bottom: { style: 'double', color: { argb: 'FF0F172A' } },
+        left: thinBorder.left,
+        right: thinBorder.right
+      };
+      if (c >= 4 && c <= 6) {
+        cell.numFmt = currencyFmt;
+        cell.alignment = { vertical: 'middle', horizontal: 'right' };
+      }
+    }
+    nextRow = pTotalRowNum + 2;
+  }
+
+  // Account-wise Breakdown Table
+  const byAccountMap = new Map();
+  for (const e of expenses) {
+    const key = `${e.accountId}::${e.accountName}`;
+    if (!byAccountMap.has(key)) {
+      byAccountMap.set(key, { accountName: e.accountName, mode: e.mode, isCash: e.isCash, count: 0, total: 0 });
+    }
+    const a = byAccountMap.get(key);
+    a.count += 1;
+    a.total += e.amount;
+  }
+  const accountGroups = Array.from(byAccountMap.values()).sort((a, b) => b.total - a.total);
+
+  const accTitleRow = wsSummary.getRow(nextRow);
+  wsSummary.mergeCells(`A${nextRow}:F${nextRow}`);
+  accTitleRow.getCell(1).value = 'BREAKDOWN BY PAYMENT ACCOUNT';
+  accTitleRow.getCell(1).font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF0F172A' } };
+  accTitleRow.height = 24;
+  nextRow++;
+
+  const aHeadRow = wsSummary.getRow(nextRow);
+  aHeadRow.values = ['S.No', 'Account Paid From', 'Mode', 'Entries', 'Total Spent (₹)', '% Share'];
+  aHeadRow.height = 24;
+  aHeadRow.eachCell((cell, colNum) => {
+    cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF334155' } };
+    cell.alignment = { vertical: 'middle', horizontal: [1, 3, 4, 6].includes(colNum) ? 'center' : (colNum === 5 ? 'right' : 'left') };
+    cell.border = thinBorder;
+  });
+  nextRow++;
+
+  if (accountGroups.length > 0) {
+    const aFirstRow = nextRow;
+    const aLastRow = aFirstRow + accountGroups.length - 1;
+    const aTotalRowNum = aLastRow + 1;
+
+    accountGroups.forEach((a, idx) => {
+      const rNum = aFirstRow + idx;
+      const row = wsSummary.getRow(rNum);
+      row.values = [
+        idx + 1,
+        a.accountName,
+        a.mode,
+        a.count,
+        a.total,
+        { formula: `IF($E$${aTotalRowNum}>0,E${rNum}/$E$${aTotalRowNum},0)`, result: grandTotal > 0 ? a.total / grandTotal : 0 }
+      ];
+      row.height = 22;
+      const bg = idx % 2 === 1 ? 'FFF8FAFC' : 'FFFFFFFF';
+      row.eachCell((cell, colNum) => {
+        cell.font = { name: 'Calibri', size: 10.5, color: { argb: 'FF0F172A' } };
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bg } };
+        cell.border = thinBorder;
+        if (colNum === 1 || colNum === 4) cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        else if (colNum === 3) {
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+          cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: a.isCash ? 'FF15803D' : 'FF1D4ED8' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: a.isCash ? 'FFECFDF5' : 'FFEFF6FF' } };
+        } else if (colNum === 5) {
+          cell.numFmt = currencyFmt;
+          cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          cell.font = { name: 'Calibri', size: 10.5, bold: true, color: { argb: 'FFDC2626' } };
+        } else if (colNum === 6) {
+          cell.numFmt = '0.0%';
+          cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        } else {
+          cell.alignment = { vertical: 'middle', horizontal: 'left' };
+        }
+      });
+    });
+
+    const aTotalRow = wsSummary.getRow(aTotalRowNum);
+    aTotalRow.height = 24;
+    wsSummary.mergeCells(`A${aTotalRowNum}:C${aTotalRowNum}`);
+    aTotalRow.getCell(1).value = 'TOTAL';
+    aTotalRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+    aTotalRow.getCell(4).value = { formula: `SUM(D${aFirstRow}:D${aLastRow})`, result: expenses.length };
+    aTotalRow.getCell(4).alignment = { vertical: 'middle', horizontal: 'center' };
+    aTotalRow.getCell(5).value = { formula: `SUM(E${aFirstRow}:E${aLastRow})`, result: grandTotal };
+    aTotalRow.getCell(5).numFmt = currencyFmt;
+    aTotalRow.getCell(5).alignment = { vertical: 'middle', horizontal: 'right' };
+    aTotalRow.getCell(6).value = { formula: `IF(E${aTotalRowNum}>0,1,0)`, result: grandTotal > 0 ? 1 : 0 };
+    aTotalRow.getCell(6).numFmt = '0.0%';
+    aTotalRow.getCell(6).alignment = { vertical: 'middle', horizontal: 'center' };
+
+    for (let c = 1; c <= 6; c++) {
+      const cell = aTotalRow.getCell(c);
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF2F2' } };
+      cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: c === 5 ? 'FFB91C1C' : 'FF0F172A' } };
+      cell.border = {
+        top: { style: 'thin', color: { argb: 'FF94A3B8' } },
+        bottom: { style: 'double', color: { argb: 'FF0F172A' } },
+        left: thinBorder.left,
+        right: thinBorder.right
+      };
+    }
+  }
+
+  // ── Sheet 3: Cash Expenses ──
+  const wsCash = workbook.addWorksheet('Cash Expenses', {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+  wsCash.columns = [
+    { width: 8 },
+    { width: 15 },
+    { width: 13 },
+    { width: 26 },
+    { width: 46 },
+    { width: 18 }
+  ];
+  applyTitleBlock(wsCash, 'F', 'CASH IN HAND EXPENSES', 'Physical Counter Cash Expenses Only');
+  wsCash.getRow(4).height = 10;
+  populateRegisterTable(wsCash, cashExpenses, 5, { includeModeCol: false });
+
+  // ── Sheet 4: Bank Expenses ──
+  const wsBank = workbook.addWorksheet('Bank Expenses', {
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+  });
+  wsBank.columns = [
+    { width: 8 },
+    { width: 15 },
+    { width: 13 },
+    { width: 30 },
+    { width: 44 },
+    { width: 18 }
+  ];
+  applyTitleBlock(wsBank, 'F', 'CASH AT BANK EXPENSES', 'Bank Account Operating Expenses Only');
+  wsBank.getRow(4).height = 10;
+  populateRegisterTable(wsBank, bankExpenses, 5, { includeModeCol: false });
+
+  return workbook.xlsx.writeBuffer();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2934,6 +3550,35 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // ── Cash & Cash at Bank Expenses Excel Report (.xlsx) ──
+  if (req.method === 'GET' && pathname === '/api/treasury/expenses-report/excel') {
+    try {
+      const from = searchParams.get('from') || '';
+      const to = searchParams.get('to') || '';
+      const source = searchParams.get('source') || 'all';
+      const search = searchParams.get('search') || '';
+
+      const reportData = await getCashAndBankExpenses({ from, to, source, search });
+      const buffer = await buildExpensesExcelWorkbook({ ...reportData, from, to, source });
+
+      const dateTag = from && to
+        ? (from === to ? from : `${from}_to_${to}`)
+        : new Date().toISOString().split('T')[0];
+      const safeFileName = `Expenses_Report_${dateTag}.xlsx`.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'Content-Disposition': `attachment; filename="${safeFileName}"`,
+        'Cache-Control': 'no-store',
+        'Access-Control-Allow-Origin': '*'
+      });
+      return res.end(Buffer.from(buffer));
+    } catch (err) {
+      console.error('Excel expense report error:', err);
+      return sendJson(res, { error: err.message }, 500);
+    }
+  }
+
   if (req.method === 'POST' && pathname === '/api/treasury/transactions') {
     try {
       const body = await readBody(req);
@@ -3206,6 +3851,7 @@ const server = http.createServer(async (req, res) => {
       await database.collection('daybook').deleteMany({});
       await database.collection('treasury_transactions').deleteMany({});
       await database.collection('contacts').deleteMany({});
+      await database.collection('bank_accounts').deleteMany({});
 
       writeJsonFile('consignments.json', []);
       writeJsonFile('sales.json', []);
@@ -3214,8 +3860,20 @@ const server = http.createServer(async (req, res) => {
       writeJsonFile('daybook.json', []);
       writeJsonFile('treasury_transactions.json', []);
       writeJsonFile('contacts.json', []);
+      writeJsonFile('bank_accounts.json', []);
 
-      return sendJson(res, { ok: true, message: 'All business records wiped successfully' });
+      const cleanSettings = { ...(Array.isArray(settings) ? getDefaultSettings() : settings), openingCashInHand: 0, updatedAt: new Date().toISOString() };
+      delete cleanSettings._id;
+      if (!useLocalStorage) {
+        await database.collection('settings').replaceOne(
+          { _id: 'app_settings' },
+          { _id: 'app_settings', ...cleanSettings },
+          { upsert: true }
+        );
+      }
+      writeJsonFile('settings.json', cleanSettings);
+
+      return sendJson(res, { ok: true, message: 'All app data deleted successfully' });
     } catch (err) {
       return sendJson(res, { error: err.message }, 500);
     }
@@ -3347,4 +4005,4 @@ if (require.main === module) {
   process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
-module.exports = { server, connectDb };
+module.exports = { server, connectDb, getCashAndBankExpenses, buildExpensesExcelWorkbook };

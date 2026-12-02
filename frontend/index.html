@@ -2606,7 +2606,7 @@ th:last-child {
           <div class="hero-greeting-col">
             <div class="hero-greeting-sub" id="heroGreetingSub">Good Evening,</div>
             <h1 class="hero-greeting-title">M S Bhathrudeen</h1>
-            <div class="hero-greeting-desc">Today's fish trade at a glance.</div>
+
           </div>
 
           <!-- Live Harbor Pulse & Trading Snapshot Widget -->
@@ -2702,7 +2702,7 @@ th:last-child {
           <div class="flow-main-val" id="valFishInKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishInArrivals">0 arrivals</span>
-            <span class="trend-badge neutral" id="trendFishIn">0%</span>
+            <span class="trend-badge neutral" id="trendFishIn" style="display:none;"></span>
           </div>
         </div>
       </div>
@@ -2734,7 +2734,7 @@ th:last-child {
           <div class="flow-main-val" id="valFishSoldKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishSoldSales">0 sales</span>
-            <span class="trend-badge neutral" id="trendFishSold">0%</span>
+            <span class="trend-badge neutral" id="trendFishSold" style="display:none;"></span>
           </div>
         </div>
       </div>
@@ -2769,7 +2769,7 @@ th:last-child {
           <div class="flow-main-val" id="valInStockKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subInStockLots">0 lots</span>
-            <span class="trend-badge neutral" id="trendInStock">0%</span>
+            <span class="trend-badge neutral" id="trendInStock" style="display:none;"></span>
           </div>
         </div>
       </div>
@@ -2798,7 +2798,7 @@ th:last-child {
           <div class="flow-title" id="titleCommission">TRADE LEFT TO SETTLE</div>
           <div class="flow-main-val" id="valCommission">₹0</div>
           <div class="flow-meta-line">
-            <span id="subSalesToSettle">0 pending</span>
+
             <span class="trend-badge neutral" id="trendCommission">0%</span>
           </div>
         </div>
@@ -2814,7 +2814,7 @@ th:last-child {
           </div>
           <div>
             <div class="action-main-title">+ Record Fish In</div>
-            <div class="action-sub-text">Add arrival from dealer</div>
+
           </div>
         </div>
         <div class="action-arrow-bubble">
@@ -2829,7 +2829,7 @@ th:last-child {
           </div>
           <div>
             <div class="action-main-title">+ Record Fish Sold</div>
-            <div class="action-sub-text">Sell to buyers</div>
+
           </div>
         </div>
         <div class="action-arrow-bubble">
@@ -2844,7 +2844,7 @@ th:last-child {
           </div>
           <div>
             <div class="action-main-title">Settle Dealer</div>
-            <div class="action-sub-text">Bill crates & calculate total owed</div>
+
           </div>
         </div>
         <div class="action-arrow-bubble">
@@ -2859,7 +2859,7 @@ th:last-child {
           </div>
           <div>
             <div class="action-main-title">Pay Dealer</div>
-            <div class="action-sub-text">Pay money to reduce balance</div>
+
           </div>
         </div>
         <div class="action-arrow-bubble">
@@ -2880,7 +2880,7 @@ th:last-child {
               <i class="fa-regular fa-clock" style="color:#0084ff; font-size:16px;"></i>
               <div>
                 <div class="card-heading" id="headingActivityTitle">Today's Activity</div>
-                <div class="card-subheading" id="headingActivitySub">Live updates of arrivals, sales and payments</div>
+                <div class="card-subheading" id="headingActivitySub" style="display:none;"></div>
               </div>
             </div>
 
@@ -2905,7 +2905,7 @@ th:last-child {
               <i class="fa-solid fa-cubes" style="color:#0084ff; font-size:16px;"></i>
               <div>
                 <div class="card-heading" id="headerCurrentStock">Current Stock (0 Crates)</div>
-                <div class="card-subheading">Stock available in godown by fish type</div>
+
               </div>
             </div>
             <a class="card-action-link" onclick="switchTo('inventory')">View Full Inventory <i class="fa-solid fa-arrow-right"></i></a>
@@ -2917,7 +2917,7 @@ th:last-child {
         </div>
 
         <!-- Market Insight Bottom Bar -->
-        <div class="market-insight-container">
+        <div class="market-insight-container" style="display:none;">
           <div class="insight-left-block">
             <div class="insight-chart-icon">
               <i class="fa-solid fa-chart-line"></i>
@@ -2958,7 +2958,7 @@ th:last-child {
             <div class="money-sub-card green-theme">
               <div class="money-sub-header">
                 <div class="money-user-icon-circle"><i class="fa-solid fa-user-group"></i></div>
-                <div>Buyers Owe You<br/>(Receivables)</div>
+                <div>Buyers Owe You</div>
               </div>
               <div class="money-big-number" id="boxReceivables">₹0</div>
               <div class="money-dealers-count" id="boxReceivablesCount">0 buyers</div>
@@ -2968,7 +2968,7 @@ th:last-child {
             <div class="money-sub-card red-theme">
               <div class="money-sub-header">
                 <div class="money-user-icon-circle"><i class="fa-solid fa-user"></i></div>
-                <div>You Owe Dealers<br/>(Payables)</div>
+                <div>You Owe Dealers</div>
               </div>
               <div class="money-big-number" id="boxPayables">₹0</div>
               <div class="money-dealers-count" id="boxPayablesCount">0 dealers</div>
@@ -2990,7 +2990,7 @@ th:last-child {
               </div>
             </div>
 
-            <div class="net-pos-trend-group">
+            <div class="net-pos-trend-group" style="display:none;">
               <svg class="net-pos-svg-curve" viewBox="0 0 100 24" fill="none">
                 <path id="netPosSvgPath" d="M4 18 L 32 12 L 64 14 L 96 4" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 <circle cx="4" cy="18" r="2.5" fill="#10b981"/>
@@ -3026,7 +3026,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Fish In (Arrivals)</h1>
-        <div style="font-size:12px; color:#64748b;">Consignments received from boat owners and dealers</div>
+
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-amber" id="btnEndDayGodown" onclick="endDayMoveToGodown()" style="display:none;" title="Move today's remaining unsold crates to Godown stock"><i class="fas fa-warehouse"></i> End Day → Godown</button>
@@ -3135,7 +3135,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Fish Sold (Morning Market)</h1>
-        <div style="font-size:12px; color:#64748b;">Daily auction and wholesale sales bills issued to buyers</div>
+
       </div>
       <div id="salesBtnHolder">
         <button class="btn btn-green" onclick="openSaleModal()"><i class="fas fa-plus"></i> New Sale Bill</button>
@@ -3240,7 +3240,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Settlements</h1>
-        <div style="font-size:12px; color:#64748b;">Consignment settlements, profit breakdown, expenses and net payable to dealers</div>
+
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-outline" id="btnToggleAllPatiya" onclick="toggleAllPatiyaBreakdowns()"><i class="fas fa-eye"></i> Show All Breakdown</button>
@@ -3330,7 +3330,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Inventory Board</h1>
-        <div style="font-size:12px; color:#64748b;">Live crates in godown broken down by variety and dealer ownership</div>
+
       </div>
       <button class="btn btn-outline" onclick="loadStockBoard()"><i class="fas fa-rotate"></i> Refresh Stock</button>
     </div>
@@ -3571,10 +3571,11 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Bank & Cash</h1>
-        <div style="font-size:12px; color:#64748b;">Track physical cash in hand, bank accounts, and daily payments</div>
+
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-outline" onclick="openLogExpenseModal()" style="border-color:#fca5a5; color:#dc2626; font-weight:700;"><i class="fas fa-receipt"></i> Log Expense</button>
+        <button class="btn btn-outline" onclick="openExpensesReportModal()" style="border-color:#86efac; color:#15803d; font-weight:700;"><i class="fas fa-file-excel"></i> Expenses Report</button>
         <button class="btn btn-primary" onclick="openRecordMoneyInModal()"><i class="fas fa-plus"></i> Record In</button>
         <button class="btn btn-outline" onclick="openMoveMoneyModal()"><i class="fas fa-right-left"></i> Move Money</button>
         <button class="btn btn-outline" onclick="openAddBankAccountModal()"><i class="fas fa-building-columns"></i> Add Bank</button>
@@ -3643,6 +3644,7 @@ th:last-child {
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="openExpensesReportModal()" style="border-color:#86efac; color:#15803d; font-weight:700;"><i class="fas fa-file-excel"></i> Expenses Excel</button>
             <button class="btn btn-outline btn-sm" onclick="exportTreasuryCSV()"><i class="fas fa-download"></i> Export</button>
           </div>
         </div>
@@ -3739,7 +3741,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Reports & Financials</h1>
-        <div style="font-size:12px; color:#64748b;">Commission, broking profit, bad debt write-offs and net profits</div>
+
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-outline" id="btnRefreshReports" onclick="refreshReportsView()" title="Refresh live report data"><i class="fas fa-rotate"></i> Refresh</button>
@@ -3789,7 +3791,7 @@ th:last-child {
     <div class="view-sub-header-bar">
       <div>
         <h1 class="view-heading-title">Settings & System Preferences</h1>
-        <div style="font-size:12px; color:#64748b;">Mandi brokerage configuration, commission rules, credit policies, invoicing and system backups</div>
+
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-outline" onclick="lockSettingsNow()" title="Lock Settings"><i class="fas fa-lock"></i> Lock Settings</button>
@@ -4106,7 +4108,14 @@ th:last-child {
             <button class="btn btn-primary" onclick="exportFullBackup()"><i class="fas fa-cloud-arrow-down"></i> Download Full Database Backup (JSON)</button>
             <input type="file" id="backupFileInput" accept=".json" style="display:none" onchange="handleRestoreFileSelected(event)" />
             <button class="btn btn-outline" onclick="document.getElementById('backupFileInput').click()"><i class="fas fa-cloud-arrow-up"></i> Restore from JSON Backup</button>
-            <button class="btn btn-danger btn-sm" onclick="clearLocalAppCache()"><i class="fas fa-trash-can"></i> Clear Browser Cache</button>
+            <button class="btn btn-outline btn-sm" onclick="clearLocalAppCache()" style="color:#64748b;"><i class="fas fa-broom"></i> Clear Browser Cache</button>
+          </div>
+          <div style="margin-top:20px; padding:16px; border:1.5px solid #fecaca; border-radius:10px; background:#fffafa; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-weight:800; font-size:13.5px; color:#b91c1c;"><i class="fas fa-triangle-exclamation"></i> Danger Zone &mdash; Delete All App Data</div>
+              <div style="font-size:12px; color:#7f1d1d; margin-top:2px;">Permanently delete all arrivals, sales, settlements, payments, parties, bank accounts, and cash/bank transactions.</div>
+            </div>
+            <button class="btn btn-danger" onclick="openDeleteAllDataModal()" style="font-weight:700;"><i class="fas fa-trash"></i> Delete All Data</button>
           </div>
         </div>
       </div>
@@ -4163,6 +4172,40 @@ th:last-child {
     <div class="modal-bottom-actions" style="justify-content:center; gap:12px; padding:14px 20px;">
       <button class="btn btn-secondary" onclick="closeSettingsPinModal()" style="min-width:100px;">Cancel</button>
       <button class="btn btn-primary" onclick="verifySettingsPin()" style="min-width:120px;"><i class="fa-solid fa-unlock"></i> Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Delete All App Data Confirmation -->
+<div class="modal-backdrop" id="deleteAllDataModal" onclick="if(event.target===this)closeDeleteAllDataModal()">
+  <div class="modal-window modal-sm" style="max-width:420px; min-height:auto;">
+    <div class="modal-top-bar" style="background:#fef2f2; border-bottom-color:#fecaca;">
+      <span class="modal-headline" style="color:#991b1b;"><i class="fas fa-triangle-exclamation" style="color:#dc2626;"></i> Delete All App Data</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeDeleteAllDataModal()">✕</button>
+    </div>
+    <div class="modal-scroll-body" style="padding:20px; text-align:center;">
+      <div style="width:56px; height:56px; border-radius:50%; background:#fee2e2; color:#dc2626; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 12px; border:2px solid #fecaca;">
+        <i class="fas fa-trash"></i>
+      </div>
+      <h3 style="font-size:16px; font-weight:800; color:#0f172a; margin-bottom:6px;">Erase Everything Permanently?</h3>
+      <p style="font-size:12px; color:#64748b; line-height:1.5; margin-bottom:14px;">
+        This will permanently delete all <strong>Arrivals, Sales, Settlements, Payments, Parties, Bank Accounts, and Cash/Bank Ledger entries</strong> and reset Cash in Hand to ₹0.
+      </p>
+      <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:8px; padding:10px 12px; font-size:11.5px; color:#9a3412; margin-bottom:16px;">
+        Enter your 4-digit Settings Security PIN to confirm deletion:
+      </div>
+      <input type="password" id="deleteAllDataPinInput" maxlength="4" inputmode="numeric" pattern="[0-9]*" placeholder="••••"
+        style="width:180px; font-size:24px; letter-spacing:12px; text-align:center; padding:8px 14px; border-radius:10px; border:2px solid #fca5a5; outline:none; font-family:monospace; font-weight:800;"
+        onkeydown="if(event.key==='Enter')confirmDeleteAllAppData()"
+        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4); const err=document.getElementById('deleteAllDataPinError'); if(err) err.textContent='';"
+      />
+      <div id="deleteAllDataPinError" style="color:#dc2626; font-size:12px; font-weight:700; min-height:20px; margin-top:8px;"></div>
+    </div>
+    <div class="modal-bottom-actions" style="justify-content:center; gap:10px; padding:14px 20px;">
+      <button class="btn btn-outline" onclick="closeDeleteAllDataModal()" style="min-width:100px;">Cancel</button>
+      <button class="btn btn-danger" id="btnConfirmDeleteAllData" onclick="confirmDeleteAllAppData()" style="min-width:160px; font-weight:700;">
+        <i class="fas fa-trash"></i> Delete All Data
+      </button>
     </div>
   </div>
 </div>
@@ -5051,6 +5094,102 @@ th:last-child {
       <button class="btn btn-outline" onclick="closeModal('logOfficeExpenseModal')">Cancel</button>
       <button class="btn btn-danger" id="mExpSubmitBtn" onclick="saveOfficeExpenseEntry()">
         <i class="fas fa-check"></i> Log Expense
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 13B: Download Cash & Bank Expenses Excel Report -->
+<div class="modal-backdrop" id="expensesReportModal" onclick="if(event.target===this)closeModal('expensesReportModal')">
+  <div class="modal-window modal-xl" style="max-width:860px;">
+    <div class="modal-top-bar" style="background:#f8fafc;">
+      <div>
+        <span class="modal-headline"><i class="fas fa-file-excel" style="color:#15803d;"></i> Download Expenses Report</span>
+        <div style="font-size:12px; color:#64748b; margin-top:2px;">Includes only Cash and Cash at Bank expenses in a formatted Excel (.xlsx) workbook</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('expensesReportModal')" title="Close">✕</button>
+    </div>
+
+    <div class="modal-scroll-body" style="padding:20px;">
+      <!-- Filter Controls -->
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:16px;">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap:12px; align-items:end;">
+          <div class="input-block" style="margin:0;">
+            <label><i class="fa-regular fa-calendar" style="color:#64748b;"></i> Period</label>
+            <select id="expReportPreset" onchange="onExpensesReportPresetChange(this.value)">
+              <option value="all" selected>All Time</option>
+              <option value="today">Today</option>
+              <option value="week">This Week (Last 7 Days)</option>
+              <option value="month">This Month (Last 30 Days)</option>
+              <option value="custom">Custom Date Range</option>
+            </select>
+          </div>
+          <div class="input-block" style="margin:0;">
+            <label>From Date</label>
+            <input type="date" id="expReportFromDate" onchange="onExpensesReportDateOrSourceChange()"/>
+          </div>
+          <div class="input-block" style="margin:0;">
+            <label>To Date</label>
+            <input type="date" id="expReportToDate" onchange="onExpensesReportDateOrSourceChange()"/>
+          </div>
+          <div class="input-block" style="margin:0;">
+            <label><i class="fas fa-wallet" style="color:#64748b;"></i> Expense Source</label>
+            <select id="expReportSource" onchange="onExpensesReportDateOrSourceChange()">
+              <option value="all" selected>Cash &amp; Cash at Bank (All)</option>
+              <option value="cash">Cash Only (Cash in Hand)</option>
+              <option value="bank">Cash at Bank Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary KPI Cards -->
+      <div class="three-col-grid" style="margin-bottom:16px;">
+        <div class="money-sub-card" style="border-left:4px solid #10b981; background:#f0fdf4;">
+          <div class="flow-title" style="color:#15803d;">Cash Expenses</div>
+          <div class="flow-main-val" id="expRepCashTotal" style="font-size:20px; color:#065f46;">₹0</div>
+          <div style="font-size:11px; color:#166534; margin-top:2px;" id="expRepCashCount">0 entries</div>
+        </div>
+        <div class="money-sub-card" style="border-left:4px solid #0084ff; background:#eff6ff;">
+          <div class="flow-title" style="color:#1d4ed8;">Cash at Bank Expenses</div>
+          <div class="flow-main-val" id="expRepBankTotal" style="font-size:20px; color:#1e40af;">₹0</div>
+          <div style="font-size:11px; color:#2563eb; margin-top:2px;" id="expRepBankCount">0 entries</div>
+        </div>
+        <div class="money-sub-card" style="border-left:4px solid #dc2626; background:#fef2f2;">
+          <div class="flow-title" style="color:#b91c1c;">Total Expenses</div>
+          <div class="flow-main-val" id="expRepGrandTotal" style="font-size:20px; color:#991b1b;">₹0</div>
+          <div style="font-size:11px; color:#dc2626; margin-top:2px;" id="expRepTotalCount">0 entries</div>
+        </div>
+      </div>
+
+      <!-- Live Preview Table -->
+      <div class="data-table-box">
+        <div class="table-filter-bar" style="padding:10px 14px;">
+          <span style="font-weight:700; font-size:12.5px;"><i class="fas fa-table-list" style="color:#15803d; margin-right:6px;"></i> Expenses Preview</span>
+          <span id="expReportPreviewBadge" class="badge badge-green">All Time · Cash &amp; Cash at Bank</span>
+        </div>
+        <div class="table-scroller" style="max-height:290px;">
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th style="width:48px; text-align:center;">#</th>
+                <th style="min-width:100px;">Date</th>
+                <th>Mode</th>
+                <th>Account Paid From</th>
+                <th>Expense Name / Particulars</th>
+                <th class="num" style="min-width:110px;">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="expReportPreviewTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-bottom-actions">
+      <button class="btn btn-outline" onclick="closeModal('expensesReportModal')">Close</button>
+      <button class="btn btn-primary" id="btnDownloadExpensesExcel" onclick="downloadExpensesExcelReport()" style="background:#15803d; border-color:#15803d;">
+        <i class="fas fa-file-excel"></i> Download Excel (.xlsx)
       </button>
     </div>
   </div>
@@ -6260,6 +6399,76 @@ async function clearLocalAppCache() {
   }
 }
 
+function openDeleteAllDataModal() {
+  const inp = document.getElementById('deleteAllDataPinInput');
+  if (inp) inp.value = '';
+  const err = document.getElementById('deleteAllDataPinError');
+  if (err) err.textContent = '';
+  openModal('deleteAllDataModal');
+  setTimeout(() => inp?.focus(), 120);
+}
+
+function closeDeleteAllDataModal() {
+  closeModal('deleteAllDataModal');
+  const inp = document.getElementById('deleteAllDataPinInput');
+  if (inp) inp.value = '';
+  const err = document.getElementById('deleteAllDataPinError');
+  if (err) err.textContent = '';
+}
+
+async function confirmDeleteAllAppData() {
+  const inp = document.getElementById('deleteAllDataPinInput');
+  const errEl = document.getElementById('deleteAllDataPinError');
+  const pin = (inp ? inp.value : '').trim();
+
+  if (pin.length < 4) {
+    if (errEl) errEl.textContent = 'Please enter your 4-digit Security PIN.';
+    inp?.focus();
+    return;
+  }
+
+  const btn = document.getElementById('btnConfirmDeleteAllData');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+  }
+
+  try {
+    const res = await fetch('/api/system/reset-data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      if (errEl) errEl.textContent = data.error || 'Failed to delete data.';
+      if (inp) {
+        inp.classList.add('pin-shake');
+        setTimeout(() => {
+          inp.classList.remove('pin-shake');
+          inp.value = '';
+          inp.focus();
+        }, 400);
+      }
+      return;
+    }
+
+    localStorage.clear();
+    closeDeleteAllDataModal();
+    showToast('All app data deleted! Reloading...', 'success');
+    setTimeout(() => location.reload(), 1000);
+  } catch (err) {
+    if (errEl) errEl.textContent = 'Network error: ' + err.message;
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
 function updateLiveHarborClock() {
   const clockEl = document.getElementById('heroLiveClockText');
   if (!clockEl) return;
@@ -7289,6 +7498,263 @@ function exportTreasuryCSV() {
   URL.revokeObjectURL(url);
 }
 
+function escapeExpenseHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function populateExpensesReportSourceOptions() {
+  const sel = document.getElementById('expReportSource');
+  if (!sel) return;
+  const prev = sel.value || 'all';
+  let html = `
+    <option value="all">Cash &amp; Cash at Bank (All)</option>
+    <option value="cash">Cash Only (Cash in Hand)</option>
+    <option value="bank">Cash at Bank Only (All Banks)</option>
+  `;
+  for (const a of (bankingData.accounts || [])) {
+    const maskedNo = a.accountNumber ? ` •••• ${String(a.accountNumber).slice(-4)}` : '';
+    html += `<option value="${escapeExpenseHtml(String(a.id))}">${escapeExpenseHtml(a.accountName)}${escapeExpenseHtml(maskedNo)}</option>`;
+  }
+  sel.innerHTML = html;
+  const hasOption = Array.from(sel.options).some(o => o.value === prev);
+  sel.value = hasOption ? prev : 'all';
+}
+
+async function openExpensesReportModal() {
+  if (!treasuryTransactions || treasuryTransactions.length === 0) {
+    await loadBankingData();
+  }
+  populateExpensesReportSourceOptions();
+
+  const today = getTodayIsoDate();
+  const fromEl = document.getElementById('expReportFromDate');
+  const toEl = document.getElementById('expReportToDate');
+  if (fromEl) fromEl.max = today;
+  if (toEl) toEl.max = today;
+
+  // Sync initial period/account with active Bank & Cash Ledger filters if set
+  const ledgerPreset = document.getElementById('filterTreasuryPreset')?.value || 'all';
+  const ledgerFrom = document.getElementById('filterTreasuryFromDate')?.value || '';
+  const ledgerTo = document.getElementById('filterTreasuryToDate')?.value || '';
+  const ledgerAcc = document.getElementById('filterTreasuryAccount')?.value || 'all';
+
+  const presetEl = document.getElementById('expReportPreset');
+  if (presetEl) presetEl.value = ledgerPreset;
+  if (ledgerPreset === 'custom') {
+    if (fromEl) fromEl.value = ledgerFrom;
+    if (toEl) toEl.value = ledgerTo;
+  } else {
+    onExpensesReportPresetChange(ledgerPreset, false);
+  }
+
+  const srcEl = document.getElementById('expReportSource');
+  if (srcEl) {
+    if (ledgerAcc === 'cash_in_hand') srcEl.value = 'cash';
+    else if (ledgerAcc !== 'all') srcEl.value = String(ledgerAcc);
+    else srcEl.value = 'all';
+  }
+
+  renderExpensesReportPreview();
+  openModal('expensesReportModal');
+}
+
+function onExpensesReportPresetChange(preset, shouldRender = true) {
+  const fromEl = document.getElementById('expReportFromDate');
+  const toEl = document.getElementById('expReportToDate');
+  const today = new Date();
+  const formatYMD = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  if (preset === 'today') {
+    const tStr = formatYMD(today);
+    if (fromEl) fromEl.value = tStr;
+    if (toEl) toEl.value = tStr;
+  } else if (preset === 'week') {
+    const from = new Date(today);
+    from.setDate(today.getDate() - 6);
+    if (fromEl) fromEl.value = formatYMD(from);
+    if (toEl) toEl.value = formatYMD(today);
+  } else if (preset === 'month') {
+    const from = new Date(today);
+    from.setDate(today.getDate() - 29);
+    if (fromEl) fromEl.value = formatYMD(from);
+    if (toEl) toEl.value = formatYMD(today);
+  } else if (preset === 'custom') {
+    if (fromEl && !fromEl.value) fromEl.value = formatYMD(today);
+    if (toEl && !toEl.value) toEl.value = formatYMD(today);
+  } else {
+    if (fromEl) fromEl.value = '';
+    if (toEl) toEl.value = '';
+  }
+
+  if (shouldRender) renderExpensesReportPreview();
+}
+
+function onExpensesReportDateOrSourceChange() {
+  const fromVal = document.getElementById('expReportFromDate')?.value || '';
+  const toVal = document.getElementById('expReportToDate')?.value || '';
+  const presetEl = document.getElementById('expReportPreset');
+  if (presetEl && (fromVal || toVal)) {
+    presetEl.value = 'custom';
+  }
+  renderExpensesReportPreview();
+}
+
+function getFilteredCashAndBankExpenses() {
+  const from = document.getElementById('expReportFromDate')?.value || '';
+  const to = document.getElementById('expReportToDate')?.value || '';
+  const source = document.getElementById('expReportSource')?.value || 'all';
+
+  const rows = (treasuryTransactions || [])
+    .filter(t => {
+      if (!t.isManual || t.flow !== 'OUT') return false;
+      if (t.type !== 'CASH_OUT' && t.type !== 'BANK_OUT') return false;
+      const amt = Number(t.outflow || t.amount || 0);
+      if (amt <= 0) return false;
+
+      const isCash = String(t.accountId) === 'cash_in_hand' || t.type === 'CASH_OUT';
+      if (source === 'cash' && !isCash) return false;
+      if (source === 'bank' && isCash) return false;
+      if (!['all', 'cash', 'bank'].includes(source) && String(t.accountId) !== String(source)) return false;
+
+      if (from && t.date && t.date < from) return false;
+      if (to && t.date && t.date > to) return false;
+      return true;
+    })
+    .map(t => {
+      const isCash = String(t.accountId) === 'cash_in_hand' || t.type === 'CASH_OUT';
+      const amount = Number(t.outflow || t.amount || 0);
+      const particulars = (t.notes || '').trim() || (t.category || 'Office Expense');
+      return {
+        date: t.date || '',
+        time: t.time || '',
+        isCash,
+        mode: isCash ? 'Cash' : 'Cash at Bank',
+        accountName: isCash ? 'Cash in Hand' : (t.accountName || 'Bank Account'),
+        particulars: t.contactName ? `${particulars} (${t.contactName})` : particulars,
+        amount,
+        created: t.created || 0
+      };
+    })
+    .sort((a, b) => {
+      if (a.date !== b.date) return a.date.localeCompare(b.date);
+      return (a.created || 0) - (b.created || 0);
+    });
+
+  return { rows, from, to, source };
+}
+
+function renderExpensesReportPreview() {
+  const { rows, from, to, source } = getFilteredCashAndBankExpenses();
+  const cashRows = rows.filter(r => r.isCash);
+  const bankRows = rows.filter(r => !r.isCash);
+
+  const cashTotal = cashRows.reduce((s, r) => s + r.amount, 0);
+  const bankTotal = bankRows.reduce((s, r) => s + r.amount, 0);
+  const grandTotal = cashTotal + bankTotal;
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText('expRepCashTotal', `₹${cashTotal.toLocaleString('en-IN')}`);
+  setText('expRepCashCount', `${cashRows.length} ${cashRows.length === 1 ? 'entry' : 'entries'}`);
+  setText('expRepBankTotal', `₹${bankTotal.toLocaleString('en-IN')}`);
+  setText('expRepBankCount', `${bankRows.length} ${bankRows.length === 1 ? 'entry' : 'entries'}`);
+  setText('expRepGrandTotal', `₹${grandTotal.toLocaleString('en-IN')}`);
+  setText('expRepTotalCount', `${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}`);
+
+  const periodTxt = from && to ? (from === to ? from : `${from} to ${to}`) : (from ? `From ${from}` : (to ? `Up to ${to}` : 'All Time'));
+  const srcSelect = document.getElementById('expReportSource');
+  const srcTxt = srcSelect?.options[srcSelect.selectedIndex]?.text || 'Cash & Cash at Bank';
+  setText('expReportPreviewBadge', `${periodTxt} · ${srcTxt}`);
+
+  const dlBtn = document.getElementById('btnDownloadExpensesExcel');
+  if (dlBtn) dlBtn.disabled = rows.length === 0;
+
+  const tbody = document.getElementById('expReportPreviewTbody');
+  if (!tbody) return;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748b;"><i class="fas fa-receipt" style="font-size:22px; color:#cbd5e1; display:block; margin-bottom:8px;"></i>No Cash or Cash at Bank expenses found for the selected filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((r, idx) => {
+    const modeBadge = r.isCash
+      ? `<span class="badge" style="background:#dcfce7; color:#15803d;">Cash</span>`
+      : `<span class="badge" style="background:#dbeafe; color:#1d4ed8;">Cash at Bank</span>`;
+    return `
+      <tr>
+        <td style="text-align:center; color:#64748b;">${idx + 1}</td>
+        <td style="white-space:nowrap;"><strong>${escapeExpenseHtml(r.date)}</strong></td>
+        <td>${modeBadge}</td>
+        <td><strong>${escapeExpenseHtml(r.accountName)}</strong></td>
+        <td>${escapeExpenseHtml(r.particulars)}</td>
+        <td class="num" style="font-family:var(--font-mono, monospace); font-weight:700; color:#dc2626;">₹${r.amount.toLocaleString('en-IN')}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function downloadExpensesExcelReport() {
+  const { rows, from, to, source } = getFilteredCashAndBankExpenses();
+  if (!rows || rows.length === 0) {
+    showToast('No Cash or Cash at Bank expenses found for this selection.', 'warning');
+    return;
+  }
+
+  const btn = document.getElementById('btnDownloadExpensesExcel');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing Excel...';
+  }
+
+  try {
+    const params = new URLSearchParams();
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
+    if (source) params.set('source', source);
+
+    const res = await fetch(`/api/treasury/expenses-report/excel?${params.toString()}`);
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to generate Excel report');
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateTag = from && to ? (from === to ? from : `${from}_to_${to}`) : getTodayIsoDate();
+    a.href = url;
+    a.download = `Expenses_Report_${dateTag}.xlsx`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast('Expenses Excel report downloaded!', 'success');
+  } catch (err) {
+    console.error('Expenses Excel download failed:', err);
+    showToast('Failed to download Excel report: ' + err.message, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+}
+
 async function initApp() {
   applyMaxDateRestrictions();
   updateDisplayDatePill();
@@ -7757,13 +8223,15 @@ function updateTrendBadge(elemId, currentVal, prevVal, unit = 'KG') {
 
   if (currentVal === 0 && prevVal === 0) {
     el.className = 'trend-badge neutral';
-    el.innerHTML = '0%';
+    el.style.display = 'none';
+    el.innerHTML = '';
     el.title = 'No activity recorded';
     return;
   }
 
   if (prevVal === 0 && currentVal > 0) {
     el.className = 'trend-badge green';
+    el.style.display = '';
     el.innerHTML = '<i class="fa-solid fa-arrow-up"></i> 100%';
     el.title = `100% increase vs yesterday (was 0 ${unit})`;
     return;
@@ -7771,6 +8239,7 @@ function updateTrendBadge(elemId, currentVal, prevVal, unit = 'KG') {
 
   if (prevVal > 0 && currentVal === 0) {
     el.className = 'trend-badge red';
+    el.style.display = '';
     el.innerHTML = '<i class="fa-solid fa-arrow-down"></i> 100%';
     el.title = `100% decrease vs yesterday (${prevVal.toLocaleString('en-IN')} ${unit})`;
     return;
@@ -7781,15 +8250,18 @@ function updateTrendBadge(elemId, currentVal, prevVal, unit = 'KG') {
 
   if (pct > 0) {
     el.className = 'trend-badge green';
+    el.style.display = '';
     el.innerHTML = `<i class="fa-solid fa-arrow-up"></i> ${pct}%`;
     el.title = `Up ${pct}% vs yesterday (${prevVal.toLocaleString('en-IN')} ${unit})`;
   } else if (pct < 0) {
     el.className = 'trend-badge red';
+    el.style.display = '';
     el.innerHTML = `<i class="fa-solid fa-arrow-down"></i> ${Math.abs(pct)}%`;
     el.title = `Down ${Math.abs(pct)}% vs yesterday (${prevVal.toLocaleString('en-IN')} ${unit})`;
   } else {
     el.className = 'trend-badge neutral';
-    el.innerHTML = '0%';
+    el.style.display = 'none';
+    el.innerHTML = '';
     el.title = `Same volume as yesterday (${prevVal.toLocaleString('en-IN')} ${unit})`;
   }
 }
@@ -7936,13 +8408,6 @@ function updateDashboardMetrics() {
   const elComm = document.getElementById('valCommission');
   if (elComm) elComm.textContent = `₹${unsettledTradesAmount.toLocaleString('en-IN')}`;
 
-  const elSubToSettle = document.getElementById('subSalesToSettle');
-  if (elSubToSettle) {
-    elSubToSettle.textContent = unsettledTradesCount === 0
-      ? '0 pending'
-      : `${unsettledTradesCount} trade${unsettledTradesCount === 1 ? '' : 's'} pending`;
-  }
-
   const elTrend = document.getElementById('trendCommission');
   if (elTrend) {
     if (unsettledTradesCount === 0) {
@@ -8054,11 +8519,11 @@ function renderActivityTimeline() {
 
   if (appState.showAllHistory) {
     if (titleEl) titleEl.textContent = 'Recent Activity (All History)';
-    if (subEl) subEl.textContent = 'Showing all past and recent trade transactions';
+    if (subEl) { subEl.style.display = ''; subEl.textContent = 'Showing all past and recent trade transactions'; }
     if (toggleLink) toggleLink.innerHTML = `Show ${isToday ? 'Today' : 'Date'} Only <i class="fa-solid fa-arrow-left"></i>`;
   } else {
     if (titleEl) titleEl.textContent = isToday ? "Today's Activity" : `Activity (${formatDisplayDate(targetDate)})`;
-    if (subEl) subEl.textContent = isToday ? 'Live updates of arrivals, sales and payments' : `Transactions recorded on ${formatDisplayDate(targetDate)}`;
+    if (subEl) { if (isToday) { subEl.textContent = ''; subEl.style.display = 'none'; } else { subEl.style.display = ''; subEl.textContent = `Transactions recorded on ${formatDisplayDate(targetDate)}`; } }
     if (toggleLink) toggleLink.innerHTML = `View All <i class="fa-solid fa-arrow-right"></i>`;
   }
 
@@ -8168,10 +8633,10 @@ function renderActivityTimeline() {
         <div style="text-align:center; padding:36px 20px; color:#64748b; font-size:13px;">
           <i class="fa-regular fa-calendar-xmark" style="font-size:26px; margin-bottom:10px; display:block; color:#94a3b8;"></i>
           <div>No transactions recorded for <strong>${formatDisplayDate(targetDate)}</strong>.</div>
-          <div style="font-size:11.5px; color:#94a3b8; margin-top:6px;">
-            Use <a href="javascript:void(0)" onclick="openArrivalModal()" style="color:#0084ff; font-weight:600;">+ Record Fish In</a> or 
-            <a href="javascript:void(0)" onclick="openSaleModal()" style="color:#10b981; font-weight:600;">+ Record Fish Sold</a> to record today's trading, 
-            or <a href="javascript:void(0)" onclick="toggleTimelineViewAll()" style="color:#64748b; font-weight:600; text-decoration:underline;">view all history</a>.
+          <div style="display:none;">
+
+
+
           </div>
         </div>
       `;
