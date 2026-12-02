@@ -463,6 +463,8 @@ function normalizeConsignment(data) {
       : [],
     status: data.status || 'Active', // 'Active', 'Settled'
     isSettled: !!data.isSettled,
+    movedToGodown: !!data.movedToGodown,
+    movedToGodownAt: data.movedToGodownAt ? Number(data.movedToGodownAt) : null,
     settlementId: data.settlementId ? Number(data.settlementId) : null,
     settlementNo: String(data.settlementNo || '').trim(),
     settledDate: String(data.settledDate || '').trim(),
@@ -492,9 +494,10 @@ function normalizeSale(data) {
           qty = crates * kgPerCrate;
         }
         const rate = Number(l.rate) || 0;
-        const amount = Number(l.amount) !== undefined
+        const hasExplicitAmount = l.amount !== undefined && l.amount !== null && l.amount !== '' && !isNaN(Number(l.amount));
+        const amount = hasExplicitAmount
           ? Number(l.amount)
-          : ((kgPerCrate > 0 || l.unit === 'Kg') && qty > 0 ? qty * rate : (crates > 0 ? crates * rate : (qty > 0 ? qty * rate : 0)));
+          : ((kgPerCrate > 0 || l.unit === 'Kg' || l.unit === 'KG') && qty > 0 ? qty * rate : (crates > 0 ? crates * rate : (qty > 0 ? qty * rate : 0)));
         return {
           id: Number(l.id) || idx + 1,
           consignmentId: Number(l.consignmentId) || null,
@@ -502,7 +505,7 @@ function normalizeSale(data) {
           dealerId: Number(l.dealerId) || null,
           dealerName: String(l.dealerName || ''),
           variety: String(l.variety || '').trim(),
-          unit: l.unit === 'Kg' ? 'Kg' : ((l.unit === 'Crate' || l.unit === 'Box') ? l.unit : (kgPerCrate > 0 ? 'Kg' : 'Box')),
+          unit: (l.unit === 'Kg' || l.unit === 'KG') ? 'Kg' : ((l.unit === 'Crate' || l.unit === 'Box') ? l.unit : (kgPerCrate > 0 ? 'Kg' : 'Box')),
           crates,
           kgPerCrate,
           qty: qty || crates,
@@ -557,22 +560,31 @@ function normalizeSettlement(data) {
   const closingBal = data.closingBalance !== undefined ? Math.ceil(Number(data.closingBalance)) : (totalBal - cashPaid);
 
   const items = Array.isArray(data.items)
-    ? data.items.map((it, idx) => ({
-        id: Number(it.id) || idx + 1,
-        consignmentId: Number(it.consignmentId) || null,
-        consignmentNo: String(it.consignmentNo || ''),
-        variety: String(it.variety || ''),
-        unit: it.unit || (data.isKg ? 'KG' : 'Crate'),
-        isKg: !!(it.isKg || String(it.unit || '').toUpperCase() === 'KG'),
-        crates: Number(it.crates) || 0,
-        kgPerCrate: Number(it.kgPerCrate) || 0,
-        qtySold: Number(it.qtySold) || 0,
-        realizedRevenue: Math.round(Number(it.realizedRevenue) || 0),
-        systemAvgRate: Number(it.systemAvgRate) || 0,
-        reportedRate: Number(it.reportedRate !== undefined ? it.reportedRate : it.systemAvgRate) || 0,
-        reportedGross: Number(it.reportedGross) !== undefined ? Math.round(Number(it.reportedGross)) : Math.round((Number(it.qtySold) || 0) * (Number(it.reportedRate) || 0)),
-        brokingProfit: Number(it.brokingProfit) !== undefined ? Number(it.brokingProfit) : ((Number(it.realizedRevenue) || 0) - (Number(it.reportedGross) || 0))
-      }))
+    ? data.items.map((it, idx) => {
+        const crates = Number(it.crates) || (String(it.unit || '').toUpperCase() !== 'KG' ? Number(it.qtySold) || 0 : 0);
+        const kgSold = Number(it.kgSold) || (String(it.unit || '').toUpperCase() === 'KG' ? Number(it.qtySold) || 0 : 0);
+        const qtySold = Number(it.qtySold) || (kgSold > 0 ? kgSold : crates);
+        const reportedRate = Number(it.reportedRate !== undefined ? it.reportedRate : it.systemAvgRate) || 0;
+        const hasReportedGross = it.reportedGross !== undefined && it.reportedGross !== null && it.reportedGross !== '' && !isNaN(Number(it.reportedGross));
+        const reportedGross = hasReportedGross ? Math.round(Number(it.reportedGross)) : Math.round(qtySold * reportedRate);
+        return {
+          id: Number(it.id) || idx + 1,
+          consignmentId: Number(it.consignmentId) || null,
+          consignmentNo: String(it.consignmentNo || ''),
+          variety: String(it.variety || ''),
+          unit: it.unit || (kgSold > 0 ? 'KG' : 'Crate'),
+          isKg: !!(it.isKg || kgSold > 0 || String(it.unit || '').toUpperCase() === 'KG'),
+          crates,
+          kgPerCrate: Number(it.kgPerCrate) || 0,
+          kgSold,
+          qtySold,
+          realizedRevenue: Math.round(Number(it.realizedRevenue) || 0),
+          systemAvgRate: Number(it.systemAvgRate) || 0,
+          reportedRate,
+          reportedGross,
+          brokingProfit: Number(it.brokingProfit) !== undefined ? Number(it.brokingProfit) : ((Number(it.realizedRevenue) || 0) - reportedGross)
+        };
+      })
     : [];
 
   const totalQtySold = Number(data.totalQtySold) || items.reduce((s, it) => s + (it.qtySold || 0), 0);
@@ -775,13 +787,18 @@ async function getContactFinancials(contactId) {
 // INVENTORY & STOCK TRACKING
 // ─────────────────────────────────────────────────────────────────────────────
 
-async function getLiveStockSummary() {
+async function getLiveStockSummary(todayParam = '') {
   const database = await connectDb();
   const consignments = await database.collection('consignments').find({}).toArray();
+  const nowLocal = new Date();
+  const localToday = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+  const todayStr = todayParam || localToday;
 
   const productMap = {}; // varietyName -> { totalCrates, totalKg, byDealer: { [dealerName]: { crates, kg, percentOfWeight, percentOfCrates, consignmentNo, date } } }
 
   for (const c of consignments) {
+    const isInGodown = (c.date && c.date < todayStr) || !!c.movedToGodown;
+    if (!isInGodown) continue;
     for (const it of (c.items || [])) {
       const uCrates = Number(it.unsoldCrates) || 0;
       let uKg = Number(it.unsoldWeightKg) || 0;
@@ -1870,6 +1887,38 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // End of Day: Move remaining unsold crates from today's arrivals into Godown stock
+  if (req.method === 'POST' && pathname === '/api/consignments/end-day') {
+    try {
+      const body = await readBody(req);
+      const nowLocal = new Date();
+      const localToday = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+      const targetDate = body.date || localToday;
+
+      const database = await connectDb();
+      const allCons = await database.collection('consignments').find({}).toArray();
+      let movedCount = 0;
+      let movedCrates = 0;
+
+      for (const c of allCons) {
+        if (!c.date || c.date <= targetDate) {
+          const leftCrates = (c.items || []).reduce((s, it) => s + (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0), 0);
+          if (leftCrates > 0 && !c.movedToGodown) {
+            await database.collection('consignments').updateOne(
+              { id: c.id },
+              { $set: { movedToGodown: true, movedToGodownAt: Date.now(), updated: Date.now() } }
+            );
+            movedCount++;
+            movedCrates += leftCrates;
+          }
+        }
+      }
+      return sendJson(res, { ok: true, movedCount, movedCrates, date: targetDate });
+    } catch (err) {
+      return sendJson(res, { error: err.message }, 500);
+    }
+  }
+
   // Bulk Delete Consignments (Arrivals)
   if (req.method === 'POST' && pathname === '/api/consignments/bulk-delete') {
     try {
@@ -2041,8 +2090,9 @@ const server = http.createServer(async (req, res) => {
               if (line.consignmentId) {
                 const cons = await database.collection('consignments').findOne({ id: line.consignmentId });
                 if (cons && Array.isArray(cons.items)) {
-                  const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : (line.unit === 'Crate' ? Number(line.qty) : 0);
-                  const lineKg = line.unit === 'Kg' ? Number(line.qty) : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
+                  const isKgDel = line.unit === 'Kg' || line.unit === 'KG' || cons.isKg || Number(line.kgPerCrate) > 0;
+                  const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) : 0);
+                  const lineKg = isKgDel ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1))) : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
                   const updatedItems = cons.items.map(it => {
                     if (it.variety === line.variety) {
                       return {
@@ -2189,9 +2239,11 @@ const server = http.createServer(async (req, res) => {
               continue;
             }
             const isKgLine = line.unit === 'KG' || line.unit === 'Kg' || Number(line.kgPerCrate) > 0;
-            const lineQty = isKgLine
-              ? (Number(line.qty) || (Number(line.crates) * (Number(line.kgPerCrate) || 1)) || 0)
-              : (Number(line.crates) || Number(line.qty) || 0);
+            const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) || 0 : 0);
+            const lineKg = isKgLine
+              ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1)) || 0)
+              : 0;
+            const lineQty = isKgLine ? lineKg : lineCrates;
             const lineRate = Number(line.rate) || 0;
             const lineAmount = (line.amount !== undefined && line.amount !== null && !isNaN(line.amount) && Number(line.amount) > 0)
               ? Number(line.amount)
@@ -2203,7 +2255,9 @@ const server = http.createServer(async (req, res) => {
               date: s.date,
               consignmentId: line.consignmentId,
               variety: line.variety,
-              unit: isKgLine ? 'KG' : (line.unit || (line.crates ? 'Crate' : 'Kg')),
+              unit: isKgLine ? 'KG' : 'Crate',
+              crates: lineCrates,
+              kg: lineKg,
               qty: lineQty,
               rate: lineRate,
               amount: lineAmount
@@ -2226,10 +2280,14 @@ const server = http.createServer(async (req, res) => {
             unit: u,
             rate: r,
             consignmentId: l.consignmentId,
+            cratesSold: 0,
+            kgSold: 0,
             qtySold: 0,
             realizedRevenue: 0
           };
         }
+        varietyRateGroups[key].cratesSold += Number(l.crates) || 0;
+        varietyRateGroups[key].kgSold += Number(l.kg) || 0;
         varietyRateGroups[key].qtySold += Number(l.qty) || 0;
         varietyRateGroups[key].realizedRevenue += Number(l.amount) || 0;
       }
@@ -2239,11 +2297,15 @@ const server = http.createServer(async (req, res) => {
         const effectiveRate = body.averagePricing
           ? (g.qtySold > 0 ? Math.round((rev / g.qtySold) * 100) / 100 : 0)
           : g.rate;
+        const kgPerCrate = (g.cratesSold > 0 && g.kgSold > 0) ? Number((g.kgSold / g.cratesSold).toFixed(2)) : 0;
         return {
           id: idx + 1,
           consignmentId: g.consignmentId,
           variety: g.variety,
           unit: g.unit,
+          crates: g.cratesSold,
+          kgPerCrate,
+          kgSold: g.kgSold,
           qtySold: g.qtySold,
           realizedRevenue: rev,
           systemAvgRate: effectiveRate,
@@ -2261,17 +2323,14 @@ const server = http.createServer(async (req, res) => {
       for (const c of targetConsignments) {
         for (const it of (c.items || [])) {
           const varName = (it.variety || 'Fish').trim();
-          const itIsKg = c.isKg || it.unit === 'KG' || it.unit === 'Kg';
-          const lineTotal = itIsKg ? (Number(it.weightKg) || Number(it.crates) || 0) : (Number(it.crates) || 0);
-          const lineUnsold = itIsKg
-            ? (Number(it.unsoldWeightKg !== undefined ? it.unsoldWeightKg : it.weightKg) || 0)
-            : (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0);
+          const lineTotal = Number(it.crates) || 0;
+          const lineUnsold = Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0;
 
           arrivalCratesToday += lineTotal;
           if (!receivedVarietiesMap[varName]) {
             receivedVarietiesMap[varName] = {
               variety: varName,
-              unit: itIsKg ? 'KG' : 'Crate',
+              unit: 'Crate',
               totalCrates: lineTotal,
               totalQty: lineTotal,
               unsoldCrates: lineUnsold,
@@ -2421,7 +2480,7 @@ const server = http.createServer(async (req, res) => {
       // Automatically deduct settled crates from active consignments for this dealer
       if (Array.isArray(settlement.items)) {
         for (const it of settlement.items) {
-          let toDeduct = Number(it.qtySold) || 0;
+          let toDeduct = Number(it.crates) || (String(it.unit || '').toUpperCase() !== 'KG' ? (Number(it.qtySold) || 0) : 0);
           for (const c of dealerConsignments) {
             if (toDeduct <= 0) break;
             let modified = false;
@@ -2688,7 +2747,8 @@ const server = http.createServer(async (req, res) => {
   // ── Inventory API ──
   if (req.method === 'GET' && pathname === '/api/inventory') {
     try {
-      const stock = await getLiveStockSummary();
+      const todayParam = searchParams.get('today') || '';
+      const stock = await getLiveStockSummary(todayParam);
       return sendJson(res, stock);
     } catch (err) {
       return sendJson(res, { error: err.message }, 500);

@@ -2641,7 +2641,7 @@ th:last-child {
                 </div>
                 <div class="stat-text-wrap">
                   <div class="stat-label">Godown Stock</div>
-                  <div class="stat-val" id="heroGodownStockCrates">0 Boxes</div>
+                  <div class="stat-val" id="heroGodownStockCrates">0 Crates</div>
                 </div>
               </div>
 
@@ -2699,7 +2699,7 @@ th:last-child {
         </div>
         <div class="flow-data-content">
           <div class="flow-title" id="titleFishIn">FISH IN <span>(Today)</span></div>
-          <div class="flow-main-val" id="valFishInKg">0 KG</div>
+          <div class="flow-main-val" id="valFishInKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishInArrivals">0 arrivals</span>
             <span class="trend-badge neutral" id="trendFishIn">0%</span>
@@ -2731,7 +2731,7 @@ th:last-child {
         </div>
         <div class="flow-data-content">
           <div class="flow-title" id="titleFishSold">FISH SOLD <span>(Today)</span></div>
-          <div class="flow-main-val" id="valFishSoldKg">0 KG</div>
+          <div class="flow-main-val" id="valFishSoldKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishSoldSales">0 sales</span>
             <span class="trend-badge neutral" id="trendFishSold">0%</span>
@@ -2766,7 +2766,7 @@ th:last-child {
         </div>
         <div class="flow-data-content">
           <div class="flow-title">IN STOCK <span>(Now)</span></div>
-          <div class="flow-main-val" id="valInStockKg">0 KG</div>
+          <div class="flow-main-val" id="valInStockKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subInStockLots">0 lots</span>
             <span class="trend-badge neutral" id="trendInStock">0%</span>
@@ -2904,7 +2904,7 @@ th:last-child {
             <div class="card-title-group">
               <i class="fa-solid fa-cubes" style="color:#0084ff; font-size:16px;"></i>
               <div>
-                <div class="card-heading" id="headerCurrentStock">Current Stock (0 KG)</div>
+                <div class="card-heading" id="headerCurrentStock">Current Stock (0 Crates)</div>
                 <div class="card-subheading">Stock available in godown by fish type</div>
               </div>
             </div>
@@ -3029,6 +3029,7 @@ th:last-child {
         <div style="font-size:12px; color:#64748b;">Consignments received from boat owners and dealers</div>
       </div>
       <div style="display:flex; gap:8px;">
+        <button class="btn btn-amber" id="btnEndDayGodown" onclick="endDayMoveToGodown()" style="display:none;" title="Move today's remaining unsold crates to Godown stock"><i class="fas fa-warehouse"></i> End Day → Godown</button>
         <button class="btn btn-green" onclick="openPatiyaModal()"><i class="fas fa-calculator"></i> Settle Dealer</button>
         <button class="btn btn-primary" onclick="openArrivalModal()"><i class="fas fa-plus"></i> Record Fish In</button>
       </div>
@@ -3039,6 +3040,7 @@ th:last-child {
         <div class="table-filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <span style="font-weight:700;"><i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Inward Arrivals History</span>
+            <span id="arrivalsTodaySummaryBadge" class="badge badge-blue" style="font-size:12px; font-weight:700;">0 Crates arrived today</span>
             <div id="arrivalsBulkActionBar" style="display:none; align-items:center; gap:8px;">
               <span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-weight:700; font-size:11.5px; padding:3px 10px;" id="arrivalsSelectedCountBadge">
                 0 selected
@@ -4185,12 +4187,8 @@ th:last-child {
         </div>
       </div>
 
-      <div style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; background:#f0f9ff; border:1px solid #bae6fd; padding:7px 12px; border-radius:8px;">
-        <label style="font-size:12.5px; font-weight:700; color:#0369a1; display:inline-flex; align-items:center; gap:8px; cursor:pointer;">
-          <input type="checkbox" id="mArrIsKgOption" onchange="toggleInwardKgMode(this.checked)"/>
-          <span><i class="fas fa-weight-hanging" style="color:#0284c7;"></i> Track & Settle by KG (Weight)</span>
-        </label>
-        <span style="font-size:11px; color:#64748b;">Check this if this arrival is priced and sold in KG</span>
+      <div style="display:none;">
+        <input type="checkbox" id="mArrIsKgOption" onchange="toggleInwardKgMode(this.checked)"/>
       </div>
 
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
@@ -4219,129 +4217,94 @@ th:last-child {
   </div>
 </div>
 
-<!-- Modal 2: Morning Sales Bill -->
+<!-- Modal 2: Register Sales (Stock-First Multi-Customer Entry) -->
 <div class="modal-backdrop" id="saleModal">
-  <div class="modal-window modal-lg">
+  <div class="modal-window modal-lg" style="max-width:960px;">
     <div class="modal-top-bar">
-      <span class="modal-headline"><i class="fas fa-cart-shopping" style="color:#10b981"></i> Wholesale Sales Bill</span>
+      <span class="modal-headline"><i class="fas fa-cart-shopping" style="color:#10b981"></i> Register Sales</span>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('saleModal')">✕</button>
     </div>
     <div class="modal-scroll-body">
-      <div class="three-col-grid">
-        <div class="input-block autocomplete-anchor">
-          <label>Name *</label>
-          <input type="text" id="mSaleBuyer" placeholder="Type name" oninput="searchSaleBuyer(this.value)" onchange="checkBuyerCreditStatus()" onblur="setTimeout(checkBuyerCreditStatus, 250)"/>
-          <div class="autocomplete-flyout" id="mSaleBuyerDropdown"></div>
-          <small id="mSaleBuyerInfo" style="font-size:11px; color:#64748b; margin-top:2px;"></small>
+      <!-- Top Row: Stock Selection & Date -->
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:12px; margin-bottom:10px; align-items:end;">
+        <div class="input-block">
+          <label>Existing Stock (Fish (Party) - Quantity) *</label>
+          <select id="mSaleStockSelect" onchange="onTopSaleStockChange()" style="font-weight:700; font-size:13px; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; background:#ffffff; color:#0f172a; width:100%; cursor:pointer;">
+            <option value="">-- Select Stock --</option>
+          </select>
+          <input type="text" id="mSaleCustomVariety" placeholder="Enter custom fish name (Market Lot)..." style="display:none; margin-top:6px; font-weight:700;" oninput="computeSaleBillTotals()"/>
         </div>
         <div class="input-block">
-          <label>Date</label>
+          <label>Sale Date *</label>
           <input type="date" id="mSaleDate"/>
         </div>
-        <div class="input-block">
-          <label>Mode</label>
-          <select id="mSalePaymentTerms" onchange="onSalePaymentTermsChange()">
-            <option value="Credit">Credit Sale (Pay Later)</option>
-            <option value="Cash">Cash Sale (Paid Now)</option>
-          </select>
+      </div>
+
+      <!-- Live Stock Balance Strip -->
+      <div id="mSaleStockSummaryBar" style="display:none; background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:10px; padding:10px 14px; margin-bottom:14px; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; background:#0284c7; color:#ffffff; font-size:13px;">
+            <i class="fas fa-boxes-stacked"></i>
+          </span>
+          <div>
+            <div id="mSaleStockTitle" style="font-weight:800; font-size:13.5px; color:#0f172a;">Party Stock</div>
+            <div id="mSaleStockSub" style="font-size:11.5px; color:#475569;">Enter customer sales line by line below</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="badge badge-blue" id="mSaleAvailBadge" style="font-size:12px; font-weight:700;">Stock: 0 Crates</span>
+          <span class="badge badge-purple" id="mSaleSellingBadge" style="font-size:12px; font-weight:700;">Selling: 0 Crates</span>
+          <span class="badge badge-green" id="mSaleGodownBadge" style="font-size:12px; font-weight:700;">Balance → Godown: 0 Crates</span>
         </div>
       </div>
 
-      <div id="mSaleCreditWarning" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:12px; color:#991b1b;">
-        <i class="fas fa-triangle-exclamation"></i> <strong>Credit Notice:</strong> <span id="mSaleCreditWarningText"></span>
-        <label style="margin-left:12px; font-weight:700; cursor:pointer;">
-          <input type="checkbox" id="mSaleBypassBox"/> Authorize & Allow
-        </label>
-      </div>
-
+      <!-- Customer Sales Lines Header + Plus Button -->
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-weight:700; font-size:12.5px;">Items Sold</span>
-          <span class="badge badge-purple" id="mSaleBoxCountBadge" style="font-size:11.5px;"><i class="fas fa-boxes-stacked"></i> P - 0 Boxes</span>
-          <span class="badge badge-blue" id="mSaleAvgRateBadge" style="font-size:11.5px; display:none;"><i class="fas fa-calculator"></i> Avg: ₹0 / Box</span>
-          <label style="font-size:12px; font-weight:700; color:#1e293b; display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#f8fafc; border:1px solid #cbd5e1; padding:3px 10px; border-radius:6px; margin-left:4px;" title="Group split lots of the same fish into a single combined line with blended average price">
-            <input type="checkbox" id="mSaleUseAverageRate" onchange="toggleAveragePriceMode(this.checked)"/>
-            <span>Bill at Average Price</span>
-          </label>
+          <span style="font-weight:700; font-size:13px; color:#0f172a;"><i class="fas fa-users" style="color:#10b981; margin-right:4px;"></i> Customer Sales (Line by Line)</span>
+          <span class="badge badge-purple" id="mSaleBoxCountBadge" style="font-size:11.5px;"><i class="fas fa-boxes-stacked"></i> 0 Crates Sold</span>
+          <span class="badge badge-green" id="mSaleAvgRateBadge" style="font-size:11.5px;"><i class="fas fa-indian-rupee-sign"></i> Total: ₹0</span>
         </div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="addSaleLine()"><i class="fas fa-plus"></i> Add Fish Line</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="addSaleLine()" title="Add another customer sale line">
+          <i class="fas fa-plus"></i> Add Customer Sale
+        </button>
       </div>
 
-      <div class="table-scroller" style="min-height:120px; border:1.5px solid #cbd5e1; border-radius:8px; margin-bottom:14px; background:#ffffff;">
-        <table class="data-grid" id="saleLinesGrid" style="min-width:640px; width:100%; table-layout:fixed;">
+      <!-- Sales Lines Table (overflow visible so customer autocomplete isn't clipped) -->
+      <div id="saleLinesWrap" style="min-height:150px; border:1.5px solid #cbd5e1; border-radius:8px; margin-bottom:14px; background:#ffffff; overflow:visible;">
+        <table class="data-grid" id="saleLinesGrid" style="width:100%; table-layout:fixed;">
           <thead>
             <tr style="background:#f1f5f9; border-bottom:2px solid #cbd5e1;">
-              <th style="width:36%; padding:10px 10px; color:#1e293b; font-weight:700; text-align:left;">Fish Variety / Inventory</th>
-              <th style="width:15%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num" title="Number of boxes/crates (P)">Boxes (P)</th>
-              <th style="width:15%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num" title="Kilograms per Box (Weight)">Kg / Box</th>
-              <th style="width:15%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num" title="Rate per Box or per KG">Rate (₹)</th>
-              <th style="width:15%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num">Amount (₹)</th>
-              <th style="width:4%; padding:10px 4px; text-align:center;"></th>
+              <th style="width:27%; padding:10px 10px; color:#1e293b; font-weight:700; text-align:left;">Customer Name *</th>
+              <th style="width:12%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num">Crates *</th>
+              <th style="width:12%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num" title="Optional: Weight per crate in KG recorded during sale">Kg / Crate (Opt)</th>
+              <th style="width:14%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num">Rate (₹)</th>
+              <th style="width:18%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:right;" class="num" title="Auto-calculated or enter Final Amount directly">Final Amount (₹)</th>
+              <th style="width:12%; padding:10px 8px; color:#1e293b; font-weight:700; text-align:left;">Mode</th>
+              <th style="width:5%; padding:10px 4px; text-align:center;"></th>
             </tr>
           </thead>
           <tbody id="saleLinesTbody"></tbody>
         </table>
       </div>
 
-      <!-- Combined: Invoice & Running Ledger in Single Column (Centered & Wider) -->
-      <div style="display:flex; justify-content:center; margin-top:16px;">
-        <div style="width:100%; max-width:560px; background:#ffffff; border:1.5px solid #10b981; border-radius:10px; padding:16px 22px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #e2e8f0;">
-            <span style="font-weight:700; font-size:12.5px; color:#065f46; text-transform:uppercase;">
-              <i class="fas fa-calculator" style="color:#10b981;"></i> Invoice & Running Ledger
-            </span>
-            <span class="badge badge-green">Slip #4 Format</span>
-          </div>
-
-          <div style="display:flex; flex-direction:column; gap:7px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
-              <span>Goods Subtotal:</span>
-              <strong id="mSaleSubtotal">₹0</strong>
-            </div>
-
-            <div id="mSaleAvgRateLedgerRow" style="display:none; justify-content:space-between; align-items:center; font-size:12px; color:#6d28d9; background:#f5f3ff; border:1px dashed #ddd6fe; border-radius:6px; padding:4px 8px;">
-              <span><i class="fas fa-calculator"></i> Price Per Crate (Avg):</span>
-              <strong id="mSaleAvgRateLedgerVal">₹0 / Box</strong>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
-              <span>(-) Discount (₹):</span>
-              <input type="number" id="mSaleDiscount" value="" placeholder="0" style="width:100px; padding:3px 6px; text-align:right;" oninput="computeSaleBillTotals()"/>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:13.5px; font-weight:800; color:#0f172a; border-top:1px dashed #cbd5e1; padding-top:5px;">
-              <span>Today's Net Bill:</span>
-              <span style="color:#059669;" id="mSaleNetTotal">₹0</span>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; margin-top:3px;">
-              <span>(+) Previous Balance:</span>
-              <input type="number" id="mSalePrevBal" value="" placeholder="0" style="width:110px; padding:3px 6px; text-align:right; font-weight:700;" oninput="computeSaleBillTotals()"/>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:700; color:#0f172a; border-top:1px dashed #cbd5e1; padding-top:5px;">
-              <span>Total Balance Due:</span>
-              <span id="mSaleTotalDue">₹0</span>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
-              <span>(-) Cash Received Today:</span>
-              <input type="number" id="mSaleCashPaid" value="" placeholder="0" style="width:110px; padding:3px 6px; text-align:right;" oninput="computeSaleBillTotals()"/>
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; font-size:16px; font-weight:800; color:#047857; border-top:1.5px solid #10b981; padding-top:6px; margin-top:2px;">
-              <span>Net Closing Balance:</span>
-              <span id="mSaleClosingBal">₹0</span>
-            </div>
-          </div>
+      <!-- Batch Summary Strip -->
+      <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; gap:20px; flex-wrap:wrap; font-size:12.5px; color:#475569;">
+          <div>Customers: <strong id="mSaleTotalCustomers" style="color:#0f172a;">0</strong></div>
+          <div>Crates Sold: <strong id="mSaleSummaryCrates" style="color:#6d28d9;">0 Crates</strong></div>
+          <div>Total Weight: <strong id="mSaleSummaryKg" style="color:#0284c7;">0 KG</strong></div>
+          <div>Balance → Godown: <strong id="mSaleSummaryBalance" style="color:#059669;">0 Crates</strong></div>
+        </div>
+        <div style="font-size:16px; font-weight:800; color:#047857; font-family:var(--font-mono);">
+          Total Sales: <span id="mSaleSubtotal">₹0</span>
         </div>
       </div>
     </div>
     <div class="modal-bottom-actions">
       <button class="btn btn-outline" onclick="closeModal('saleModal')">Cancel</button>
-      <button class="btn btn-wa" onclick="saveMorningSale('whatsapp')"><i class="fab fa-whatsapp"></i> Share WhatsApp</button>
-      <button class="btn btn-green" onclick="saveMorningSale('print')"><i class="fas fa-print"></i> Print</button>
-      <button class="btn btn-primary" onclick="saveMorningSale('save')"><i class="fas fa-check"></i> Save</button>
+      <button class="btn btn-green" onclick="saveMorningSale('print')"><i class="fas fa-print"></i> Save & Print</button>
+      <button class="btn btn-primary" onclick="saveMorningSale('save')"><i class="fas fa-check"></i> Save Sales</button>
     </div>
   </div>
 </div>
@@ -4433,11 +4396,11 @@ th:last-child {
             <table class="data-grid">
               <thead>
                 <tr>
-                  <th style="min-width:170px;">Fish Variety</th>
-                  <th class="num" style="width:110px;">Crates Sold</th>
-                  <th class="num" style="width:80px;">Unit</th>
-                  <th class="num" style="width:130px; background:#fffbeb; color:#b45309;">Rate / Crate (₹)</th>
-                  <th class="num" style="width:140px;">Gross Total (₹)</th>
+                  <th style="min-width:160px;">Fish Variety</th>
+                  <th class="num" style="width:105px;">Crates Sold</th>
+                  <th class="num" style="width:110px;" title="Optional: Weight per crate in KG for settlement">Kg / Crate (Opt)</th>
+                  <th class="num" style="width:125px; background:#fffbeb; color:#b45309;">Rate (₹)</th>
+                  <th class="num" style="width:145px;" title="Auto-calculated or enter Final Gross Total directly">Gross Total (₹)</th>
                   <th style="width:36px;"></th>
                 </tr>
               </thead>
@@ -7844,93 +7807,103 @@ function updateDashboardMetrics() {
   const tComm = document.getElementById('titleCommission');
   if (tComm) tComm.innerHTML = 'TRADE LEFT TO SETTLE';
 
-  // 1. Fish In (Today / Selected Date)
-  let fishInKg = 0;
+  const getSaleLineCrates = (l) => Number(l.crates) > 0 ? Number(l.crates) : ((l.unit === 'Crate' || l.unit === 'Box') ? (Number(l.qty) || 0) : 0);
+
+  // 1. Fish In (Today / Selected Date) - In Crates
+  let fishInCrates = 0;
   const arrivalsForDate = (appState.consignments || []).filter(c => c.date === targetDate);
   arrivalsForDate.forEach(c => {
     (c.items || []).forEach(it => {
-      fishInKg += (Number(it.weightKg) || 0);
+      fishInCrates += (Number(it.crates) || 0);
     });
   });
   const arrivalsCount = arrivalsForDate.length;
   const elFishIn = document.getElementById('valFishInKg');
-  if (elFishIn) elFishIn.textContent = `${fishInKg.toLocaleString('en-IN')} KG`;
+  if (elFishIn) elFishIn.textContent = `${fishInCrates.toLocaleString('en-IN')} Crates`;
   const elArrCount = document.getElementById('subFishInArrivals');
   if (elArrCount) elArrCount.textContent = `${arrivalsCount} arrival${arrivalsCount === 1 ? '' : 's'}`;
 
   // 1b. Previous Day Fish In & Trend
-  let prevFishInKg = 0;
+  let prevFishInCrates = 0;
   const arrivalsForPrevDate = (appState.consignments || []).filter(c => c.date === prevDate);
   arrivalsForPrevDate.forEach(c => {
     (c.items || []).forEach(it => {
-      prevFishInKg += (Number(it.weightKg) || 0);
+      prevFishInCrates += (Number(it.crates) || 0);
     });
   });
-  updateTrendBadge('trendFishIn', fishInKg, prevFishInKg, 'KG');
+  updateTrendBadge('trendFishIn', fishInCrates, prevFishInCrates, 'Crates');
 
-  // 2. Fish Sold (Today / Selected Date)
-  let fishSoldKg = 0;
+  // 2. Fish Sold (Today / Selected Date) - In Crates
+  let fishSoldCrates = 0;
   const salesForDate = (appState.sales || []).filter(s => s.date === targetDate);
   salesForDate.forEach(s => {
-    (s.lines || []).forEach(l => {
-      fishSoldKg += (Number(l.qty) || 0);
-    });
+    if (Array.isArray(s.lines) && s.lines.length > 0) {
+      s.lines.forEach(l => { fishSoldCrates += getSaleLineCrates(l); });
+    } else {
+      fishSoldCrates += (Number(s.totalBoxes) || 0);
+    }
   });
   const salesCount = salesForDate.length;
   const elFishSold = document.getElementById('valFishSoldKg');
-  if (elFishSold) elFishSold.textContent = `${fishSoldKg.toLocaleString('en-IN')} KG`;
+  if (elFishSold) elFishSold.textContent = `${fishSoldCrates.toLocaleString('en-IN')} Crates`;
   const elSalesCount = document.getElementById('subFishSoldSales');
   if (elSalesCount) elSalesCount.textContent = `${salesCount} sale${salesCount === 1 ? '' : 's'}`;
 
   // 2b. Previous Day Fish Sold & Trend
-  let prevFishSoldKg = 0;
+  let prevFishSoldCrates = 0;
   const salesForPrevDate = (appState.sales || []).filter(s => s.date === prevDate);
   salesForPrevDate.forEach(s => {
-    (s.lines || []).forEach(l => {
-      prevFishSoldKg += (Number(l.qty) || 0);
-    });
+    if (Array.isArray(s.lines) && s.lines.length > 0) {
+      s.lines.forEach(l => { prevFishSoldCrates += getSaleLineCrates(l); });
+    } else {
+      prevFishSoldCrates += (Number(s.totalBoxes) || 0);
+    }
   });
-  updateTrendBadge('trendFishSold', fishSoldKg, prevFishSoldKg, 'KG');
+  updateTrendBadge('trendFishSold', fishSoldCrates, prevFishSoldCrates, 'Crates');
 
-  // 3. In Stock (Now) - Physical godown stock remaining until sold
-  let inStockKg = 0;
+  // 3. In Stock (Now) - Physical godown stock (arrivals whose day ended or moved to godown)
+  const todayIso = getTodayIsoDate();
+  let inStockCrates = 0;
   let inStockLots = 0;
   (appState.consignments || []).forEach(c => {
+    const isInGodown = (c.date && c.date < todayIso) || !!c.movedToGodown;
+    if (!isInGodown) return;
     (c.items || []).forEach(it => {
-      const leftKg = it.unsoldWeightKg !== undefined ? Number(it.unsoldWeightKg) : Number(it.weightKg);
       const leftCrates = it.unsoldCrates !== undefined ? Number(it.unsoldCrates) : Number(it.crates);
-      if (leftKg > 0 || leftCrates > 0) {
-        inStockKg += (leftKg || 0);
+      if (leftCrates > 0) {
+        inStockCrates += leftCrates;
         inStockLots += 1;
       }
     });
   });
   const elInStock = document.getElementById('valInStockKg');
-  if (elInStock) elInStock.textContent = `${inStockKg.toLocaleString('en-IN')} KG`;
+  if (elInStock) elInStock.textContent = `${inStockCrates.toLocaleString('en-IN')} Crates`;
   const elStockLots = document.getElementById('subInStockLots');
   if (elStockLots) elStockLots.textContent = `${inStockLots} lots`;
   const elHeaderStock = document.getElementById('headerCurrentStock');
-  if (elHeaderStock) elHeaderStock.textContent = `Current Stock (${inStockKg.toLocaleString('en-IN')} KG)`;
+  if (elHeaderStock) elHeaderStock.textContent = `Current Stock (${inStockCrates.toLocaleString('en-IN')} Crates)`;
 
   // 3b. Previous Closing Stock & Trend
   let prevArrivedTotal = 0;
   (appState.consignments || []).forEach(c => {
     if (c.date && c.date <= prevDate) {
       (c.items || []).forEach(it => {
-        prevArrivedTotal += (Number(it.weightKg) || 0);
+        prevArrivedTotal += (Number(it.crates) || 0);
       });
     }
   });
   let prevSoldTotal = 0;
   (appState.sales || []).forEach(s => {
     if (s.date && s.date <= prevDate) {
-      (s.lines || []).forEach(l => {
-        prevSoldTotal += (Number(l.qty) || 0);
-      });
+      if (Array.isArray(s.lines) && s.lines.length > 0) {
+        s.lines.forEach(l => { prevSoldTotal += getSaleLineCrates(l); });
+      } else {
+        prevSoldTotal += (Number(s.totalBoxes) || 0);
+      }
     }
   });
   const prevClosingStock = Math.max(0, prevArrivedTotal - prevSoldTotal);
-  updateTrendBadge('trendInStock', inStockKg, prevClosingStock, 'KG');
+  updateTrendBadge('trendInStock', inStockCrates, prevClosingStock, 'Crates');
 
   // 4. Trade Left to Settle (All pending / unsettled sales across all dates)
   const settledConsignmentIds = new Set();
@@ -7988,15 +7961,15 @@ function updateDashboardMetrics() {
   if (elInsightText) {
     if (salesForDate.length > 0) {
       let trendSnippet = '';
-      if (prevFishSoldKg > 0) {
-        const sDiff = Math.round(((fishSoldKg - prevFishSoldKg) / prevFishSoldKg) * 100);
+      if (prevFishSoldCrates > 0) {
+        const sDiff = Math.round(((fishSoldCrates - prevFishSoldCrates) / prevFishSoldCrates) * 100);
         if (sDiff > 0) trendSnippet = ` Today's sales are ${sDiff}% higher than yesterday.`;
         else if (sDiff < 0) trendSnippet = ` Today's sales are ${Math.abs(sDiff)}% lower than yesterday.`;
         else trendSnippet = ` Sales volume matches yesterday's pace.`;
       }
-      elInsightText.textContent = `Today's sales volume is active with ${salesCount} transaction${salesCount === 1 ? '' : 's'} (${fishSoldKg.toLocaleString('en-IN')} KG).${trendSnippet}`;
+      elInsightText.textContent = `Today's sales volume is active with ${salesCount} transaction${salesCount === 1 ? '' : 's'} (${fishSoldCrates.toLocaleString('en-IN')} Crates).${trendSnippet}`;
     } else if (arrivalsForDate.length > 0) {
-      elInsightText.textContent = `Fresh consignments arrived today (${fishInKg.toLocaleString('en-IN')} KG across ${arrivalsCount} arrival${arrivalsCount === 1 ? '' : 's'}). Ready for wholesale booking.`;
+      elInsightText.textContent = `Fresh consignments arrived today (${fishInCrates.toLocaleString('en-IN')} Crates across ${arrivalsCount} arrival${arrivalsCount === 1 ? '' : 's'}). Ready for wholesale booking.`;
     } else {
       elInsightText.textContent = 'No transactions recorded for today yet. Use + Record Fish In or + Record Fish Sold to begin.';
     }
@@ -8014,11 +7987,13 @@ function updateDashboardMetrics() {
   });
   const elHeroArr = document.getElementById('heroArrivalLotsCount');
   if (elHeroArr) {
-    elHeroArr.textContent = arrivalsCount > 0 ? `${arrivalsCount} Lots (${arrivalsCratesCount} Box)` : '0 Lots';
+    elHeroArr.textContent = arrivalsCount > 0 ? `${arrivalsCount} Lots (${arrivalsCratesCount} Crates)` : '0 Lots';
   }
 
   let inStockBoxesTotal = 0;
   (appState.consignments || []).forEach(c => {
+    const isInGodown = (c.date && c.date < todayIso) || !!c.movedToGodown;
+    if (!isInGodown) return;
     (c.items || []).forEach(it => {
       const leftCrates = it.unsoldCrates !== undefined ? Number(it.unsoldCrates) : Number(it.crates);
       if (leftCrates > 0) inStockBoxesTotal += leftCrates;
@@ -8026,7 +8001,7 @@ function updateDashboardMetrics() {
   });
   const elHeroStock = document.getElementById('heroGodownStockCrates');
   if (elHeroStock) {
-    elHeroStock.textContent = `${inStockBoxesTotal.toLocaleString('en-IN')} Boxes`;
+    elHeroStock.textContent = `${inStockBoxesTotal.toLocaleString('en-IN')} Crates`;
   }
 
   const dayTurnoverTotal = salesForDate.reduce((sum, sl) => sum + (Number(sl.total) || 0), 0);
@@ -8092,10 +8067,7 @@ function renderActivityTimeline() {
   // Consignments (Fish In)
   (appState.consignments || []).forEach(c => {
     const cDate = c.date || (c.created ? new Date(c.created).toISOString().split('T')[0] : '');
-    const weightKg = (c.items || []).reduce((s, it) => s + (Number(it.weightKg) || 0), 0);
-    const totalAmt = (c.items || []).reduce((s, it) => s + ((Number(it.weightKg) || 0) * (Number(it.rateExpected || it.rateExpectation) || 0)), 0);
-    const avgRate = weightKg > 0 && totalAmt > 0 ? Math.round(totalAmt / weightKg) : (c.items && c.items[0] && (c.items[0].rateExpected || c.items[0].rateExpectation) || 0);
-
+    const totalCrates = (c.items || []).reduce((s, it) => s + (Number(it.crates) || 0), 0);
     const varietyList = (c.items || []).map(it => it.variety).filter(Boolean);
     const details = varietyList.length > 0 ? varietyList.join(', ') : 'Fish Consignment';
     const time = formatTimelineTime(c.time, c.created);
@@ -8110,9 +8082,9 @@ function renderActivityTimeline() {
       nodeClass: '',
       party: c.dealerName || 'Dealer',
       details,
-      weight: weightKg > 0 ? `${weightKg.toLocaleString('en-IN')} KG` : '',
-      rate: avgRate > 0 ? `@ ₹${avgRate}/kg` : '',
-      amount: totalAmt > 0 ? `₹${totalAmt.toLocaleString('en-IN')}` : (weightKg > 0 ? `${weightKg.toLocaleString('en-IN')} KG` : '—'),
+      weight: totalCrates > 0 ? `${totalCrates.toLocaleString('en-IN')} Crates` : '',
+      rate: '',
+      amount: totalCrates > 0 ? `${totalCrates.toLocaleString('en-IN')} Crates` : '—',
       isRed: false,
       onClick: () => printArrivalGatepass(c.id)
     });
@@ -8121,12 +8093,17 @@ function renderActivityTimeline() {
   // Sales (Fish Sold)
   (appState.sales || []).forEach(s => {
     const sDate = s.date || (s.created ? new Date(s.created).toISOString().split('T')[0] : '');
-    const weightKg = (s.lines || []).reduce((acc, l) => acc + (Number(l.qty) || 0), 0);
-    const avgRate = weightKg > 0 && s.total > 0 ? Math.round(s.total / weightKg) : ((s.lines && s.lines[0]?.rate) || 0);
+    const totalCrates = (s.lines || []).reduce((acc, l) => acc + (Number(l.crates) || ((l.unit === 'Crate' || l.unit === 'Box') ? Number(l.qty) : 0) || 0), 0) || (Number(s.totalBoxes) || 0);
+    const totalKg = (s.lines || []).reduce((acc, l) => acc + ((String(l.unit || '').toUpperCase() === 'KG' || Number(l.kgPerCrate) > 0) ? (Number(l.qty) || 0) : 0), 0);
+    const firstRate = (s.lines && s.lines[0]?.rate) || 0;
     const varietyList = (s.lines || []).map(l => l.variety).filter(Boolean);
     const details = varietyList.length > 0 ? varietyList.join(', ') : 'Morning Sale';
     const time = formatTimelineTime(s.time, s.created);
     const timestamp = s.created || (s.date ? new Date(`${s.date} ${s.time || '10:00 AM'}`).getTime() : Date.now());
+
+    const wtText = totalCrates > 0
+      ? (totalKg > 0 ? `${totalCrates.toLocaleString('en-IN')} Crates (${totalKg.toLocaleString('en-IN')} KG)` : `${totalCrates.toLocaleString('en-IN')} Crates`)
+      : (totalKg > 0 ? `${totalKg.toLocaleString('en-IN')} KG` : '');
 
     entries.push({
       date: sDate,
@@ -8137,8 +8114,8 @@ function renderActivityTimeline() {
       nodeClass: 'node-blue',
       party: s.buyerName || 'Buyer',
       details,
-      weight: weightKg > 0 ? `${weightKg.toLocaleString('en-IN')} KG` : '',
-      rate: avgRate > 0 ? `@ ₹${avgRate}/kg` : '',
+      weight: wtText,
+      rate: firstRate > 0 ? `@ ₹${firstRate}${totalKg > 0 ? '/kg' : '/crate'}` : '',
       amount: `₹${(s.total || 0).toLocaleString('en-IN')}`,
       isRed: false,
       onClick: () => viewSaleBill(s.id)
@@ -8254,9 +8231,12 @@ function renderFishStockCards() {
   };
   const palette = ['blue', 'green', 'amber', 'red', 'purple'];
 
-  // Aggregate current inventory by variety from consignments
+  // Aggregate current godown inventory by variety (day ended or moved to godown)
+  const todayIsoCards = getTodayIsoDate();
   const varietyMap = {};
   (appState.consignments || []).forEach(c => {
+    const isInGodown = (c.date && c.date < todayIsoCards) || !!c.movedToGodown;
+    if (!isInGodown) return;
     (c.items || []).forEach(it => {
       const v = (it.variety || '').trim();
       if (!v) return;
@@ -8264,17 +8244,14 @@ function renderFishStockCards() {
         varietyMap[v] = { variety: v, kg: 0, crates: 0, count: 0 };
       }
       const leftCrates = it.unsoldCrates !== undefined ? Number(it.unsoldCrates) : Number(it.crates);
-      let leftKg = it.unsoldWeightKg !== undefined ? Number(it.unsoldWeightKg) : Number(it.weightKg);
-      if (leftCrates <= 0) leftKg = 0;
-      if (leftKg > 0 || leftCrates > 0) {
-        varietyMap[v].kg += (leftKg || 0);
-        varietyMap[v].crates += (leftCrates || 0);
+      if (leftCrates > 0) {
+        varietyMap[v].crates += leftCrates;
         varietyMap[v].count += 1;
       }
     });
   });
 
-  const varieties = Object.values(varietyMap).filter(v => v.kg > 0 || v.crates > 0);
+  const varieties = Object.values(varietyMap).filter(v => v.crates > 0);
   const fishList = varieties.map((v, i) => {
     let title = v.variety;
     let sub = '';
@@ -8285,13 +8262,13 @@ function renderFishStockCards() {
     }
     const lowerKey = title.toLowerCase().trim();
     const color = colorMap[lowerKey] || palette[i % palette.length];
-    const fill = Math.min(100, Math.max(16, Math.round((v.kg / 250) * 100)));
+    const fill = Math.min(100, Math.max(16, Math.round((v.crates / 50) * 100)));
     return {
       title,
       sub,
       fullVariety: v.variety,
-      kg: `${v.kg.toLocaleString('en-IN')} KG`,
-      lots: `${v.count} lot${v.count === 1 ? '' : 's'} (${v.crates}c)`,
+      kg: `${v.crates.toLocaleString('en-IN')} Crate${v.crates === 1 ? '' : 's'}`,
+      lots: `${v.count} lot${v.count === 1 ? '' : 's'}`,
       fill,
       color
     };
@@ -8451,8 +8428,11 @@ function getFilteredArrivalsList() {
     const left = items.reduce((s, it) => s + (Number(it.unsoldCrates) || 0), 0);
     const isSettled = c.status === 'Settled' || !!c.isSettled;
 
+    const todayIso = getTodayIsoDate();
+    const inGodown = (c.date && c.date < todayIso) || !!c.movedToGodown;
+
     if (statusFilter === 'in_godown') {
-      if (isSettled || left <= 0) return false;
+      if (isSettled || left <= 0 || !inGodown) return false;
     } else if (statusFilter === 'sold_out') {
       if (isSettled || left > 0) return false;
     } else if (statusFilter === 'settled') {
@@ -8463,9 +8443,57 @@ function getFilteredArrivalsList() {
   });
 }
 
+function isConsignmentInGodown(c) {
+  const todayIso = getTodayIsoDate();
+  return !!((c?.date && c.date < todayIso) || c?.movedToGodown);
+}
+
+async function endDayMoveToGodown() {
+  const todayIso = getTodayIsoDate();
+  try {
+    const res = await fetch('/api/consignments/end-day', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: todayIso })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast(`${data.movedCrates || 0} Crates moved to Godown stock!`, 'success');
+      await Promise.all([loadConsignments(), loadStockBoard(), loadReports()]);
+      updateDashboardMetrics();
+      renderFishStockCards();
+    } else {
+      showToast(data.error || 'Failed to move stock to Godown', 'error');
+    }
+  } catch (e) {
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
 function renderArrivalsList() {
   const tbody = document.getElementById('arrivalsListTbody');
   if (!tbody) return;
+
+  const todayIso = getTodayIsoDate();
+  let todayArrivedCrates = 0;
+  let todayPendingGodownCrates = 0;
+  (appState.consignments || []).forEach(c => {
+    if (c.date === todayIso) {
+      const items = Array.isArray(c.items) ? c.items : [];
+      todayArrivedCrates += items.reduce((s, it) => s + (Number(it.crates) || 0), 0);
+      if (!c.movedToGodown && c.status !== 'Settled' && !c.isSettled) {
+        todayPendingGodownCrates += items.reduce((s, it) => s + (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0), 0);
+      }
+    }
+  });
+  const todayBadge = document.getElementById('arrivalsTodaySummaryBadge');
+  if (todayBadge) {
+    todayBadge.textContent = `${todayArrivedCrates.toLocaleString('en-IN')} Crate${todayArrivedCrates === 1 ? '' : 's'} arrived today`;
+  }
+  const endDayBtn = document.getElementById('btnEndDayGodown');
+  if (endDayBtn) {
+    endDayBtn.style.display = todayPendingGodownCrates > 0 ? 'inline-flex' : 'none';
+  }
 
   const statusVal = document.getElementById('filterArrivalsStatus')?.value || 'all';
   const presetVal = document.getElementById('filterArrivalsPreset')?.value || 'all';
@@ -8495,7 +8523,19 @@ function renderArrivalsList() {
     const uniqueVarieties = [...new Set(items.map(it => it.variety).filter(Boolean))];
     const desc = uniqueVarieties.length > 0 ? uniqueVarieties.join(', ') : 'Fish';
     const isSettled = c.status === 'Settled' || !!c.isSettled;
+    const inGodown = isConsignmentInGodown(c);
     const isSelected = selectedArrivalIds.has(Number(c.id));
+
+    let statusBadgeHtml = '';
+    if (isSettled) {
+      statusBadgeHtml = '<span class="badge badge-purple" style="font-weight:700;"><i class="fas fa-check-double"></i> Settled</span>';
+    } else if (left <= 0) {
+      statusBadgeHtml = '<span class="badge badge-green">Sold Out</span>';
+    } else if (inGodown) {
+      statusBadgeHtml = '<span class="badge badge-amber">In Godown</span>';
+    } else {
+      statusBadgeHtml = '<span class="badge badge-blue">Today\'s Stock</span>';
+    }
 
     return `
       <tr id="arrivalRow_${c.id}" class="${isSelected ? 'row-selected' : ''}">
@@ -8508,12 +8548,7 @@ function renderArrivalsList() {
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${isSettled ? '#7c3aed' : (left > 0 ? '#0084ff' : '#059669')}">
           ${left} / ${total}
         </td>
-        <td>
-          ${isSettled
-            ? '<span class="badge badge-purple" style="font-weight:700;"><i class="fas fa-check-double"></i> Settled</span>'
-            : `<span class="badge ${left > 0 ? 'badge-amber' : 'badge-green'}">${left > 0 ? 'In Godown' : 'Sold Out'}</span>`
-          }
-        </td>
+        <td>${statusBadgeHtml}</td>
         <td class="table-action-cell">
           <div class="table-actions-group">
             ${isSettled
@@ -9269,87 +9304,25 @@ function setSalesSubTab(tab) {
   if (btnHolder) btnHolder.innerHTML = '<button class="btn btn-green" onclick="openSaleModal()"><i class="fas fa-plus"></i> New Sale Bill</button>';
 }
 
-function openSaleModal() {
-  const today = getTodayIsoDate();
-  const saleDateInp = document.getElementById('mSaleDate');
-  if (saleDateInp) {
-    saleDateInp.max = today;
-    saleDateInp.value = (appState.selectedDate && appState.selectedDate <= today) ? appState.selectedDate : today;
-  }
-  const buyerInp = document.getElementById('mSaleBuyer');
-  if (buyerInp) buyerInp.value = '';
-  const infoEl = document.getElementById('mSaleBuyerInfo');
-  if (infoEl) infoEl.textContent = '';
-  const termsEl = document.getElementById('mSalePaymentTerms');
-  if (termsEl) termsEl.value = 'Credit';
-  const discEl = document.getElementById('mSaleDiscount');
-  if (discEl) discEl.value = '';
-  const prevBalEl = document.getElementById('mSalePrevBal');
-  if (prevBalEl) prevBalEl.value = '';
-  const cashPaidEl = document.getElementById('mSaleCashPaid');
-  if (cashPaidEl) cashPaidEl.value = '';
-  const warnEl = document.getElementById('mSaleCreditWarning');
-  if (warnEl) warnEl.style.display = 'none';
-  const bypassEl = document.getElementById('mSaleBypassBox');
-  if (bypassEl) bypassEl.checked = false;
-  const avgCheck = document.getElementById('mSaleUseAverageRate');
-  if (avgCheck) avgCheck.checked = false;
-  appState.preMergeSaleLines = null;
-  
-  try {
-    populateSaleStockDatalist();
-  } catch (err) {
-    console.error('Error populating sale stock datalist:', err);
-  }
-
-  const tbody = document.getElementById('saleLinesTbody');
-  if (tbody) tbody.innerHTML = '';
-  addSaleLine();
-  computeSaleBillTotals();
-  const modal = document.getElementById('saleModal');
-  if (modal) modal.classList.add('open');
-}
-
 function getInventoryStockOptionsHtml(selectedVal = '') {
   const invMap = new Map();
 
-  // Query actual available stock from inward consignments
+  // Combine unsold crates per (fish variety, party/dealer)
   for (const c of (appState.consignments || [])) {
+    const dealerName = (c.dealerName || 'Unknown Party').trim();
     for (const it of (c.items || [])) {
-      const isKgItem = !!(c.isKg || it.unit === 'KG' || it.unit === 'Kg');
       const leftCrates = Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0;
-      let leftKg = Number(it.unsoldWeightKg !== undefined ? it.unsoldWeightKg : it.weightKg) || 0;
-      let kgPerBox = Number(it.kgPerCrate) || 0;
-
-      if (isKgItem) {
-        if (kgPerBox > 0 && leftCrates > 0 && leftKg <= kgPerBox) {
-          leftKg = leftCrates * kgPerBox;
-        } else if (!kgPerBox && leftKg > 0 && leftCrates > 0 && leftKg < 100 && leftCrates >= 10) {
-          kgPerBox = leftKg;
-          leftKg = leftCrates * kgPerBox;
-        } else if (!kgPerBox && leftKg > 0 && leftCrates > 0) {
-          kgPerBox = Math.round((leftKg / leftCrates) * 100) / 100;
-        }
-      }
-
       const v = (it.variety || '').trim();
-      if (v && (leftCrates > 0 || leftKg > 0)) {
-        const key = `${v.toLowerCase()}___${isKgItem ? 'kg' : 'crate'}`;
+      if (v && leftCrates > 0) {
+        const key = `${v.toLowerCase()}|||${dealerName.toLowerCase()}`;
         if (invMap.has(key)) {
-          const itemObj = invMap.get(key);
-          itemObj.leftCrates += leftCrates;
-          itemObj.leftKg += leftKg;
-          if (!itemObj.kgPerBox && kgPerBox) itemObj.kgPerBox = kgPerBox;
+          invMap.get(key).leftCrates += leftCrates;
         } else {
           invMap.set(key, {
+            key: `${v}|||${dealerName}`,
             variety: v,
-            leftCrates,
-            leftKg,
-            kgPerBox,
-            unit: isKgItem ? 'KG' : 'Box',
-            isKg: isKgItem,
-            dealerName: c.dealerName,
-            rate: Number(it.rateExpectation) || 0
+            dealerName,
+            leftCrates
           });
         }
       }
@@ -9357,36 +9330,88 @@ function getInventoryStockOptionsHtml(selectedVal = '') {
   }
 
   let html = '';
+  const isNoneSel = !selectedVal;
   if (invMap.size === 0) {
-    html = '<option value="" disabled selected>No fish in inventory</option>';
+    html = `<option value="" ${isNoneSel ? 'selected' : ''}>-- No Existing Stock in Godown --</option>`;
   } else {
-    const isNoneSel = !selectedVal;
-    html += `<option value="" ${isNoneSel ? 'selected' : ''}>-- Select Item --</option>`;
+    html += `<option value="" ${isNoneSel ? 'selected' : ''}>-- Select Existing Stock (Fish(Party) - Qty) --</option>`;
     for (const item of invMap.values()) {
-      let displayName = '';
-      if (item.isKg) {
-        if (item.leftCrates > 0 && item.kgPerBox > 0) {
-          displayName = `${item.variety} (${item.leftCrates} Boxes · ${item.kgPerBox} Kg/bx)`;
-        } else if (item.leftKg > 0) {
-          displayName = `${item.variety} (${item.leftKg} KG)`;
-        } else {
-          displayName = `${item.variety} (${item.leftCrates} Boxes)`;
-        }
-      } else {
-        displayName = `${item.variety} (${item.leftCrates} Boxes)`;
-      }
-      const isSel = (item.variety.toLowerCase() === (selectedVal || '').toLowerCase()) ? 'selected' : '';
-      html += `<option value="${item.variety}" data-unit="${item.unit}" data-is-kg="${item.isKg ? '1' : '0'}" data-crates="${item.leftCrates}" data-kg="${item.leftKg}" data-kg-per-box="${item.kgPerBox || ''}" data-rate="${item.rate}" ${isSel}>${displayName}</option>`;
+      const unitWord = item.leftCrates === 1 ? 'Crate' : 'Crates';
+      const displayName = `${item.variety}(${item.dealerName}) - ${item.leftCrates} ${unitWord}`;
+      const isSel = (selectedVal === item.key) ? 'selected' : '';
+      html += `<option value="${item.key}" data-variety="${item.variety.replace(/"/g, '&quot;')}" data-dealer="${item.dealerName.replace(/"/g, '&quot;')}" data-crates="${item.leftCrates}" ${isSel}>${displayName}</option>`;
     }
   }
+  html += `<option value="__custom__" ${selectedVal === '__custom__' ? 'selected' : ''}>+ Direct / Custom Fish (No Existing Stock)</option>`;
   return html;
 }
 
 function populateSaleStockDatalist() {
-  document.querySelectorAll('.lineStockPicker').forEach(sel => {
+  const sel = document.getElementById('mSaleStockSelect');
+  if (sel) {
     const curVal = sel.value;
     sel.innerHTML = getInventoryStockOptionsHtml(curVal);
-  });
+  }
+}
+
+function openSaleModal() {
+  const today = getTodayIsoDate();
+  const saleDateInp = document.getElementById('mSaleDate');
+  if (saleDateInp) {
+    saleDateInp.max = today;
+    saleDateInp.value = (appState.selectedDate && appState.selectedDate <= today) ? appState.selectedDate : today;
+  }
+
+  const sel = document.getElementById('mSaleStockSelect');
+  if (sel) {
+    sel.innerHTML = getInventoryStockOptionsHtml('');
+    sel.value = '';
+  }
+  const customInp = document.getElementById('mSaleCustomVariety');
+  if (customInp) {
+    customInp.value = '';
+    customInp.style.display = 'none';
+  }
+
+  const tbody = document.getElementById('saleLinesTbody');
+  if (tbody) tbody.innerHTML = '';
+  addSaleLine();
+  onTopSaleStockChange();
+
+  const modal = document.getElementById('saleModal');
+  if (modal) modal.classList.add('open');
+}
+
+function onTopSaleStockChange() {
+  const sel = document.getElementById('mSaleStockSelect');
+  const customInp = document.getElementById('mSaleCustomVariety');
+  const bar = document.getElementById('mSaleStockSummaryBar');
+  if (!sel) return;
+
+  const val = sel.value;
+  if (customInp) {
+    customInp.style.display = val === '__custom__' ? 'block' : 'none';
+  }
+
+  if (bar) {
+    if (!val) {
+      bar.style.display = 'none';
+    } else if (val === '__custom__') {
+      bar.style.display = 'flex';
+      document.getElementById('mSaleStockTitle').textContent = 'Direct / Market Lot (Custom Fish)';
+      document.getElementById('mSaleStockSub').textContent = 'Enter custom fish name above and customer sales below';
+    } else {
+      const opt = sel.selectedOptions[0];
+      const variety = opt?.dataset.variety || '';
+      const dealer = opt?.dataset.dealer || '';
+      const avail = Number(opt?.dataset.crates) || 0;
+      bar.style.display = 'flex';
+      document.getElementById('mSaleStockTitle').textContent = `${dealer} stock — ${variety} (${avail} Crates)`;
+      document.getElementById('mSaleStockSub').textContent = 'Register customer sales line by line; remaining balance stays in godown stock';
+    }
+  }
+
+  computeSaleBillTotals();
 }
 
 function addSaleLine(initialData = null) {
@@ -9394,159 +9419,226 @@ function addSaleLine(initialData = null) {
   if (!tbody) return;
   const tr = document.createElement('tr');
 
-  const varietyVal = initialData?.variety || '';
+  const buyerVal = initialData?.buyerName || '';
   const cratesVal = initialData?.crates !== undefined ? initialData.crates : '';
-  const kgPerBoxVal = initialData?.kgPerBox !== undefined ? initialData.kgPerBox : (initialData?.kgPerCrate !== undefined ? initialData.kgPerCrate : '');
+  const kgVal = initialData?.kg !== undefined ? initialData.kg : '';
   const rateVal = initialData?.rate !== undefined ? initialData.rate : '';
-  if (initialData?.targetAmount) {
-    tr.dataset.targetAmount = initialData.targetAmount;
-  }
-  if (initialData?.unit) {
-    tr.dataset.unit = initialData.unit;
-  }
+  const amtVal = initialData?.amount !== undefined ? initialData.amount : '';
+  const modeVal = initialData?.paymentType || 'Credit';
 
+  const fieldUid = `cust_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
   tr.innerHTML = `
     <td style="padding:8px 8px; vertical-align:top;">
-      <div class="sale-variety-picker-wrap" style="width:100%;">
-        <select class="lineStockPicker" onchange="onSaleStockSelected(this)" style="display:block; width:100%; box-sizing:border-box; font-size:12.5px; font-weight:700; padding:7px 9px; border-radius:7px; border:1.5px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
-          ${getInventoryStockOptionsHtml(varietyVal)}
-        </select>
-        <div class="lineStockAvailHint" style="font-size:11px; margin-top:4px; display:none; line-height:1.2;"></div>
+      <div class="autocomplete-anchor" style="width:100%;">
+        <div style="position:relative; width:100%;">
+          <input type="text" class="lineBuyerName" name="${fieldUid}" value="${buyerVal.replace(/"/g, '&quot;')}" placeholder="Type customer name..." autocomplete="new-password" spellcheck="false"
+            oninput="searchSaleRowBuyer(this)" onfocus="searchSaleRowBuyer(this)"
+            onblur="setTimeout(() => hideSaleRowDropdown(this), 220)"
+            style="display:block; width:100%; box-sizing:border-box; font-weight:700; padding:7px 30px 7px 9px; border-radius:7px; border:1.5px solid #cbd5e1; background:#ffffff;"/>
+          <span class="lineBuyerStatusIcon" style="position:absolute; right:9px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; display:none;"></span>
+        </div>
+        <div class="autocomplete-flyout lineBuyerDropdown"></div>
       </div>
     </td>
     <td class="num" style="padding:8px 8px; vertical-align:top; text-align:right;">
-      <input type="number" class="lineCrates" placeholder="0" min="0" step="any" value="${cratesVal}" oninput="onSaleLineBoxesChange(this)" style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
+      <input type="number" class="lineCrates" placeholder="0" min="0" step="any" value="${cratesVal}"
+        oninput="onSaleRowQtyOrKgChange(this)"
+        style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
     </td>
     <td class="num" style="padding:8px 8px; vertical-align:top; text-align:right;">
-      <input type="number" class="lineKgPerBox" placeholder="-" min="0" step="any" value="${kgPerBoxVal}" oninput="onSaleLineKgPerBoxChange(this)" style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
+      <input type="number" class="lineKg" placeholder="Opt" min="0" step="any" value="${kgVal}"
+        oninput="onSaleRowQtyOrKgChange(this)"
+        style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
     </td>
     <td class="num" style="padding:8px 8px; vertical-align:top; text-align:right;">
-      <input type="number" class="lineRate" placeholder="Rate" min="0" step="any" value="${rateVal}" oninput="computeSaleBillTotals()" style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
+      <input type="number" class="lineRate" placeholder="Rate" min="0" step="any" value="${rateVal}"
+        oninput="onSaleRowRateChange(this)"
+        style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:700; padding:7px 8px; border-radius:7px; border:1.5px solid #cbd5e1;"/>
+      <div class="lineRateUnitHint" style="font-size:10px; color:#64748b; margin-top:2px; text-align:right;"></div>
     </td>
-    <td class="num" style="padding:8px 8px; vertical-align:top; text-align:right; font-family:var(--font-mono); font-weight:800; color:#0f172a; padding-top:10px;">
-      <span class="lineRowSum">₹0</span>
-      <div class="lineRowFormula" style="font-size:10px; color:#64748b; font-weight:normal; margin-top:2px;"></div>
+    <td class="num" style="padding:8px 8px; vertical-align:top; text-align:right;">
+      <input type="number" class="lineAmount" placeholder="₹ Amount" min="0" step="any" value="${amtVal}"
+        oninput="onSaleRowAmountChange(this)"
+        style="display:block; width:100%; box-sizing:border-box; text-align:right; font-weight:800; font-family:var(--font-mono); color:#047857; padding:7px 8px; border-radius:7px; border:1.5px solid #a7f3d0; background:#ecfdf5;"/>
+      <div class="lineRowFormula" style="font-size:10px; color:#64748b; font-weight:normal; margin-top:2px; text-align:right;"></div>
+    </td>
+    <td style="padding:8px 6px; vertical-align:top;">
+      <select class="linePaymentType" style="display:block; width:100%; box-sizing:border-box; font-size:12px; font-weight:700; padding:7px 6px; border-radius:7px; border:1.5px solid #cbd5e1; background:#ffffff; cursor:pointer;">
+        <option value="Credit" ${modeVal === 'Credit' ? 'selected' : ''}>Credit</option>
+        <option value="Cash" ${modeVal === 'Cash' ? 'selected' : ''}>Cash</option>
+      </select>
     </td>
     <td style="padding:8px 4px; vertical-align:top; text-align:center; padding-top:11px;">
-      <button type="button" class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); computeSaleBillTotals()" title="Remove line"><i class="fas fa-times" style="color:#ef4444"></i></button>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="removeSaleRow(this)" title="Remove row"><i class="fas fa-times" style="color:#ef4444"></i></button>
     </td>
   `;
   tbody.appendChild(tr);
-
-  const sel = tr.querySelector('.lineStockPicker');
-  if (sel && sel.value) {
-    onSaleStockSelected(sel);
-  }
-
+  if (buyerVal) updateSaleRowBuyerInfo(tr.querySelector('.lineBuyerName'));
   computeSaleBillTotals();
 }
 
-function onSaleStockSelected(sel) {
-  const tr = sel.closest('tr');
-  if (!tr) return;
-  const val = sel.value;
-  const hint = tr.querySelector('.lineStockAvailHint');
-  const opt = sel.selectedOptions[0];
+function removeSaleRow(btn) {
+  const tbody = document.getElementById('saleLinesTbody');
+  const tr = btn.closest('tr');
+  if (tr) tr.remove();
+  if (tbody && tbody.querySelectorAll('tr').length === 0) {
+    addSaleLine();
+  }
+  computeSaleBillTotals();
+}
 
-  if (!val) {
-    if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
-    const cratesInp = tr.querySelector('.lineCrates');
-    const kgPerBoxInp = tr.querySelector('.lineKgPerBox');
-    const rateInp = tr.querySelector('.lineRate');
-    if (cratesInp) cratesInp.value = '';
-    if (kgPerBoxInp) { kgPerBoxInp.value = ''; kgPerBoxInp.placeholder = '-'; }
-    if (rateInp) rateInp.value = '';
-    computeSaleBillTotals();
+function hideSaleRowDropdown(input) {
+  const td = input.closest('.autocomplete-anchor');
+  const list = td?.querySelector('.lineBuyerDropdown');
+  if (list) list.style.display = 'none';
+  updateSaleRowBuyerInfo(input);
+}
+
+function searchSaleRowBuyer(input) {
+  const anchor = input.closest('.autocomplete-anchor');
+  const list = anchor?.querySelector('.lineBuyerDropdown');
+  if (!list) return;
+  const term = (input.value || '').trim();
+  const contacts = appState.contacts || [];
+  const matches = term
+    ? contacts.filter(c => c.name.toLowerCase().includes(term.toLowerCase()))
+    : contacts.filter(c => c.isBuyer).slice(0, 12);
+  const exactMatch = term ? contacts.find(c => c.name.toLowerCase() === term.toLowerCase()) : null;
+
+  let html = matches.slice(0, 15).map(m => {
+    const dueAmt = Number(m.receivableBalance) || 0;
+    return `
+      <div class="autocomplete-row" onmousedown="event.preventDefault(); selectSaleRowBuyer(this, '${m.name.replace(/'/g, "\\'")}')">
+        <strong>${m.name}</strong> ${m.isOverdue ? '<span class="badge badge-red" style="font-size:10px;">LATE</span>' : ''}
+        <span style="font-size:11px; color:#64748b; float:right;">Due: ₹${dueAmt.toLocaleString('en-IN')}</span>
+      </div>
+    `;
+  }).join('');
+
+  if (term && !exactMatch) {
+    html += `
+      <div class="autocomplete-row" onmousedown="event.preventDefault(); createPartyFromSaleRow(this, '${term.replace(/'/g, "\\'")}')" style="color:#0284c7; font-weight:700; background:#f0f9ff; border-top:1px dashed #bae6fd;">
+        <i class="fas fa-user-plus" style="margin-right:6px;"></i> + Create Party "${term}"
+      </div>
+    `;
+  }
+
+  if (!html) {
+    list.style.display = 'none';
     return;
   }
+  list.innerHTML = html;
+  list.style.display = 'block';
+  updateSaleRowBuyerInfo(input);
+}
 
-  const isKg = opt?.dataset.isKg === '1' || opt?.dataset.unit === 'KG';
-  const availCrates = Number(opt?.dataset.crates) || 0;
-  const availKg = Number(opt?.dataset.kg) || 0;
-  const kgPerBox = Number(opt?.dataset.kgPerBox) || 0;
-  const defaultRate = Number(opt?.dataset.rate) || 0;
-
-  if (hint) {
-    hint.style.display = 'block';
-    if (isKg && kgPerBox > 0) {
-      hint.innerHTML = `<span style="color:#059669; font-weight:700;"><i class="fas fa-boxes-stacked"></i> In Stock: <b>${availCrates} Boxes @ ${kgPerBox} KG (${availKg.toLocaleString('en-IN')} KG)</b></span>`;
-    } else if (isKg) {
-      hint.innerHTML = `<span style="color:#059669; font-weight:700;"><i class="fas fa-weight-hanging"></i> In Stock: <b>${availKg} KG</b></span>`;
-    } else {
-      hint.innerHTML = `<span style="color:#059669; font-weight:700;"><i class="fas fa-boxes-stacked"></i> In Stock: <b>${availCrates} Boxes</b></span>`;
-    }
-  }
-
-  const cratesInp = tr.querySelector('.lineCrates');
-  const kgPerBoxInp = tr.querySelector('.lineKgPerBox');
-  const rateInp = tr.querySelector('.lineRate');
-
-  tr.dataset.unit = isKg ? 'KG' : 'Crate';
-  if (kgPerBoxInp) {
-    if (kgPerBox > 0) {
-      kgPerBoxInp.value = kgPerBox;
-    } else if (isKg) {
-      kgPerBoxInp.placeholder = 'Kg/bx';
-    } else {
-      kgPerBoxInp.value = '';
-      kgPerBoxInp.placeholder = '-';
-    }
-  }
-  if (cratesInp && !cratesInp.value) {
-    cratesInp.placeholder = '0 Boxes';
-  }
-  if (rateInp && !rateInp.value) {
-    rateInp.placeholder = defaultRate > 0 ? `₹${defaultRate}` : (isKg ? '₹ / KG' : 'Rate / Box');
-  }
-
+function selectSaleRowBuyer(rowEl, name) {
+  const anchor = rowEl.closest('.autocomplete-anchor');
+  const inp = anchor?.querySelector('.lineBuyerName');
+  const list = anchor?.querySelector('.lineBuyerDropdown');
+  if (inp) inp.value = name;
+  if (list) list.style.display = 'none';
+  if (inp) updateSaleRowBuyerInfo(inp);
   computeSaleBillTotals();
 }
 
-function onSaleLineBoxesChange(input) {
-  computeSaleBillTotals();
+function createPartyFromSaleRow(rowEl, name) {
+  const tr = rowEl.closest('tr');
+  window._pendingSaleBuyerRow = tr;
+  const list = rowEl.closest('.lineBuyerDropdown');
+  if (list) list.style.display = 'none';
+  promptCreateNewParty(name, 'buyer', 'saleModal');
 }
 
-function onSaleLineKgPerBoxChange(input) {
-  computeSaleBillTotals();
+function updateSaleRowBuyerInfo(input) {
+  const anchor = input.closest('.autocomplete-anchor');
+  const iconEl = anchor?.querySelector('.lineBuyerStatusIcon');
+  if (!iconEl) return;
+  const name = (input.value || '').trim();
+  if (!name) {
+    iconEl.style.display = 'none';
+    iconEl.innerHTML = '';
+    return;
+  }
+  const contact = (appState.contacts || []).find(c => c.name.toLowerCase() === name.toLowerCase());
+  iconEl.style.display = 'inline-flex';
+  if (contact) {
+    iconEl.innerHTML = '<i class="fas fa-circle-check" style="color:#10b981;" title="Existing Party"></i>';
+  } else {
+    iconEl.innerHTML = '<i class="fas fa-triangle-exclamation" style="color:#f59e0b;" title="New Party (will be created on save)"></i>';
+  }
 }
 
-function onSaleLineTotalKgChange(input) {
-  computeSaleBillTotals();
+function getSaleRowBasis(crates, kgPerCrate) {
+  if (crates > 0 && kgPerCrate > 0) return crates * kgPerCrate;
+  if (kgPerCrate > 0) return kgPerCrate;
+  return crates;
 }
 
-function onSaleLineVarietyChange(input) {
+function onSaleRowQtyOrKgChange(input) {
   const tr = input.closest('tr');
-  const val = (input.value || '').trim().toLowerCase();
-  const hint = tr.querySelector('.lineStockAvailHint');
+  if (!tr) return;
   const crates = Number(tr.querySelector('.lineCrates')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.lineKg')?.value) || 0;
+  const rateInp = tr.querySelector('.lineRate');
+  const amtInp = tr.querySelector('.lineAmount');
+  const basis = getSaleRowBasis(crates, kgPerCrate);
 
-  if (!val) {
-    if (hint) { hint.style.display = 'none'; hint.innerHTML = ''; }
-    computeSaleBillTotals();
-    return;
-  }
-
-  // Find matching available consignment stock
-  let availCrates = 0;
-  for (const c of (appState.consignments || [])) {
-    for (const it of (c.items || [])) {
-      const v = (it.variety || '').trim().toLowerCase();
-      if (v === val || v.startsWith(val) || val.startsWith(v)) {
-        availCrates += Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0;
-      }
+  if (tr.dataset.lastEdited === 'amount') {
+    const amt = Number(amtInp?.value) || 0;
+    if (basis > 0 && amt > 0 && rateInp) {
+      rateInp.value = Number((amt / basis).toFixed(2));
+    }
+  } else {
+    const rate = Number(rateInp?.value) || 0;
+    if (basis > 0 && rate > 0 && amtInp) {
+      amtInp.value = Math.round(basis * rate);
+      amtInp.dataset.manual = '0';
+    } else if (amtInp && amtInp.dataset.manual !== '1' && rate === 0) {
+      amtInp.value = '';
     }
   }
+  computeSaleBillTotals();
+}
 
-  if (hint) {
-    hint.style.display = 'block';
-    if (availCrates > 0) {
-      if (crates > availCrates) {
-        hint.innerHTML = `<span style="color:#ef4444; font-weight:600;"><i class="fas fa-triangle-exclamation"></i> Available: <b>${availCrates} Boxes</b></span>`;
-      } else {
-        hint.innerHTML = `<span style="color:#059669; font-weight:600;"><i class="fas fa-boxes-stacked"></i> In Stock: <b>${availCrates} Boxes</b></span>`;
-      }
-    } else {
-      hint.innerHTML = `<span style="color:#64748b; font-size:11px;"><i class="fas fa-tag"></i> Market Lot / Direct</span>`;
+function onSaleRowRateChange(input) {
+  const tr = input.closest('tr');
+  if (!tr) return;
+  tr.dataset.lastEdited = 'rate';
+  const crates = Number(tr.querySelector('.lineCrates')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.lineKg')?.value) || 0;
+  const rate = Number(input.value) || 0;
+  const amtInp = tr.querySelector('.lineAmount');
+  const basis = getSaleRowBasis(crates, kgPerCrate);
+
+  if (amtInp) {
+    if (rate > 0 && basis > 0) {
+      amtInp.value = Math.round(basis * rate);
+      amtInp.dataset.manual = '0';
+    } else if (input.value === '' && amtInp.dataset.manual !== '1') {
+      amtInp.value = '';
+    }
+  }
+  computeSaleBillTotals();
+}
+
+function onSaleRowAmountChange(input) {
+  const tr = input.closest('tr');
+  if (!tr) return;
+  tr.dataset.lastEdited = 'amount';
+  input.dataset.manual = input.value !== '' ? '1' : '0';
+
+  const crates = Number(tr.querySelector('.lineCrates')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.lineKg')?.value) || 0;
+  const amt = Number(input.value) || 0;
+  const rateInp = tr.querySelector('.lineRate');
+  const basis = getSaleRowBasis(crates, kgPerCrate);
+
+  if (rateInp) {
+    if (amt > 0 && basis > 0) {
+      rateInp.value = Number((amt / basis).toFixed(2));
+    } else if (input.value === '') {
+      rateInp.value = '';
     }
   }
   computeSaleBillTotals();
@@ -9554,457 +9646,320 @@ function onSaleLineVarietyChange(input) {
 
 function computeSaleBillTotals() {
   const rows = document.querySelectorAll('#saleLinesTbody tr');
-  let subtotal = 0;
-  let totalBoxes = 0;
-  let totalKgAll = 0;
+  let totalAmount = 0;
+  let totalCratesSold = 0;
+  let totalKgSold = 0;
+  let activeRows = 0;
 
   rows.forEach(r => {
+    const buyer = (r.querySelector('.lineBuyerName')?.value || '').trim();
     const crates = Number(r.querySelector('.lineCrates')?.value) || 0;
-    const kgPerBox = Number(r.querySelector('.lineKgPerBox')?.value) || 0;
+    const kgPerCrate = Number(r.querySelector('.lineKg')?.value) || 0;
     const rate = Number(r.querySelector('.lineRate')?.value) || 0;
+    const amt = Number(r.querySelector('.lineAmount')?.value) || 0;
+    const rowTotalKg = (crates > 0 && kgPerCrate > 0) ? (crates * kgPerCrate) : kgPerCrate;
 
-    let lineTotal = 0;
-    if (kgPerBox > 0) {
-      lineTotal = Math.round(crates * kgPerBox * rate);
-      totalKgAll += (crates * kgPerBox);
-    } else {
-      lineTotal = Math.round(crates * rate);
+    const unitHintEl = r.querySelector('.lineRateUnitHint');
+    if (unitHintEl) {
+      unitHintEl.textContent = kgPerCrate > 0 ? 'per KG' : (crates > 0 ? 'per Crate' : '');
     }
-
-    if (r.dataset.targetAmount && Number(r.dataset.targetAmount) > 0) {
-      const expectedFromRate = lineTotal;
-      if (Math.abs(expectedFromRate - Number(r.dataset.targetAmount)) <= 3) {
-        lineTotal = Number(r.dataset.targetAmount);
-      }
-    }
-
-    const span = r.querySelector('.lineRowSum');
-    if (span) span.textContent = `₹${lineTotal.toLocaleString('en-IN')}`;
 
     const formulaEl = r.querySelector('.lineRowFormula');
     if (formulaEl) {
-      if (kgPerBox > 0 && crates > 0 && rate > 0) {
-        const totKg = crates * kgPerBox;
-        formulaEl.textContent = `${crates} bxs × ${kgPerBox} kg (${totKg.toLocaleString('en-IN')} kg) @ ₹${rate}`;
+      if (crates > 0 && kgPerCrate > 0 && rate > 0) {
+        formulaEl.textContent = `${crates} × ${kgPerCrate}kg (${rowTotalKg.toLocaleString('en-IN')} kg) × ₹${rate}`;
+      } else if (kgPerCrate > 0 && rate > 0) {
+        formulaEl.textContent = `${kgPerCrate} kg × ₹${rate}`;
       } else if (crates > 0 && rate > 0) {
-        formulaEl.textContent = `${crates} bxs @ ₹${rate}`;
+        formulaEl.textContent = `${crates} crate${crates === 1 ? '' : 's'} × ₹${rate}`;
+      } else if (amt > 0) {
+        formulaEl.textContent = 'Direct final amount';
       } else {
         formulaEl.textContent = '';
       }
     }
 
-    totalBoxes += crates;
-    subtotal += lineTotal;
+    if (buyer || crates > 0 || kgPerCrate > 0 || amt > 0) {
+      activeRows++;
+    }
+    totalCratesSold += crates;
+    totalKgSold += rowTotalKg;
+    totalAmount += amt;
   });
 
-  const badgeBoxes = document.getElementById('mSaleBoxCountBadge');
-  if (badgeBoxes) badgeBoxes.innerHTML = `<i class="fas fa-boxes-stacked"></i> P - ${totalBoxes} Boxes`;
+  // Update top stock balance badges
+  const sel = document.getElementById('mSaleStockSelect');
+  const val = sel?.value || '';
+  const opt = sel?.selectedOptions[0];
+  const availCrates = (val && val !== '__custom__') ? (Number(opt?.dataset.crates) || 0) : 0;
 
+  const availBadge = document.getElementById('mSaleAvailBadge');
+  const sellingBadge = document.getElementById('mSaleSellingBadge');
+  const godownBadge = document.getElementById('mSaleGodownBadge');
 
-
-  // Average Price calculation
-  const avgCheck = document.getElementById('mSaleUseAverageRate');
-  const avgBadge = document.getElementById('mSaleAvgRateBadge');
-  const avgLedgerRow = document.getElementById('mSaleAvgRateLedgerRow');
-  const avgLedgerVal = document.getElementById('mSaleAvgRateLedgerVal');
-
-  const avgRate = totalBoxes > 0 ? Number((subtotal / totalBoxes).toFixed(2)) : 0;
-  const avgRateFormatted = avgRate.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const avgFormula = totalBoxes > 0 ? `${subtotal.toLocaleString('en-IN')} / ${totalBoxes} = ₹${avgRateFormatted} / Box` : `₹0 / Box`;
-
-  if (avgBadge) {
-    if (avgCheck && avgCheck.checked && totalBoxes > 0) {
-      avgBadge.style.display = 'inline-flex';
-      avgBadge.className = 'badge badge-green';
-      avgBadge.innerHTML = `<i class="fas fa-check-circle"></i> Avg: ${avgFormula}`;
-    } else if (totalBoxes > 1) {
-      avgBadge.style.display = 'inline-flex';
-      avgBadge.className = 'badge badge-purple';
-      avgBadge.style.opacity = '0.85';
-      avgBadge.innerHTML = `<i class="fas fa-calculator"></i> Avg: ₹${avgRateFormatted}/bx`;
-    } else {
-      avgBadge.style.display = 'none';
-    }
-  }
-
-  if (avgLedgerRow) {
-    if (avgCheck && avgCheck.checked && totalBoxes > 0) {
-      avgLedgerRow.style.display = 'flex';
-      if (avgLedgerVal) avgLedgerVal.textContent = avgFormula;
-    } else {
-      avgLedgerRow.style.display = 'none';
-    }
-  }
-
-  const disc = Number(document.getElementById('mSaleDiscount')?.value) || 0;
-  const todayNet = Math.max(0, subtotal - disc);
-
-  const prevBal = Number(document.getElementById('mSalePrevBal')?.value) || 0;
-  const totalDue = todayNet + prevBal;
-
-  const terms = document.getElementById('mSalePaymentTerms')?.value || 'Credit';
-  const cashPaidEl = document.getElementById('mSaleCashPaid');
-  if (terms === 'Cash' && cashPaidEl && (!cashPaidEl.value || cashPaidEl.dataset.autoFilled === 'true')) {
-    cashPaidEl.value = todayNet > 0 ? todayNet : '';
-    cashPaidEl.dataset.autoFilled = 'true';
-  } else if (terms === 'Credit' && cashPaidEl && cashPaidEl.dataset.autoFilled === 'true') {
-    cashPaidEl.value = '';
-    cashPaidEl.dataset.autoFilled = 'false';
-  }
-
-  const cashPaid = Number(document.getElementById('mSaleCashPaid')?.value) || 0;
-  const closingBal = totalDue - cashPaid;
-
-  const subtotalEl = document.getElementById('mSaleSubtotal');
-  if (subtotalEl) subtotalEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
-
-  const netTotalEl = document.getElementById('mSaleNetTotal');
-  if (netTotalEl) netTotalEl.textContent = `₹${todayNet.toLocaleString('en-IN')}`;
-
-  const totalDueEl = document.getElementById('mSaleTotalDue');
-  if (totalDueEl) totalDueEl.textContent = `₹${totalDue.toLocaleString('en-IN')}`;
-
-  const closingBalEl = document.getElementById('mSaleClosingBal');
-  if (closingBalEl) closingBalEl.textContent = `₹${closingBal.toLocaleString('en-IN')}`;
-}
-
-function toggleAveragePriceMode(isChecked) {
-  if (isChecked) {
-    const rows = document.querySelectorAll('#saleLinesTbody tr');
-    const rawLines = [];
-    rows.forEach(r => {
-      let val = '';
-      const sel = r.querySelector('.lineStockPicker');
-      const customBox = r.querySelector('.lineCustomVarietyBox');
-      if (customBox && customBox.style.display !== 'none') {
-        val = (r.querySelector('.lineCustomVarietyInp')?.value || '').trim();
-      } else if (sel && sel.value && sel.value !== '__custom__') {
-        val = sel.value.trim();
+  if (val && val !== '__custom__') {
+    const remaining = availCrates - totalCratesSold;
+    if (availBadge) availBadge.textContent = `Stock: ${availCrates} Crates`;
+    if (sellingBadge) sellingBadge.textContent = `Selling: ${totalCratesSold} Crates`;
+    if (godownBadge) {
+      if (remaining >= 0) {
+        godownBadge.className = 'badge badge-green';
+        godownBadge.textContent = `Balance → Godown: ${remaining} Crates`;
       } else {
-        val = (r.querySelector('.lineVarietyInp')?.value || '').trim();
+        godownBadge.className = 'badge badge-red';
+        godownBadge.textContent = `Exceeds stock by ${Math.abs(remaining)} Crates`;
       }
-      const crates = Number(r.querySelector('.lineCrates')?.value) || 0;
-      const kgPerBox = Number(r.querySelector('.lineKgPerBox')?.value) || 0;
-      const rate = Number(r.querySelector('.lineRate')?.value) || 0;
-      const targetAmt = (r.dataset.targetAmount && Number(r.dataset.targetAmount) > 0)
-        ? Number(r.dataset.targetAmount)
-        : (kgPerBox > 0 ? Math.round(crates * kgPerBox * rate) : Math.round(crates * rate));
-      if (val && crates > 0 && rate > 0) {
-        rawLines.push({
-          variety: val,
-          crates,
-          kgPerBox,
-          rate,
-          amount: targetAmt
-        });
-      }
-    });
-
-    if (rawLines.length > 0) {
-      // Save pre-merged lines so user can uncheck and revert
-      appState.preMergeSaleLines = rawLines;
-
-      // Group by fish variety (case-insensitive)
-      const groupMap = new Map();
-      rawLines.forEach(l => {
-        const k = l.variety.toLowerCase();
-        if (!groupMap.has(k)) {
-          groupMap.set(k, { variety: l.variety, totalCrates: 0, kgPerBox: l.kgPerBox, totalAmount: 0 });
-        }
-        const g = groupMap.get(k);
-        g.totalCrates += l.crates;
-        g.totalAmount += l.amount;
-        if (!g.kgPerBox && l.kgPerBox) g.kgPerBox = l.kgPerBox;
-      });
-
-      const tbody = document.getElementById('saleLinesTbody');
-      if (tbody) {
-        tbody.innerHTML = '';
-        groupMap.forEach(g => {
-          const totKg = (g.kgPerBox > 0) ? (g.totalCrates * g.kgPerBox) : g.totalCrates;
-          const avgRate = totKg > 0 ? Number((g.totalAmount / totKg).toFixed(2)) : 0;
-          addSaleLine({
-            variety: g.variety,
-            crates: g.totalCrates,
-            kgPerBox: g.kgPerBox,
-            rate: avgRate,
-            targetAmount: g.totalAmount
-          });
-        });
-      }
+    }
+    const sumBal = document.getElementById('mSaleSummaryBalance');
+    if (sumBal) {
+      sumBal.textContent = `${Math.max(0, remaining)} Crates`;
+      sumBal.style.color = remaining >= 0 ? '#059669' : '#dc2626';
     }
   } else {
-    // Unchecked: restore original split lines
-    if (appState.preMergeSaleLines && appState.preMergeSaleLines.length > 0) {
-      const tbody = document.getElementById('saleLinesTbody');
-      if (tbody) {
-        tbody.innerHTML = '';
-        appState.preMergeSaleLines.forEach(l => {
-          addSaleLine({
-            variety: l.variety,
-            crates: l.crates,
-            kgPerBox: l.kgPerBox,
-            rate: l.rate,
-            targetAmount: l.amount
-          });
-        });
-      }
-      appState.preMergeSaleLines = null;
+    if (availBadge) availBadge.textContent = 'Direct / Custom';
+    if (sellingBadge) sellingBadge.textContent = `Selling: ${totalCratesSold} Crates`;
+    if (godownBadge) {
+      godownBadge.className = 'badge badge-gray';
+      godownBadge.textContent = 'No Godown Deduction';
+    }
+    const sumBal = document.getElementById('mSaleSummaryBalance');
+    if (sumBal) {
+      sumBal.textContent = '—';
+      sumBal.style.color = '#64748b';
     }
   }
 
-  computeSaleBillTotals();
-}
+  const badgeBoxes = document.getElementById('mSaleBoxCountBadge');
+  if (badgeBoxes) badgeBoxes.innerHTML = `<i class="fas fa-boxes-stacked"></i> ${totalCratesSold} Crates Sold`;
 
-function searchSaleBuyer(q) {
-  const list = document.getElementById('mSaleBuyerDropdown');
-  const term = q.trim();
-  if (!term) { list.style.display = 'none'; return; }
-  const matches = (appState.contacts || []).filter(c => c.name.toLowerCase().includes(term.toLowerCase()));
-  const exactMatch = (appState.contacts || []).find(c => c.name.toLowerCase() === term.toLowerCase());
-
-  let html = matches.map(m => {
-    const dueAmt = Number(m.receivableBalance) || 0;
-    return `
-      <div class="autocomplete-row" onclick="selectSaleBuyer('${m.name.replace(/'/g, "\\'")}')">
-        ${m.name} ${m.isOverdue ? '<span class="badge badge-red" style="font-size:10px;">LATE</span>' : ''}
-        <span style="font-size:11px; color:#64748b; float:right;">Due: ₹${dueAmt.toLocaleString('en-IN')}</span>
-      </div>
-    `;
-  }).join('');
-
-  if (!exactMatch) {
-    html += `
-      <div class="autocomplete-row" onclick="promptCreateNewParty('${term.replace(/'/g, "\\'")}', 'buyer', 'saleModal')" style="color:#0284c7; font-weight:700; background:#f0f9ff; border-top:1px dashed #bae6fd;">
-        <i class="fas fa-user-plus" style="margin-right:6px;"></i> + Create Party "${term}"
-      </div>
-    `;
+  const avgBadge = document.getElementById('mSaleAvgRateBadge');
+  if (avgBadge) {
+    avgBadge.style.display = 'inline-flex';
+    avgBadge.innerHTML = `<i class="fas fa-indian-rupee-sign"></i> Total: ₹${Math.round(totalAmount).toLocaleString('en-IN')}`;
   }
 
-  list.innerHTML = html;
-  list.style.display = 'block';
-
-  if (exactMatch) {
-    checkBuyerCreditStatus();
-  }
-}
-
-function selectSaleBuyer(name) {
-  document.getElementById('mSaleBuyer').value = name;
-  document.getElementById('mSaleBuyerDropdown').style.display = 'none';
-  checkBuyerCreditStatus();
-}
-
-function onSalePaymentTermsChange() {
-  const terms = document.getElementById('mSalePaymentTerms')?.value || 'Credit';
-  const cashPaidEl = document.getElementById('mSaleCashPaid');
-  if (terms === 'Cash' && cashPaidEl) {
-    cashPaidEl.dataset.autoFilled = 'true';
-  } else if (terms === 'Credit' && cashPaidEl) {
-    cashPaidEl.value = '';
-    cashPaidEl.dataset.autoFilled = 'false';
-  }
-  checkBuyerCreditStatus();
-  computeSaleBillTotals();
-}
-
-function checkBuyerCreditStatus() {
-  const name = document.getElementById('mSaleBuyer').value.trim();
-  const contact = (appState.contacts || []).find(c => c.name.toLowerCase() === name.toLowerCase());
-  const infoEl = document.getElementById('mSaleBuyerInfo');
-  const warnBox = document.getElementById('mSaleCreditWarning');
-  const warnText = document.getElementById('mSaleCreditWarningText');
-  const prevBalInp = document.getElementById('mSalePrevBal');
-
-  if (!contact) {
-    if (infoEl) {
-      infoEl.innerHTML = name
-        ? `<span style="color:#0284c7; cursor:pointer;" onclick="promptCreateNewParty('${name.replace(/'/g, "\\'")}', 'buyer', 'saleModal')"><i class="fas fa-user-plus"></i> New party — click to enter phone & wharf location</span>`
-        : '';
-    }
-    if (warnBox) warnBox.style.display = 'none';
-    if (prevBalInp) prevBalInp.value = '';
-    computeSaleBillTotals();
-    return;
-  }
-
-  const prevDue = Number(contact.receivableBalance) || 0;
-  if (prevBalInp) prevBalInp.value = prevDue > 0 ? prevDue : '';
-  computeSaleBillTotals();
-
-  if (infoEl) {
-    let infoText = `Previous Due: ₹${prevDue.toLocaleString('en-IN')}`;
-    if ((contact.payableBalance || 0) > 0) {
-      infoText += ` <span style="color:#16a34a; font-size:10.5px;">(We owe party: ₹${Number(contact.payableBalance).toLocaleString('en-IN')})</span>`;
-    }
-    infoEl.innerHTML = infoText;
-  }
-  if (warnBox) warnBox.style.display = 'none';
+  const elCust = document.getElementById('mSaleTotalCustomers');
+  if (elCust) elCust.textContent = activeRows;
+  const elCrates = document.getElementById('mSaleSummaryCrates');
+  if (elCrates) elCrates.textContent = `${totalCratesSold} Crates`;
+  const elKg = document.getElementById('mSaleSummaryKg');
+  if (elKg) elKg.textContent = `${totalKgSold.toLocaleString('en-IN')} KG`;
+  const subtotalEl = document.getElementById('mSaleSubtotal');
+  if (subtotalEl) subtotalEl.textContent = `₹${Math.round(totalAmount).toLocaleString('en-IN')}`;
 }
 
 async function saveMorningSale(action = 'save') {
   const btns = document.querySelectorAll('#saleModal .modal-bottom-actions button');
   if (Array.from(btns).some(b => b.disabled)) return;
-  btns.forEach(b => b.disabled = true);
 
-  const buyerName = document.getElementById('mSaleBuyer').value.trim();
-  const date = document.getElementById('mSaleDate').value;
-  const today = getTodayIsoDate();
-  if (date > today) return showToast('Sale date cannot be in the future', 'error');
-  const paymentType = document.getElementById('mSalePaymentTerms').value;
-  const discount = Number(document.getElementById('mSaleDiscount').value) || 0;
-  const previousBalance = Number(document.getElementById('mSalePrevBal').value) || 0;
-  const amountPaid = Number(document.getElementById('mSaleCashPaid').value) || 0;
-  const bypass = document.getElementById('mSaleBypassBox').checked;
-
-  if (!buyerName) return showToast('Name is required', 'error');
-
-  const existingContact = appState.contacts.find(c => c.name.toLowerCase() === buyerName.toLowerCase());
-  if (!existingContact) {
-    promptCreateNewParty(buyerName, 'buyer', 'saleModal', action);
-    return;
+  const sel = document.getElementById('mSaleStockSelect');
+  const stockVal = sel?.value || '';
+  if (!stockVal) {
+    return showToast('Please select an existing stock item on top first', 'error');
   }
 
-  const rows = document.querySelectorAll('#saleLinesTbody tr');
-  const lines = [];
-  let totalBoxes = 0;
-  const consumedMap = new Map();
+  let selectedVariety = '';
+  let selectedDealer = '';
+  if (stockVal === '__custom__') {
+    selectedVariety = (document.getElementById('mSaleCustomVariety')?.value || '').trim();
+    if (!selectedVariety) return showToast('Please enter the custom fish name', 'error');
+  } else {
+    const opt = sel.selectedOptions[0];
+    selectedVariety = (opt?.dataset.variety || '').trim();
+    selectedDealer = (opt?.dataset.dealer || '').trim();
+  }
 
-  rows.forEach(r => {
-    let val = '';
-    const sel = r.querySelector('.lineStockPicker');
-    const customBox = r.querySelector('.lineCustomVarietyBox');
-    if (customBox && customBox.style.display !== 'none') {
-      val = (r.querySelector('.lineCustomVarietyInp')?.value || '').trim();
-    } else if (sel && sel.value && sel.value !== '__custom__') {
-      val = sel.value.trim();
-    } else {
-      val = (r.querySelector('.lineVarietyInp')?.value || '').trim();
-    }
+  const date = document.getElementById('mSaleDate').value;
+  const today = getTodayIsoDate();
+  if (!date) return showToast('Sale date is required', 'error');
+  if (date > today) return showToast('Sale date cannot be in the future', 'error');
+
+  const rows = Array.from(document.querySelectorAll('#saleLinesTbody tr'));
+  const pendingSales = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const buyerName = (r.querySelector('.lineBuyerName')?.value || '').trim();
     const crates = Number(r.querySelector('.lineCrates')?.value) || 0;
-    const kgPerBox = Number(r.querySelector('.lineKgPerBox')?.value) || 0;
+    const kg = Number(r.querySelector('.lineKg')?.value) || 0;
     const rate = Number(r.querySelector('.lineRate')?.value) || 0;
+    const rawAmt = Number(r.querySelector('.lineAmount')?.value) || 0;
+    const paymentType = r.querySelector('.linePaymentType')?.value || 'Credit';
 
-    if (val && crates > 0 && rate > 0) {
-      // Find matching consignments with unsold stock for this variety (FIFO)
-      const matchingCons = [];
-      for (const c of (appState.consignments || [])) {
-        for (const it of (c.items || [])) {
-          const itVar = (it.variety || '').trim().toLowerCase();
-          const targetVar = val.toLowerCase();
-          if (itVar === targetVar || itVar.startsWith(targetVar) || targetVar.startsWith(itVar)) {
-            const initialLeft = it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates;
-            const consumedKey = `${c.id}_${itVar}`;
-            const alreadyConsumed = consumedMap.get(consumedKey) || 0;
-            const currentAvail = Math.max(0, initialLeft - alreadyConsumed);
-            if (currentAvail > 0) {
-              matchingCons.push({
-                consignmentId: c.id,
-                dealerId: c.dealerId,
-                dealerName: c.dealerName,
-                variety: it.variety,
-                left: currentAvail,
-                consumedKey,
-                kgPerCrate: Number(it.kgPerCrate) || kgPerBox
-              });
+    const hasAnyInput = buyerName || crates > 0 || kg > 0 || rate > 0 || rawAmt > 0;
+    if (!hasAnyInput) continue;
+
+    if (!buyerName) {
+      return showToast(`Row ${i + 1}: Please enter customer name`, 'error');
+    }
+    const basis = getSaleRowBasis(crates, kg);
+    const totalRowKg = (crates > 0 && kg > 0) ? (crates * kg) : kg;
+    const finalAmount = rawAmt > 0 ? Math.round(rawAmt) : Math.round(basis * rate);
+    if (finalAmount <= 0) {
+      return showToast(`Row ${i + 1} (${buyerName}): Please enter Rate or Final Amount`, 'error');
+    }
+    const effectiveRate = rate > 0 ? rate : (basis > 0 ? Number((finalAmount / basis).toFixed(2)) : 0);
+
+    pendingSales.push({
+      buyerName,
+      crates,
+      kgPerCrate: (crates > 0 && kg > 0) ? kg : 0,
+      kg: totalRowKg,
+      rate: effectiveRate,
+      amount: finalAmount,
+      paymentType
+    });
+  }
+
+  if (pendingSales.length === 0) {
+    return showToast('Please add at least one customer sale line', 'error');
+  }
+
+  btns.forEach(b => b.disabled = true);
+
+  try {
+    const consumedMap = new Map();
+    const savedSales = [];
+
+    for (const entry of pendingSales) {
+      const lines = [];
+      let totalBoxes = entry.crates;
+
+      if (stockVal !== '__custom__' && entry.crates > 0) {
+        // FIFO match strictly within selected (variety, dealerName)
+        const matchingCons = [];
+        for (const c of (appState.consignments || [])) {
+          if ((c.dealerName || '').trim().toLowerCase() !== selectedDealer.toLowerCase()) continue;
+          for (const it of (c.items || [])) {
+            const itVar = (it.variety || '').trim().toLowerCase();
+            if (itVar === selectedVariety.toLowerCase()) {
+              const initialLeft = Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0;
+              const consumedKey = `${c.id}_${itVar}`;
+              const alreadyConsumed = consumedMap.get(consumedKey) || 0;
+              const currentAvail = Math.max(0, initialLeft - alreadyConsumed);
+              if (currentAvail > 0) {
+                matchingCons.push({
+                  consignmentId: c.id,
+                  dealerId: c.dealerId,
+                  dealerName: c.dealerName,
+                  variety: it.variety,
+                  left: currentAvail,
+                  consumedKey
+                });
+              }
             }
           }
         }
-      }
 
-      let remaining = crates;
-      for (const mc of matchingCons) {
-        if (remaining <= 0) break;
-        const take = Math.min(remaining, mc.left);
-        consumedMap.set(mc.consumedKey, (consumedMap.get(mc.consumedKey) || 0) + take);
-        const lineKg = kgPerBox > 0 ? kgPerBox : (Number(mc.kgPerCrate) || 0);
-        const takeAmt = lineKg > 0 ? Math.round(take * lineKg * rate) : Math.round(take * rate);
-        lines.push({
-          consignmentId: Number(mc.consignmentId),
-          variety: mc.variety || val,
-          dealerId: Number(mc.dealerId),
-          dealerName: mc.dealerName,
-          unit: lineKg > 0 ? 'KG' : 'Box',
-          crates: take,
-          kgPerCrate: lineKg,
-          qty: lineKg > 0 ? (take * lineKg) : take,
-          rate,
-          amount: takeAmt
-        });
-        remaining -= take;
-        totalBoxes += take;
-      }
+        let remainingCrates = entry.crates;
+        let remainingAmt = entry.amount;
+        let remainingKg = entry.kg;
 
-      // Fallback if remainder or direct market lot without inward consignment
-      if (remaining > 0 || matchingCons.length === 0) {
-        const lineCrates = remaining > 0 ? remaining : crates;
-        const remAmt = kgPerBox > 0 ? Math.round(lineCrates * kgPerBox * rate) : Math.round(lineCrates * rate);
+        for (let idx = 0; idx < matchingCons.length; idx++) {
+          if (remainingCrates <= 0) break;
+          const mc = matchingCons[idx];
+          const take = Math.min(remainingCrates, mc.left);
+          consumedMap.set(mc.consumedKey, (consumedMap.get(mc.consumedKey) || 0) + take);
+
+          const isLast = (remainingCrates - take) <= 0;
+          const ratio = take / remainingCrates;
+          const takeAmt = isLast ? remainingAmt : Math.round(remainingAmt * ratio);
+          const takeKg = entry.kg > 0 ? (isLast ? remainingKg : Math.round(remainingKg * ratio * 100) / 100) : 0;
+
+          remainingCrates -= take;
+          remainingAmt -= takeAmt;
+          remainingKg -= takeKg;
+
+          lines.push({
+            consignmentId: Number(mc.consignmentId),
+            variety: mc.variety || selectedVariety,
+            dealerId: Number(mc.dealerId),
+            dealerName: mc.dealerName,
+            unit: takeKg > 0 ? 'Kg' : 'Box',
+            crates: take,
+            kgPerCrate: entry.kgPerCrate || 0,
+            qty: takeKg > 0 ? takeKg : take,
+            rate: entry.rate,
+            amount: takeAmt
+          });
+        }
+
+        if (remainingCrates > 0 || lines.length === 0) {
+          lines.push({
+            consignmentId: 0,
+            variety: selectedVariety,
+            dealerId: 0,
+            dealerName: selectedDealer || 'Market Lot',
+            unit: remainingKg > 0 ? 'Kg' : 'Box',
+            crates: remainingCrates > 0 ? remainingCrates : entry.crates,
+            kgPerCrate: entry.kgPerCrate || 0,
+            qty: remainingKg > 0 ? remainingKg : (remainingCrates > 0 ? remainingCrates : entry.crates),
+            rate: entry.rate,
+            amount: remainingAmt > 0 ? remainingAmt : entry.amount
+          });
+        }
+      } else {
+        // Custom lot or 0-crate direct amount entry
         lines.push({
           consignmentId: 0,
-          variety: val,
+          variety: selectedVariety,
           dealerId: 0,
-          dealerName: 'Market Lot',
-          unit: kgPerBox > 0 ? 'KG' : 'Box',
-          crates: lineCrates,
-          kgPerCrate: kgPerBox,
-          qty: kgPerBox > 0 ? (lineCrates * kgPerBox) : lineCrates,
-          rate,
-          amount: remAmt
+          dealerName: selectedDealer || 'Market Lot',
+          unit: entry.kg > 0 ? 'Kg' : 'Box',
+          crates: entry.crates,
+          kgPerCrate: entry.kgPerCrate || 0,
+          qty: entry.kg > 0 ? entry.kg : entry.crates,
+          rate: entry.rate,
+          amount: entry.amount
         });
-        totalBoxes += lineCrates;
       }
+
+      const contact = (appState.contacts || []).find(c => c.name.toLowerCase() === entry.buyerName.toLowerCase());
+      const prevBal = Number(contact?.receivableBalance) || 0;
+      const subtotal = entry.amount;
+      const total = subtotal;
+      const totalBalanceDue = total + prevBal;
+      const amountPaid = entry.paymentType === 'Cash' ? total : 0;
+      const closingBalance = totalBalanceDue - amountPaid;
+
+      const res = await fetch('/api/sales', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          buyerName: entry.buyerName,
+          date,
+          paymentType: entry.paymentType,
+          totalBoxes,
+          lines,
+          useAverageRate: false,
+          averageRate: totalBoxes > 0 ? Number((subtotal / totalBoxes).toFixed(2)) : 0,
+          subtotal,
+          discount: 0,
+          total,
+          previousBalance: prevBal,
+          totalBalanceDue,
+          amountPaid,
+          closingBalance,
+          bypassCreditCheck: true
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || `Failed saving sale for ${entry.buyerName}`);
+      }
+      savedSales.push(data);
     }
-  });
 
-  if (lines.length === 0) return showToast('Please enter at least one fish item with rate', 'error');
-  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
-  const total = Math.max(0, subtotal - discount);
-  const totalBalanceDue = total + previousBalance;
-  const closingBalance = totalBalanceDue - amountPaid;
-
-  const useAverageRate = !!document.getElementById('mSaleUseAverageRate')?.checked;
-  const averageRate = totalBoxes > 0 ? Number((subtotal / totalBoxes).toFixed(2)) : 0;
-
-  try {
-    const res = await fetch('/api/sales', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        buyerName,
-        date,
-        paymentType,
-        totalBoxes,
-        lines,
-        useAverageRate,
-        averageRate,
-        subtotal,
-        discount,
-        total,
-        previousBalance,
-        totalBalanceDue,
-        amountPaid,
-        closingBalance,
-        bypassCreditCheck: true
-      })
-    });
-    const data = await res.json();
-    if (res.ok) {
-      showToast('Sale bill saved & stock updated!', 'success');
-      closeModal('saleModal');
-      await Promise.all([loadSales(), loadConsignments(), loadContacts(), loadStockBoard(), loadDaybook(), loadReports()]);
-      if (action === 'print') {
-        downloadA4SalesBill(data.id, data);
-      } else if (action === 'whatsapp') {
-        sendSaleWhatsApp(data.id, data);
-      }
-    } else {
-      showToast(data.error || 'Failed to save sale', 'error');
+    showToast(`${savedSales.length} sale${savedSales.length === 1 ? '' : 's'} registered! Balance kept in godown stock.`, 'success');
+    closeModal('saleModal');
+    await Promise.all([loadSales(), loadConsignments(), loadContacts(), loadStockBoard(), loadDaybook(), loadReports()]);
+    if (action === 'print') {
+      savedSales.forEach(s => downloadA4SalesBill(s.id, s));
     }
   } catch (e) {
     showToast('Error: ' + e.message, 'error');
   } finally {
-    const btns = document.querySelectorAll('#saleModal .modal-bottom-actions button');
-    btns.forEach(b => b.disabled = false);
+    document.querySelectorAll('#saleModal .modal-bottom-actions button').forEach(b => b.disabled = false);
   }
 }
 
@@ -10691,11 +10646,15 @@ function sendSaleWhatsApp(saleId, fallbackSale) {
     if (cratesCount > 0) {
       if (Number(l.kgPerCrate) > 0) {
         desc = `${cratesCount} Box ${l.variety} (${l.kgPerCrate}kg/b - ${kg.toLocaleString('en-IN')}kg) @ Rs.${rateFormatted}/kg`;
+      } else if (isKg && kg > 0) {
+        desc = `${cratesCount} Box ${l.variety} (${kg.toLocaleString('en-IN')}kg)${Number(l.rate) > 0 ? ` @ Rs.${rateFormatted}/kg` : ''}`;
       } else {
-        desc = `${cratesCount} Box ${l.variety} @ Rs.${rateFormatted}/bx`;
+        desc = `${cratesCount} Box ${l.variety}${Number(l.rate) > 0 ? ` @ Rs.${rateFormatted}/bx` : ''}`;
       }
+    } else if (kg > 0) {
+      desc = `${kg.toLocaleString('en-IN')}kg ${l.variety}${Number(l.rate) > 0 ? ` @ Rs.${rateFormatted}/kg` : ''}`;
     } else {
-      desc = `${kg.toLocaleString('en-IN')}kg ${l.variety} @ Rs.${rateFormatted}/kg`;
+      desc = `${l.variety}`;
     }
     return `• ${desc} = Rs.${Number(l.amount || 0).toLocaleString('en-IN')}`;
   }).join('\n');
@@ -11316,8 +11275,7 @@ function renderPatiyaView() {
 
   const tbody = document.getElementById('patItemsTbody');
 
-  const isKg = !!(curPatiyaData.isKg || curPatiyaData.items?.some(it => it.unit === 'KG'));
-  const unitLabel = isKg ? 'KG' : 'Crates';
+  const unitLabel = 'Crates';
   const totalArr = curPatiyaData.arrivalCratesToday || 0;
   document.getElementById('mPatArrivalCrates').value = totalArr;
   const arrBadge = document.getElementById('mPatTotalArrivalBadge');
@@ -11358,35 +11316,47 @@ function renderPatiyaView() {
     }
   }
 
-  // Populate Fish Sold Sub-lots
+  // Populate Fish Sold Sub-lots (Crates + optional Kg/Crate + Rate + editable Gross Total)
   const patItems = Array.isArray(curPatiyaData.items) ? curPatiyaData.items : [];
   if (patItems.length > 0) {
-    tbody.innerHTML = patItems.map((it, idx) => `
-      <tr>
+    tbody.innerHTML = patItems.map((it) => {
+      const cratesVal = it.crates !== undefined && it.crates > 0 ? it.crates : (it.unit !== 'KG' ? it.qtySold : '');
+      const kgPerCrateVal = Number(it.kgPerCrate) > 0
+        ? Number(it.kgPerCrate)
+        : ((Number(cratesVal) > 0 && Number(it.kgSold) > 0)
+            ? Number((Number(it.kgSold) / Number(cratesVal)).toFixed(2))
+            : (it.kgSold > 0 ? it.kgSold : (it.unit === 'KG' ? it.qtySold : '')));
+      const rateVal = it.reportedRate ? it.reportedRate : '';
+      const grossVal = it.reportedGross ? it.reportedGross : '';
+      return `
+      <tr data-last-edited="${rateVal ? 'rate' : (grossVal ? 'gross' : '')}">
         <td><input type="text" list="patVarietyDatalist" value="${it.variety}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
-        <td class="num"><input type="number" value="${it.qtySold}" class="patItemQty" min="0.1" step="any" style="width:80px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/></td>
-        <td class="num"><span class="patItemUnit" style="font-size:12px; color:#64748b;">${it.unit || (isKg ? 'KG' : 'Crate')}</span></td>
+        <td class="num"><input type="number" value="${cratesVal}" placeholder="Crates" class="patItemQty" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
+        <td class="num"><input type="number" value="${kgPerCrateVal}" placeholder="Kg/Crate" class="patItemKg" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
         <td class="num" style="background:#fffbeb;">
-          <input type="number" value="${it.reportedRate ? it.reportedRate : ''}" placeholder="₹ Rate" class="patItemRate" style="width:90px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/>
+          <input type="number" value="${rateVal}" placeholder="₹ Rate" class="patItemRate" min="0" step="any" style="width:95px; text-align:right; font-weight:700;" oninput="onPatiyaRowRateChange(this)"/>
         </td>
-        <td class="num gross-cell" style="font-family:var(--font-mono); font-weight:700;">₹${it.reportedGross.toLocaleString('en-IN')}</td>
+        <td class="num">
+          <input type="number" value="${grossVal}" placeholder="₹ Total" class="patItemGross" min="0" step="any" style="width:110px; text-align:right; font-family:var(--font-mono); font-weight:700;" oninput="onPatiyaRowGrossChange(this)"/>
+        </td>
         <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   } else if (recVars.length > 0) {
-    // Automatically generate initial lines from received varieties
-    tbody.innerHTML = recVars.map((rv, idx) => {
-      const lineUnit = rv.unit || (isKg ? 'KG' : 'Crate');
-      const totalQty = rv.totalQty !== undefined ? rv.totalQty : rv.totalCrates;
+    tbody.innerHTML = recVars.map((rv) => {
+      const totalCrates = rv.totalCrates !== undefined ? rv.totalCrates : rv.totalQty;
       return `
       <tr>
         <td><input type="text" list="patVarietyDatalist" value="${rv.variety}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
-        <td class="num"><input type="number" value="${totalQty}" class="patItemQty" min="0.1" step="any" style="width:80px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/></td>
-        <td class="num"><span class="patItemUnit" style="font-size:12px; color:#64748b;">${lineUnit}</span></td>
+        <td class="num"><input type="number" value="${totalCrates}" placeholder="Crates" class="patItemQty" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
+        <td class="num"><input type="number" value="" placeholder="Opt KG" class="patItemKg" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
         <td class="num" style="background:#fffbeb;">
-          <input type="number" value="" placeholder="₹ Rate" class="patItemRate" style="width:90px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/>
+          <input type="number" value="" placeholder="₹ Rate" class="patItemRate" min="0" step="any" style="width:95px; text-align:right; font-weight:700;" oninput="onPatiyaRowRateChange(this)"/>
         </td>
-        <td class="num gross-cell" style="font-family:var(--font-mono); font-weight:700;">₹0</td>
+        <td class="num">
+          <input type="number" value="" placeholder="₹ Total" class="patItemGross" min="0" step="any" style="width:110px; text-align:right; font-family:var(--font-mono); font-weight:700;" oninput="onPatiyaRowGrossChange(this)"/>
+        </td>
         <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
       </tr>
       `;
@@ -11417,27 +11387,97 @@ function renderPatiyaView() {
   recalculatePatiya();
 }
 
-function addPatiyaItemLine(variety = '', qty = '', rate = '', unit = '') {
+function buildPatiyaRowHtml(variety = '', crates = '', kg = '', rate = '', gross = '') {
+  return `
+    <td><input type="text" list="patVarietyDatalist" placeholder="Fish Variety" value="${variety || ''}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
+    <td class="num"><input type="number" value="${crates || ''}" placeholder="Crates" class="patItemQty" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
+    <td class="num"><input type="number" value="${kg || ''}" placeholder="Opt KG" class="patItemKg" min="0" step="any" style="width:85px; text-align:right; font-weight:700;" oninput="onPatiyaRowQtyOrKgChange(this)"/></td>
+    <td class="num" style="background:#fffbeb;">
+      <input type="number" value="${rate || ''}" placeholder="₹ Rate" class="patItemRate" min="0" step="any" style="width:95px; text-align:right; font-weight:700;" oninput="onPatiyaRowRateChange(this)"/>
+    </td>
+    <td class="num">
+      <input type="number" value="${gross || ''}" placeholder="₹ Total" class="patItemGross" min="0" step="any" style="width:110px; text-align:right; font-family:var(--font-mono); font-weight:700;" oninput="onPatiyaRowGrossChange(this)"/>
+    </td>
+    <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
+  `;
+}
+
+function addPatiyaItemLine(variety = '', qty = '', rate = '', kg = '', gross = '') {
   const tbody = document.getElementById('patItemsTbody');
   const recVars = curPatiyaData?.receivedVarieties || [];
   if (!variety && recVars.length > 0) {
     variety = recVars[0].variety;
   }
-  const isKg = !!(curPatiyaData?.isKg || curPatiyaData?.items?.some(it => it.unit === 'KG'));
-  const foundRv = recVars.find(r => r.variety.toLowerCase() === (variety || '').toLowerCase());
-  const itemUnit = unit || foundRv?.unit || (isKg ? 'KG' : 'Crate');
   const tr = document.createElement('tr');
-  tr.innerHTML = `
-    <td><input type="text" list="patVarietyDatalist" placeholder="Fish Variety" value="${variety || ''}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
-    <td class="num"><input type="number" value="${qty || ''}" placeholder="${itemUnit}" class="patItemQty" min="0.1" step="any" style="width:80px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/></td>
-    <td class="num"><span class="patItemUnit" style="font-size:12px; color:#64748b;">${itemUnit}</span></td>
-    <td class="num" style="background:#fffbeb;">
-      <input type="number" value="${rate || ''}" placeholder="₹ Rate" class="patItemRate" style="width:90px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/>
-    </td>
-    <td class="num gross-cell" style="font-family:var(--font-mono); font-weight:700;">₹0</td>
-    <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
-  `;
+  tr.innerHTML = buildPatiyaRowHtml(variety, qty, kg, rate, gross);
   tbody.appendChild(tr);
+  recalculatePatiya();
+}
+
+function getPatiyaRowBasis(crates, kgPerCrate) {
+  if (crates > 0 && kgPerCrate > 0) return crates * kgPerCrate;
+  if (kgPerCrate > 0) return kgPerCrate;
+  return crates;
+}
+
+function onPatiyaRowQtyOrKgChange(input) {
+  const tr = input.closest('tr');
+  if (!tr) return;
+  const crates = Number(tr.querySelector('.patItemQty')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.patItemKg')?.value) || 0;
+  const rateInp = tr.querySelector('.patItemRate');
+  const grossInp = tr.querySelector('.patItemGross');
+  const basis = getPatiyaRowBasis(crates, kgPerCrate);
+
+  if (tr.dataset.lastEdited === 'gross') {
+    const gross = Number(grossInp?.value) || 0;
+    if (basis > 0 && gross > 0 && rateInp) {
+      rateInp.value = Number((gross / basis).toFixed(2));
+    }
+  } else {
+    const rate = Number(rateInp?.value) || 0;
+    if (basis > 0 && rate > 0 && grossInp) {
+      grossInp.value = Math.round(basis * rate);
+    }
+  }
+  recalculatePatiya();
+}
+
+function onPatiyaRowRateChange(input) {
+  const tr = input.closest('tr');
+  if (!tr) return;
+  tr.dataset.lastEdited = 'rate';
+  const crates = Number(tr.querySelector('.patItemQty')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.patItemKg')?.value) || 0;
+  const rate = Number(input.value) || 0;
+  const grossInp = tr.querySelector('.patItemGross');
+  const basis = getPatiyaRowBasis(crates, kgPerCrate);
+  if (grossInp) {
+    if (rate > 0 && basis > 0) {
+      grossInp.value = Math.round(basis * rate);
+    } else if (input.value === '') {
+      grossInp.value = '';
+    }
+  }
+  recalculatePatiya();
+}
+
+function onPatiyaRowGrossChange(input) {
+  const tr = input.closest('tr');
+  if (!tr) return;
+  tr.dataset.lastEdited = 'gross';
+  const crates = Number(tr.querySelector('.patItemQty')?.value) || 0;
+  const kgPerCrate = Number(tr.querySelector('.patItemKg')?.value) || 0;
+  const gross = Number(input.value) || 0;
+  const rateInp = tr.querySelector('.patItemRate');
+  const basis = getPatiyaRowBasis(crates, kgPerCrate);
+  if (rateInp) {
+    if (gross > 0 && basis > 0) {
+      rateInp.value = Number((gross / basis).toFixed(2));
+    } else if (input.value === '') {
+      rateInp.value = '';
+    }
+  }
   recalculatePatiya();
 }
 
@@ -11468,15 +11508,21 @@ function togglePatiyaAveragePricing(isChecked) {
     const rawLines = [];
     rows.forEach(r => {
       const variety = (r.querySelector('.patItemVariety')?.value || '').trim();
-      const qty = Number(r.querySelector('.patItemQty')?.value) || 0;
+      const crates = Number(r.querySelector('.patItemQty')?.value) || 0;
+      const kg = Number(r.querySelector('.patItemKg')?.value) || 0;
       const rate = Number(r.querySelector('.patItemRate')?.value) || 0;
-      const unit = (r.querySelector('.patItemUnit')?.textContent || 'Crate').trim();
-      if (variety && qty > 0) {
-        const lineGross = Math.round(qty * rate);
+      const rawGross = Number(r.querySelector('.patItemGross')?.value) || 0;
+      const basis = getPatiyaRowBasis(crates, kg);
+      const totalKgRow = (crates > 0 && kg > 0) ? (crates * kg) : kg;
+      const lineGross = rawGross > 0 ? Math.round(rawGross) : Math.round(basis * rate);
+      if (variety && (crates > 0 || kg > 0 || lineGross > 0)) {
         rawLines.push({
           variety,
-          qtySold: qty,
-          unit,
+          crates,
+          kgPerCrate: (crates > 0 && kg > 0) ? kg : 0,
+          kgSold: totalKgRow,
+          qtySold: totalKgRow > 0 ? totalKgRow : crates,
+          unit: totalKgRow > 0 ? 'KG' : 'Crate',
           reportedRate: rate,
           reportedGross: lineGross,
           realizedRevenue: lineGross
@@ -11497,30 +11543,24 @@ function togglePatiyaAveragePricing(isChecked) {
         if (!groupMap.has(k)) {
           groupMap.set(k, {
             variety: l.variety,
-            unit: l.unit || 'Crate',
             totalCrates: 0,
+            totalKg: 0,
             totalGross: 0
           });
         }
         const g = groupMap.get(k);
-        g.totalCrates += l.qtySold;
-        g.totalGross += (l.reportedGross || Math.round(l.qtySold * (l.reportedRate || 0)));
+        g.totalCrates += (Number(l.crates) || (l.unit !== 'KG' ? Number(l.qtySold) || 0 : 0));
+        g.totalKg += (Number(l.kgSold) || (l.unit === 'KG' ? Number(l.qtySold) || 0 : 0));
+        g.totalGross += (Number(l.reportedGross) || 0);
       });
 
       tbody.innerHTML = '';
       groupMap.forEach(g => {
-        const avgRate = g.totalCrates > 0 ? Math.round((g.totalGross / g.totalCrates) * 100) / 100 : 0;
+        const basis = g.totalKg > 0 ? g.totalKg : g.totalCrates;
+        const kgPerCrate = (g.totalCrates > 0 && g.totalKg > 0) ? Number((g.totalKg / g.totalCrates).toFixed(2)) : (g.totalKg || '');
+        const avgRate = basis > 0 ? Number((g.totalGross / basis).toFixed(2)) : 0;
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td><input type="text" list="patVarietyDatalist" value="${g.variety}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
-          <td class="num"><input type="number" value="${g.totalCrates}" class="patItemQty" min="1" style="width:80px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/></td>
-          <td class="num"><span class="patItemUnit" style="font-size:12px; color:#64748b;">${g.unit}</span></td>
-          <td class="num" style="background:#fffbeb;">
-            <input type="number" value="${avgRate || ''}" placeholder="₹ Rate" class="patItemRate" style="width:90px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/>
-          </td>
-          <td class="num gross-cell" style="font-family:var(--font-mono); font-weight:700;">₹${Math.round(g.totalGross).toLocaleString('en-IN')}</td>
-          <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
-        `;
+        tr.innerHTML = buildPatiyaRowHtml(g.variety, g.totalCrates || '', kgPerCrate, avgRate || '', Math.round(g.totalGross) || '');
         tbody.appendChild(tr);
       });
       recalculatePatiya();
@@ -11528,18 +11568,16 @@ function togglePatiyaAveragePricing(isChecked) {
   } else {
     const restoreLines = curPatiyaData.preMergeItems || curPatiyaData.rawItems;
     if (restoreLines && restoreLines.length > 0) {
-      tbody.innerHTML = restoreLines.map(it => `
-        <tr>
-          <td><input type="text" list="patVarietyDatalist" value="${it.variety}" class="patItemVariety" style="font-weight:700; width:100%;" oninput="recalculatePatiya()"/></td>
-          <td class="num"><input type="number" value="${it.qtySold}" class="patItemQty" min="1" style="width:80px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/></td>
-          <td class="num"><span class="patItemUnit" style="font-size:12px; color:#64748b;">${it.unit || 'Crate'}</span></td>
-          <td class="num" style="background:#fffbeb;">
-            <input type="number" value="${it.reportedRate ? it.reportedRate : ''}" placeholder="₹ Rate" class="patItemRate" style="width:90px; text-align:right; font-weight:700;" oninput="recalculatePatiya()"/>
-          </td>
-          <td class="num gross-cell" style="font-family:var(--font-mono); font-weight:700;">₹${Math.round(it.reportedGross || (it.qtySold * (it.reportedRate || 0))).toLocaleString('en-IN')}</td>
-          <td class="num"><button class="btn btn-ghost btn-sm" onclick="this.closest('tr').remove(); recalculatePatiya()"><i class="fas fa-times" style="color:#ef4444"></i></button></td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = restoreLines.map(it => {
+        const cratesVal = it.crates !== undefined && it.crates > 0 ? it.crates : (it.unit !== 'KG' ? it.qtySold : '');
+        const kgVal = Number(it.kgPerCrate) > 0
+          ? Number(it.kgPerCrate)
+          : ((Number(cratesVal) > 0 && Number(it.kgSold) > 0)
+              ? Number((Number(it.kgSold) / Number(cratesVal)).toFixed(2))
+              : (it.kgSold > 0 ? it.kgSold : (it.unit === 'KG' ? it.qtySold : '')));
+        const grossVal = it.reportedGross ? Math.round(it.reportedGross) : '';
+        return `<tr>${buildPatiyaRowHtml(it.variety, cratesVal, kgVal, it.reportedRate || '', grossVal)}</tr>`;
+      }).join('');
       curPatiyaData.preMergeItems = null;
       recalculatePatiya();
     }
@@ -11553,17 +11591,18 @@ function recalculatePatiya() {
   const accountedMap = {};
 
   itemRows.forEach((r) => {
-    const qty = Number(r.querySelector('.patItemQty')?.value) || 0;
+    const crates = Number(r.querySelector('.patItemQty')?.value) || 0;
+    const kg = Number(r.querySelector('.patItemKg')?.value) || 0;
     const rate = Number(r.querySelector('.patItemRate')?.value) || 0;
-    const lineGross = Math.round(qty * rate);
-    const grossEl = r.querySelector('.gross-cell');
-    if (grossEl) grossEl.textContent = `₹${lineGross.toLocaleString('en-IN')}`;
+    const rawGross = Number(r.querySelector('.patItemGross')?.value) || 0;
+    const basis = getPatiyaRowBasis(crates, kg);
+    const lineGross = rawGross > 0 ? Math.round(rawGross) : Math.round(basis * rate);
     gross += lineGross;
-    totalSold += qty;
+    totalSold += crates;
 
     const varName = (r.querySelector('.patItemVariety')?.value || '').trim().toLowerCase();
     if (varName) {
-      accountedMap[varName] = (accountedMap[varName] || 0) + qty;
+      accountedMap[varName] = (accountedMap[varName] || 0) + crates;
     }
   });
 
@@ -11573,9 +11612,8 @@ function recalculatePatiya() {
   const totalGrossEl = document.getElementById('mPatTotalGrossSales');
   if (totalGrossEl) totalGrossEl.textContent = `₹${gross.toLocaleString('en-IN')}`;
 
-  const isKg = !!(curPatiyaData?.isKg || curPatiyaData?.items?.some(it => it.unit === 'KG'));
-  const unitLabel = isKg ? 'KG' : 'Box';
-  const unitPlural = isKg ? 'KG' : 'Crates';
+  const unitLabel = 'Crate';
+  const unitPlural = 'Crates';
 
   const avgRate = totalSold > 0 ? Math.round(gross / totalSold) : 0;
   const avgBadge = document.getElementById('mPatBlendedAvgBadge');
@@ -11687,8 +11725,8 @@ async function saveFinalizedPatiya(action = 'save', isAcknowledged = false) {
   const today = getTodayIsoDate();
   if (date > today) return showToast('Settlement date cannot be in the future', 'error');
 
-  const isKgSettlement = !!(curPatiyaData?.isKg || curPatiyaData?.items?.some(it => it.unit === 'KG'));
-  const unitName = isKgSettlement ? 'KG' : 'Crates';
+  const isKgSettlement = false;
+  const unitName = 'Crates';
 
   const itemRows = document.querySelectorAll('#patItemsTbody tr');
   const items = [];
@@ -11697,22 +11735,29 @@ async function saveFinalizedPatiya(action = 'save', isAcknowledged = false) {
 
   itemRows.forEach(r => {
     const variety = r.querySelector('.patItemVariety')?.value.trim() || 'Fish';
-    const qty = Number(r.querySelector('.patItemQty')?.value) || 0;
+    const crates = Number(r.querySelector('.patItemQty')?.value) || 0;
+    const kg = Number(r.querySelector('.patItemKg')?.value) || 0;
     const rate = Number(r.querySelector('.patItemRate')?.value) || 0;
-    const unit = r.querySelector('.patItemUnit')?.textContent?.trim() || (isKgSettlement ? 'KG' : 'Crate');
-    const lineGross = Math.round(qty * rate);
-    if (qty > 0) {
+    const rawGross = Number(r.querySelector('.patItemGross')?.value) || 0;
+    const basis = getPatiyaRowBasis(crates, kg);
+    const totalKgRow = (crates > 0 && kg > 0) ? (crates * kg) : kg;
+    const lineGross = rawGross > 0 ? Math.round(rawGross) : Math.round(basis * rate);
+    const effectiveRate = rate > 0 ? rate : (basis > 0 ? Number((lineGross / basis).toFixed(2)) : 0);
+    if (crates > 0 || kg > 0 || lineGross > 0) {
       items.push({
         variety,
-        unit,
-        qtySold: qty,
-        reportedRate: rate,
+        unit: totalKgRow > 0 ? 'KG' : 'Crate',
+        crates,
+        kgPerCrate: (crates > 0 && kg > 0) ? kg : 0,
+        kgSold: totalKgRow,
+        qtySold: totalKgRow > 0 ? totalKgRow : crates,
+        reportedRate: effectiveRate,
         reportedGross: lineGross,
         realizedRevenue: lineGross,
         brokingProfit: 0
       });
       gross += lineGross;
-      totalSold += qty;
+      totalSold += crates;
     }
   });
 
@@ -11730,7 +11775,7 @@ async function saveFinalizedPatiya(action = 'save', isAcknowledged = false) {
     recVars.forEach(rv => {
       const total = Number(rv.totalQty !== undefined ? rv.totalQty : rv.totalCrates) || 0;
       let accounted = 0;
-      items.filter(it => it.variety.toLowerCase() === rv.variety.toLowerCase()).forEach(it => accounted += it.qtySold);
+      items.filter(it => it.variety.toLowerCase() === rv.variety.toLowerCase()).forEach(it => accounted += (Number(it.crates) || 0));
       if (total > accounted) {
         hasUnsoldRec = true;
         unsoldDetails.push(`${rv.variety}: ${total - accounted} ${rv.unit || unitName} remaining`);
@@ -12759,10 +12804,14 @@ async function saveContactAccount() {
           if (dealerInp) dealerInp.value = saved.name;
           showToast(`Party "${saved.name}" saved! Click Save Arrival to finish.`, 'success');
         } else if (pending.originModal === 'saleModal') {
-          const buyerInp = document.getElementById('mSaleBuyer');
-          if (buyerInp) buyerInp.value = saved.name;
-          checkBuyerCreditStatus();
-          showToast(`Party "${saved.name}" saved! Click Save to finish bill.`, 'success');
+          const targetRow = window._pendingSaleBuyerRow;
+          const rowInp = targetRow ? targetRow.querySelector('.lineBuyerName') : null;
+          if (rowInp) {
+            rowInp.value = saved.name;
+            updateSaleRowBuyerInfo(rowInp);
+          }
+          window._pendingSaleBuyerRow = null;
+          showToast(`Party "${saved.name}" saved!`, 'success');
         }
       } else {
         showToast('Party saved!', 'success');
@@ -14412,7 +14461,8 @@ async function saveDaybookItem() {
 // ─────────────────────────────────────────────────────────────────────────────
 async function loadStockBoard() {
   try {
-    const res = await fetch('/api/inventory');
+    const todayIso = getTodayIsoDate();
+    const res = await fetch(`/api/inventory?today=${encodeURIComponent(todayIso)}`);
     appState.inventory = await res.json();
     renderGodownStockList();
   } catch (e) {
@@ -14424,6 +14474,26 @@ function renderGodownStockList() {
   const container = document.getElementById('godownStockCardsList');
   if (!container) return;
 
+  const todayIso = getTodayIsoDate();
+  let todayActiveCrates = 0;
+  (appState.consignments || []).forEach(c => {
+    if (c.date === todayIso && !c.movedToGodown && c.status !== 'Settled' && !c.isSettled) {
+      (c.items || []).forEach(it => {
+        todayActiveCrates += (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0);
+      });
+    }
+  });
+
+  const pendingBannerHtml = todayActiveCrates > 0 ? `
+    <div style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div style="font-size:13px; color:#0369a1; font-weight:600;">
+        <i class="fas fa-clock" style="margin-right:6px;"></i>
+        <strong>${todayActiveCrates} Crate${todayActiveCrates === 1 ? '' : 's'}</strong> from today's arrivals will move to Godown once the day ends.
+      </div>
+      <button class="btn btn-amber btn-sm" onclick="endDayMoveToGodown()"><i class="fas fa-warehouse"></i> End Day & Move to Godown</button>
+    </div>
+  ` : '';
+
   // Filter out any items with no live stock or no live dealers
   const validItems = (appState.inventory || []).filter(item => {
     const liveDealers = Object.entries(item.byDealer || {}).filter(([name, d]) => (d.crates > 0 || d.kg > 0));
@@ -14431,19 +14501,12 @@ function renderGodownStockList() {
   });
 
   if (validItems.length === 0) {
-    container.innerHTML = '<div style="text-align:center; padding:48px; color:#64748b; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0;"><i class="fas fa-boxes-stacked" style="font-size:32px; color:#cbd5e1; margin-bottom:12px; display:block;"></i>No active stock in godown. All crates have been sold out.</div>';
+    container.innerHTML = pendingBannerHtml + '<div style="text-align:center; padding:48px; color:#64748b; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0;"><i class="fas fa-boxes-stacked" style="font-size:32px; color:#cbd5e1; margin-bottom:12px; display:block;"></i>No stock in godown yet. Remaining balance from today moves to godown once the day ends.</div>';
     return;
   }
 
-  container.innerHTML = validItems.map(item => {
-    let specText = '';
-    if (item.totalKg > 0 && item.totalCrates > 0) {
-      specText = `${item.totalKg} KG • ${item.totalCrates} Crates`;
-    } else if (item.totalKg > 0) {
-      specText = `${item.totalKg} KG`;
-    } else {
-      specText = `${item.totalCrates} Crates`;
-    }
+  container.innerHTML = pendingBannerHtml + validItems.map(item => {
+    const specText = `${item.totalCrates} Crate${item.totalCrates === 1 ? '' : 's'}`;
 
     return `
       <div class="data-table-box" style="margin-bottom:16px; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s;">
