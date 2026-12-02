@@ -1,1 +1,177 @@
-[]
+[
+  {
+    "id": 1796129939405,
+    "consignmentNo": "INW-1796129939405",
+    "date": "2026-12-01",
+    "dealerId": 1796129897540,
+    "dealerName": "Jodiya",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": false,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Reer",
+        "unit": "Crate",
+        "crates": 9,
+        "kgPerCrate": 0,
+        "weightKg": 0,
+        "unsoldCrates": 0,
+        "unsoldWeightKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Active",
+    "isSettled": false,
+    "settlementId": null,
+    "settlementNo": "",
+    "settledDate": "",
+    "notes": "",
+    "created": 1796129939405,
+    "updated": 1796130470879
+  },
+  {
+    "id": 1796129969691,
+    "consignmentNo": "INW-1796129969691",
+    "date": "2026-12-01",
+    "dealerId": 1796129961659,
+    "dealerName": "ATSF",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": false,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Seer",
+        "unit": "Crate",
+        "crates": 4,
+        "kgPerCrate": 0,
+        "weightKg": 0,
+        "unsoldCrates": 4,
+        "unsoldWeightKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Active",
+    "isSettled": false,
+    "settlementId": null,
+    "settlementNo": "",
+    "settledDate": "",
+    "notes": "",
+    "created": 1796129969691,
+    "updated": 1796129969691
+  },
+  {
+    "id": 1796130003410,
+    "consignmentNo": "INW-1796130003410",
+    "date": "2026-12-01",
+    "dealerId": 1796129993488,
+    "dealerName": "SSS",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": false,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Sardine",
+        "unit": "Crate",
+        "crates": 23,
+        "kgPerCrate": 0,
+        "weightKg": 0,
+        "unsoldCrates": 23,
+        "unsoldWeightKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Active",
+    "isSettled": false,
+    "settlementId": null,
+    "settlementNo": "",
+    "settledDate": "",
+    "notes": "",
+    "created": 1796130003410,
+    "updated": 1796130003410
+  },
+  {
+    "id": 1796130039314,
+    "consignmentNo": "INW-1796130039314",
+    "date": "2026-12-01",
+    "dealerId": 1796130036763,
+    "dealerName": "BS Fren",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": false,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Mix",
+        "unit": "Crate",
+        "crates": 9,
+        "kgPerCrate": 0,
+        "weightKg": 0,
+        "unsoldCrates": 9,
+        "unsoldWeightKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Active",
+    "isSettled": false,
+    "settlementId": null,
+    "settlementNo": "",
+    "settledDate": "",
+    "notes": "",
+    "created": 1796130039314,
+    "updated": 1796130039314
+  },
+  {
+    "id": 1796130075012,
+    "consignmentNo": "INW-1796130075012",
+    "date": "2026-12-01",
+    "dealerId": 1796130064613,
+    "dealerName": "ASL",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": false,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Mix",
+        "unit": "Crate",
+        "crates": 1,
+        "kgPerCrate": 0,
+        "weightKg": 0,
+        "unsoldCrates": 1,
+        "unsoldWeightKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Active",
+    "isSettled": false,
+    "settlementId": null,
+    "settlementNo": "",
+    "settledDate": "",
+    "notes": "",
+    "created": 1796130075012,
+    "updated": 1796130075012
+  }
+]
