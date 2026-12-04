@@ -1851,6 +1851,170 @@ input[type="text"].global-search-input:focus {
 }
 .data-grid td.num, .data-grid th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Vertical column dividers to distinguish each column */
+.data-table-box .data-grid th:not(:last-child),
+.data-table-box .data-grid td:not(:last-child) {
+  border-right: 1px solid #e2e8f0;
+}
+#view-arrivals .table-action-cell,
+#view-sales .table-action-cell,
+#view-settlements .table-action-cell,
+#view-dealers .table-action-cell,
+#view-payments .table-action-cell,
+#view-arrivals .data-grid th:last-child,
+#view-sales .data-grid th:last-child,
+#view-settlements .data-grid th:last-child,
+#view-dealers .data-grid th:last-child,
+#view-payments .data-grid th:last-child {
+  min-width: 0 !important;
+  width: 82px !important;
+  max-width: 86px !important;
+  white-space: nowrap !important;
+  padding: 6px 6px !important;
+  text-align: center !important;
+}
+
+/* Compact mobile-like width for Arrivals, Sales, Settlements, Inventory, Parties, and Payments */
+#view-arrivals,
+#view-sales,
+#view-inventory,
+#view-dealers,
+#view-payments {
+  max-width: 500px;
+  margin: 0 auto;
+}
+#view-settlements {
+  max-width: 540px;
+  margin: 0 auto;
+}
+#view-arrivals .view-sub-header-bar,
+#view-sales .view-sub-header-bar,
+#view-settlements .view-sub-header-bar,
+#view-inventory .view-sub-header-bar,
+#view-dealers .view-sub-header-bar,
+#view-payments .view-sub-header-bar {
+  padding: 14px 16px;
+  border-radius: 0 0 12px 12px;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+#view-arrivals .view-body-content,
+#view-sales .view-body-content,
+#view-settlements .view-body-content,
+#view-inventory .view-body-content,
+#view-dealers .view-body-content,
+#view-payments .view-body-content {
+  padding: 14px 0 24px;
+}
+#view-arrivals .data-grid th,
+#view-arrivals .data-grid td,
+#view-sales .data-grid th,
+#view-sales .data-grid td,
+#view-settlements .data-grid th,
+#view-settlements .data-grid td,
+#view-dealers .data-grid th,
+#view-dealers .data-grid td,
+#view-payments .data-grid th,
+#view-payments .data-grid td {
+  padding: 8px 9px;
+  font-size: 12px;
+}
+#view-arrivals .data-grid th,
+#view-sales .data-grid th,
+#view-settlements .data-grid th,
+#view-dealers .data-grid th,
+#view-payments .data-grid th {
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: normal;
+}
+#view-payments .data-grid th:nth-child(2),
+#view-payments .data-grid td:nth-child(2) {
+  width: 82px !important;
+  white-space: nowrap;
+}
+#view-payments .data-grid th:nth-child(4),
+#view-payments .data-grid td:nth-child(4) {
+  width: 90px !important;
+  max-width: 100px !important;
+  white-space: nowrap;
+}
+
+#view-banking {
+  max-width: 700px;
+  margin: 0 auto;
+}
+#view-banking .view-sub-header-bar {
+  padding: 14px 16px;
+  border-radius: 0 0 12px 12px;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+}
+#view-banking .view-body-content {
+  padding: 14px 0 24px;
+}
+#view-banking .data-grid th,
+#view-banking .data-grid td {
+  padding: 8px 9px;
+  font-size: 12px;
+}
+#view-banking .data-grid th {
+  font-size: 10px;
+  line-height: 1.25;
+  white-space: normal;
+}
+#view-banking .table-action-cell,
+#view-banking .data-grid th:last-child {
+  min-width: 0 !important;
+  width: 68px !important;
+  max-width: 74px !important;
+  white-space: nowrap !important;
+  padding: 6px 6px !important;
+  text-align: center !important;
+}
+
+/* Options dropdown popover */
+.arrival-options-popover {
+  position: fixed;
+  z-index: 9999;
+  min-width: 175px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+  padding: 6px;
+  display: none;
+}
+.arrival-opt-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  text-align: left;
+}
+.arrival-opt-item:hover {
+  background: #f1f5f9;
+}
+.arrival-opt-item.danger {
+  color: #dc2626;
+}
+.arrival-opt-item.danger:hover {
+  background: #fef2f2;
+}
+.arrival-opt-divider {
+  height: 1px;
+  background: #e2e8f0;
+  margin: 4px 0;
+}
+
 /* Wholesale Sale Lines Grid Layout & Alignment */
 #saleLinesGrid {
   table-layout: fixed !important;
@@ -2502,11 +2666,11 @@ th:last-child {
     </button>
     <button class="menu-item" data-view="arrivals">
       <i class="fa-solid fa-arrow-down-long"></i>
-      <span>Fish In (Arrivals)</span>
+      <span>Arrivals</span>
     </button>
     <button class="menu-item" data-view="sales">
       <i class="fa-solid fa-arrow-up-long"></i>
-      <span>Fish Sold (Sales)</span>
+      <span>Sales</span>
     </button>
     <button class="menu-item" data-view="settlements">
       <i class="fa-solid fa-calculator"></i>
@@ -2635,12 +2799,12 @@ th:last-child {
 
               <div class="stat-divider"></div>
 
-              <div class="harbor-stat-item" onclick="switchTo('inventory')" title="View Godown Stock">
+              <div class="harbor-stat-item" onclick="switchTo('inventory')" title="View Ground">
                 <div class="stat-icon-wrap stock-glow">
                   <i class="fa-solid fa-boxes-stacked"></i>
                 </div>
                 <div class="stat-text-wrap">
-                  <div class="stat-label">Godown Stock</div>
+                  <div class="stat-label">Ground</div>
                   <div class="stat-val" id="heroGodownStockCrates">0 Crates</div>
                 </div>
               </div>
@@ -2698,7 +2862,7 @@ th:last-child {
           </svg>
         </div>
         <div class="flow-data-content">
-          <div class="flow-title" id="titleFishIn">FISH IN <span>(Today)</span></div>
+          <div class="flow-title" id="titleFishIn">ARRIVALS <span>(Today)</span></div>
           <div class="flow-main-val" id="valFishInKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishInArrivals">0 arrivals</span>
@@ -2730,7 +2894,7 @@ th:last-child {
           </svg>
         </div>
         <div class="flow-data-content">
-          <div class="flow-title" id="titleFishSold">FISH SOLD <span>(Today)</span></div>
+          <div class="flow-title" id="titleFishSold">SALES <span>(Today)</span></div>
           <div class="flow-main-val" id="valFishSoldKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subFishSoldSales">0 sales</span>
@@ -2765,7 +2929,7 @@ th:last-child {
           </svg>
         </div>
         <div class="flow-data-content">
-          <div class="flow-title">IN STOCK <span>(Now)</span></div>
+          <div class="flow-title">GROUND <span>(Now)</span></div>
           <div class="flow-main-val" id="valInStockKg">0 Crates</div>
           <div class="flow-meta-line">
             <span id="subInStockLots">0 lots</span>
@@ -2795,7 +2959,7 @@ th:last-child {
           </svg>
         </div>
         <div class="flow-data-content">
-          <div class="flow-title" id="titleCommission">TRADE LEFT TO SETTLE</div>
+          <div class="flow-title" id="titleCommission">SETTLEMENTS REMAINING</div>
           <div class="flow-main-val" id="valCommission">₹0</div>
           <div class="flow-meta-line">
 
@@ -2813,7 +2977,7 @@ th:last-child {
             <i class="fa-solid fa-clipboard-list"></i>
           </div>
           <div>
-            <div class="action-main-title">+ Record Fish In</div>
+            <div class="action-main-title">+ Record Arrivals</div>
 
           </div>
         </div>
@@ -2828,7 +2992,7 @@ th:last-child {
             <i class="fa-solid fa-cart-shopping"></i>
           </div>
           <div>
-            <div class="action-main-title">+ Record Fish Sold</div>
+            <div class="action-main-title">+ Record Sales</div>
 
           </div>
         </div>
@@ -2886,8 +3050,8 @@ th:last-child {
 
             <div class="filter-pills-wrap">
               <button class="filter-tab-pill active" onclick="setActivityTab('all', this)">All</button>
-              <button class="filter-tab-pill" onclick="setActivityTab('fish-in', this)">Fish In</button>
-              <button class="filter-tab-pill" onclick="setActivityTab('fish-sold', this)">Fish Sold</button>
+              <button class="filter-tab-pill" onclick="setActivityTab('fish-in', this)">Arrivals</button>
+              <button class="filter-tab-pill" onclick="setActivityTab('fish-sold', this)">Sales</button>
               <button class="filter-tab-pill" onclick="setActivityTab('payment', this)">Payments</button>
               <a class="card-action-link" id="linkTimelineToggle" style="margin-left:8px; cursor:pointer;" onclick="toggleTimelineViewAll()">View All <i class="fa-solid fa-arrow-right"></i></a>
             </div>
@@ -2904,7 +3068,7 @@ th:last-child {
             <div class="card-title-group">
               <i class="fa-solid fa-cubes" style="color:#0084ff; font-size:16px;"></i>
               <div>
-                <div class="card-heading" id="headerCurrentStock">Current Stock (0 Crates)</div>
+                <div class="card-heading" id="headerCurrentStock">Ground (0 Crates)</div>
 
               </div>
             </div>
@@ -2928,7 +3092,7 @@ th:last-child {
                 <span class="insight-live-badge"><i class="fa-solid fa-circle" style="font-size:5px; color:#10b981;"></i> Live Trends</span>
               </div>
               <div class="insight-sentence" id="dashboardMarketInsightText">
-                No transactions recorded for today yet. Use + Record Fish In or + Record Fish Sold to begin.
+                No transactions recorded for today yet. Use + Record Arrivals or + Record Sales to begin.
               </div>
             </div>
           </div>
@@ -3025,13 +3189,13 @@ th:last-child {
 <div class="view-container" id="view-arrivals">
     <div class="view-sub-header-bar">
       <div>
-        <h1 class="view-heading-title">Fish In (Arrivals)</h1>
+        <h1 class="view-heading-title">Arrivals</h1>
 
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-amber" id="btnEndDayGodown" onclick="endDayMoveToGodown()" style="display:none;" title="Move today's remaining unsold crates to Godown stock"><i class="fas fa-warehouse"></i> End Day → Godown</button>
         <button class="btn btn-green" onclick="openPatiyaModal()"><i class="fas fa-calculator"></i> Settle Dealer</button>
-        <button class="btn btn-primary" onclick="openArrivalModal()"><i class="fas fa-plus"></i> Record Fish In</button>
+        <button class="btn btn-primary" onclick="openArrivalModal()"><i class="fas fa-plus"></i> Record Arrivals</button>
       </div>
     </div>
 
@@ -3040,7 +3204,6 @@ th:last-child {
         <div class="table-filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <span style="font-weight:700;"><i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Inward Arrivals History</span>
-            <span id="arrivalsTodaySummaryBadge" class="badge badge-blue" style="font-size:12px; font-weight:700;">0 Crates arrived today</span>
             <div id="arrivalsBulkActionBar" style="display:none; align-items:center; gap:8px;">
               <span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-weight:700; font-size:11.5px; padding:3px 10px;" id="arrivalsSelectedCountBadge">
                 0 selected
@@ -3101,9 +3264,12 @@ th:last-child {
             </button>
           </div>
 
-          <!-- Right side: Search Box -->
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="filterArrivalsInput" placeholder="Search dealer, fish variety..." style="width:220px; padding:4px 10px; font-size:12px;" oninput="onArrivalsFilterChange()"/>
+          <!-- Right side: Expandable Magnifying Glass Search -->
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="filterArrivalsInput" placeholder="Search dealer, fish..." style="display:none; width:165px; padding:4px 10px; font-size:12px;" oninput="onArrivalsFilterChange()"/>
+            <button type="button" id="arrivalsSearchToggleBtn" class="btn btn-outline btn-sm" onclick="toggleArrivalsSearchBox()" title="Search arrivals" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
           </div>
         </div>
         <div class="table-scroller">
@@ -3114,14 +3280,15 @@ th:last-child {
                   <input type="checkbox" id="selectAllArrivalsChk" class="batch-chk" onchange="toggleSelectAllArrivals(this.checked)" title="Select all visible arrivals"/>
                 </th>
                 <th>Date</th>
+                <th class="num">Stock Received</th>
                 <th>Dealer</th>
                 <th>Fish Varieties</th>
                 <th class="num">Stock Left</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="arrivalsListTbody"></tbody>
+            <tfoot id="arrivalsListTfoot"></tfoot>
           </table>
         </div>
       </div>
@@ -3134,8 +3301,7 @@ th:last-child {
   <div class="view-container" id="view-sales">
     <div class="view-sub-header-bar">
       <div>
-        <h1 class="view-heading-title">Fish Sold (Morning Market)</h1>
-
+        <h1 class="view-heading-title">Sales</h1>
       </div>
       <div id="salesBtnHolder">
         <button class="btn btn-green" onclick="openSaleModal()"><i class="fas fa-plus"></i> New Sale Bill</button>
@@ -3161,16 +3327,16 @@ th:last-child {
           </div>
         </div>
 
-        <!-- Filter & Date Bar for Fish Sold (Sales Bills) -->
-        <div style="background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <!-- Filter & Date Bar for Sales -->
+        <div style="background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
             <!-- Payment Type Filter -->
             <div style="display:flex; align-items:center; gap:6px;">
               <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fas fa-filter" style="color:#0284c7;"></i> Payment:
               </label>
               <select id="filterSalesPaymentType" onchange="onSalesFilterChange()" style="padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
-                <option value="all">All Payments</option>
+                <option value="all">All</option>
                 <option value="Cash">Cash Bills</option>
                 <option value="Credit">Credit Bills</option>
                 <option value="bad_debt">Bad Debt</option>
@@ -3207,9 +3373,12 @@ th:last-child {
             </button>
           </div>
 
-          <!-- Right side: Search Box -->
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="filterSalesInput" placeholder="Search buyer or bill no..." style="width:220px; padding:4px 10px; font-size:12px;" oninput="onSalesFilterChange()"/>
+          <!-- Right side: Expandable Magnifying Glass Search -->
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="filterSalesInput" placeholder="Search party, buyer, fish..." style="display:none; width:165px; padding:4px 10px; font-size:12px;" oninput="onSalesFilterChange()"/>
+            <button type="button" id="salesSearchToggleBtn" class="btn btn-outline btn-sm" onclick="toggleSalesSearchBox()" title="Search sales" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
           </div>
         </div>
         <div class="table-scroller">
@@ -3217,16 +3386,16 @@ th:last-child {
             <thead>
               <tr>
                 <th style="width:42px; text-align:center;">
-                  <input type="checkbox" id="selectAllSalesChk" class="batch-chk" onchange="toggleSelectAllSales(this.checked)" title="Select all visible sales bills"/>
+                  <input type="checkbox" id="selectAllSalesChk" class="batch-chk" onchange="toggleSelectAllSales(this.checked)" title="Select all visible sales"/>
                 </th>
                 <th>Date</th>
-                <th>Buyer</th>
-                <th class="num">Today's Bill</th>
-                <th>Payment</th>
-                <th>Actions</th>
+                <th>Party</th>
+                <th class="num">Amount</th>
+                <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="salesListTbody"></tbody>
+            <tfoot id="salesListTfoot"></tfoot>
           </table>
         </div>
       </div>
@@ -3252,7 +3421,7 @@ th:last-child {
       <div class="data-table-box">
         <div class="table-filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <span style="font-weight:700;"><i class="fas fa-calculator" style="color:#7c3aed;"></i> All Settlement Bills</span>
+            <span style="font-weight:700;"><i class="fas fa-calculator" style="color:#7c3aed;"></i> All Settlement</span>
             <div id="patiyaBulkActionBar" style="display:none; align-items:center; gap:8px;">
               <span class="badge" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; font-weight:700; font-size:11.5px; padding:3px 10px;" id="patiyaSelectedCountBadge">
                 0 selected
@@ -3297,9 +3466,12 @@ th:last-child {
             </button>
           </div>
 
-          <!-- Right side: Search Box -->
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="filterPatiyaInput" placeholder="Search dealer or settlement no..." style="width:230px; padding:4px 10px; font-size:12px;" oninput="onPatiyaFilterChange()"/>
+          <!-- Right side: Expandable Magnifying Glass Search -->
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="filterPatiyaInput" placeholder="Search party, settlement..." style="display:none; width:170px; padding:4px 10px; font-size:12px;" oninput="onPatiyaFilterChange()"/>
+            <button type="button" id="patiyaSearchToggleBtn" class="btn btn-outline btn-sm" onclick="togglePatiyaSearchBox()" title="Search settlements" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
           </div>
         </div>
         <div class="table-scroller">
@@ -3310,10 +3482,10 @@ th:last-child {
                   <input type="checkbox" id="selectAllPatiyaChk" class="batch-chk" onchange="toggleSelectAllPatiya(this.checked)" title="Select all visible settlements"/>
                 </th>
                 <th>Date</th>
-                <th>Party / Dealer</th>
+                <th>Party</th>
                 <th>Breakdown</th>
-                <th class="num">Amount We Owe (Closing Bal)</th>
-                <th>Actions</th>
+                <th class="num">Amount We Owe</th>
+                <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="patiyaListTbody"></tbody>
@@ -3329,10 +3501,16 @@ th:last-child {
   <div class="view-container" id="view-inventory">
     <div class="view-sub-header-bar">
       <div>
-        <h1 class="view-heading-title">Inventory Board</h1>
+        <h1 class="view-heading-title">Inventory</h1>
 
       </div>
-      <button class="btn btn-outline" onclick="loadStockBoard()"><i class="fas fa-rotate"></i> Refresh Stock</button>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <input type="text" id="filterInventoryInput" placeholder="Search fish..." style="display:none; width:130px; padding:4px 10px; font-size:12px;" oninput="renderGodownStockList()"/>
+        <button type="button" id="inventorySearchToggleBtn" class="btn btn-outline btn-sm" onclick="toggleInventorySearchBox()" title="Search inventory" style="padding:6px 10px; display:inline-flex; align-items:center; justify-content:center;">
+          <i class="fas fa-magnifying-glass"></i>
+        </button>
+        <button class="btn btn-outline" onclick="loadStockBoard()"><i class="fas fa-rotate"></i> Refresh</button>
+      </div>
     </div>
 
     <div class="view-body-content">
@@ -3344,31 +3522,28 @@ th:last-child {
        VIEW: DEALERS & BUYERS (DIRECTORY)
   ══════════════════════════════════════════════════════════════ -->
   <div class="view-container" id="view-dealers">
-    <div class="view-sub-header-bar">
-      <div>
-        <h1 class="view-heading-title">Parties Directory</h1>
-        <div class="view-sub-tabs-row">
-          <button class="view-tab-btn active" id="dirTab_all" onclick="filterDirectory('all', this)"><i class="fas fa-users"></i> All Parties</button>
-          <button class="view-tab-btn" id="dirTab_overdue" style="color:#b91c1c;" onclick="filterDirectory('overdue', this)"><i class="fas fa-clock"></i> Overdue</button>
-          <button class="view-tab-btn" id="dirTab_baddebt" style="color:#dc2626;" onclick="filterDirectory('baddebt', this)"><i class="fas fa-ban"></i> Bad Debt</button>
-        </div>
+    <div class="view-sub-header-bar" style="flex-direction:column; align-items:stretch; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:12px;">
+        <h1 class="view-heading-title">Parties</h1>
+        <button class="btn btn-primary" onclick="openContactModal()"><i class="fas fa-user-plus"></i> New Person</button>
       </div>
-      <button class="btn btn-primary" onclick="openContactModal()"><i class="fas fa-user-plus"></i> New Person</button>
+      <div class="view-sub-tabs-row" style="flex-wrap:wrap; margin-top:0;">
+        <button class="view-tab-btn" id="dirTab_buyers" onclick="filterDirectory('buyers', this)"><i class="fas fa-cart-shopping"></i> Buyers</button>
+        <button class="view-tab-btn" id="dirTab_sellers" onclick="filterDirectory('sellers', this)"><i class="fas fa-truck-ramp-box"></i> Sellers</button>
+        <button class="view-tab-btn" id="dirTab_overdue" style="color:#b91c1c;" onclick="filterDirectory('overdue', this)"><i class="fas fa-clock"></i> Overdue</button>
+        <button class="view-tab-btn" id="dirTab_baddebt" style="color:#dc2626;" onclick="filterDirectory('baddebt', this)"><i class="fas fa-ban"></i> Bad Debt</button>
+      </div>
     </div>
 
     <div class="view-body-content">
       <div class="data-table-box">
-        <div class="table-filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <span style="font-weight:700;"><i class="fas fa-address-book" style="color:#0084ff;"></i> Address Book & Ledger Status</span>
+        <div class="table-filter-bar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-weight:700;"><i class="fas fa-address-book" style="color:#0084ff;"></i> Address</span>
             
-            <!-- Overdue Filter within All Parties -->
-            <div id="dirSubFilterGroup" style="display:inline-flex; align-items:center; background:#f1f5f9; padding:2px; border-radius:8px; border:1px solid #cbd5e1; gap:2px;">
-              <button type="button" class="btn btn-sm dir-sub-pill active" id="dirSubFilterAllBtn" onclick="setDirectorySubFilter('all')" style="padding:4px 12px; font-weight:700; border-radius:6px; border:none; background:#0084ff; color:#fff; cursor:pointer; font-size:12px; transition:all 0.15s ease;">
+            <div id="dirSubFilterGroup" style="display:inline-flex; align-items:center;">
+              <button type="button" class="badge badge-blue" id="dirSubFilterAllBtn" onclick="filterDirectory('all')" title="Show All Parties" style="padding:4px 10px; font-weight:700; font-size:11.5px; border:none; cursor:pointer;">
                 <span id="dirSubAllLabel">All Parties</span> (<span id="dirSubCountAll">0</span>)
-              </button>
-              <button type="button" class="btn btn-sm dir-sub-pill" id="dirSubFilterOverdueBtn" onclick="setDirectorySubFilter('overdue')" style="padding:4px 12px; font-weight:700; border-radius:6px; border:none; background:transparent; color:#b91c1c; cursor:pointer; font-size:12px; transition:all 0.15s ease;">
-                <i class="fas fa-clock"></i> Overdue (<span id="dirSubCountOverdue">0</span>)
               </button>
             </div>
 
@@ -3384,20 +3559,25 @@ th:last-child {
               </button>
             </div>
           </div>
-          <input type="text" id="filterContactsInput" placeholder="Search name, phone..." style="width:240px;" oninput="renderContactsList()"/>
+
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="filterContactsInput" placeholder="Search name, phone..." style="display:none; width:150px; padding:4px 10px; font-size:12px;" oninput="renderContactsList()"/>
+            <button type="button" id="contactsSearchToggleBtn" class="btn btn-outline btn-sm" onclick="toggleContactsSearchBox()" title="Search parties" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
+          </div>
         </div>
         <div class="table-scroller">
           <table class="data-grid">
             <thead>
               <tr>
-                <th style="width:42px; text-align:center;">
+                <th style="width:40px; text-align:center;">
                   <input type="checkbox" id="selectAllContactsChk" class="batch-chk" onchange="toggleSelectAllContacts(this.checked)" title="Select all visible contacts"/>
                 </th>
                 <th>Name</th>
-                <th>Phone</th>
-                <th class="num">Net Position</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th id="thContactsPhone" style="display:none;">Phone</th>
+                <th class="num">Net</th>
+                <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="contactsListTbody"></tbody>
@@ -3411,19 +3591,15 @@ th:last-child {
        VIEW: PAYMENTS & CASH DESK (MONEY)
   ══════════════════════════════════════════════════════════════ -->
   <div class="view-container" id="view-payments">
-    <div class="view-sub-header-bar">
-      <div>
-        <h1 class="view-heading-title">Payments & Cash Desk</h1>
-        <div class="view-sub-tabs-row">
-          <button class="view-tab-btn active" id="tabBtnPayHistory" onclick="setPaymentsSubTab('history')">Payment Records</button>
-          <button class="view-tab-btn" id="tabBtnDaybook" onclick="setPaymentsSubTab('daybook')">Daily Cash Box (Daybook)</button>
-        </div>
+    <div class="view-sub-header-bar" style="flex-direction:column; align-items:stretch; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:12px;">
+        <h1 class="view-heading-title">Payments</h1>
+        <button class="view-tab-btn active" id="tabBtnPayHistory" onclick="setPaymentsSubTab('history')">Payment Records</button>
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-purple" onclick="openPatiyaModal()"><i class="fas fa-calculator"></i> Settle Dealer</button>
         <button class="btn btn-amber" onclick="openPaymentModal('DEALER_PAYMENT')"><i class="fas fa-hand-holding-dollar"></i> Pay Dealer</button>
         <button class="btn btn-green" onclick="openPaymentModal('BUYER_COLLECTION')"><i class="fas fa-sack-dollar"></i> Collect Buyer</button>
-        <button class="btn btn-outline" onclick="openContraModal()"><i class="fas fa-sliders"></i> Adjustment</button>
       </div>
     </div>
 
@@ -3457,7 +3633,7 @@ th:last-child {
               <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fas fa-filter" style="color:#0284c7;"></i> Filter:
               </label>
-              <select id="filterPaymentsType" onchange="onPaymentsFilterChange()" style="padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
+              <select id="filterPaymentsType" onchange="onPaymentsFilterChange()" style="padding:3px 6px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer; max-width:115px;">
                 <option value="all">All Payments</option>
                 <option value="payments_paid">Payments Paid</option>
                 <option value="payments_received">Payments Received</option>
@@ -3474,7 +3650,7 @@ th:last-child {
               <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fa-regular fa-calendar" style="color:#0284c7;"></i> Period:
               </label>
-              <select id="filterPaymentsPreset" onchange="onPaymentsPresetChange(this.value)" style="padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
+              <select id="filterPaymentsPreset" onchange="onPaymentsPresetChange(this.value)" style="padding:3px 6px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer; max-width:105px;">
                 <option value="all">All Time</option>
                 <option value="today">Today</option>
                 <option value="week">This Week (Last 7 Days)</option>
@@ -3496,24 +3672,25 @@ th:last-child {
             </button>
           </div>
 
-          <!-- Right side: Search Box -->
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="filterPaymentsInput" placeholder="Search contact, mode..." style="width:200px; padding:4px 10px; font-size:12px;" oninput="renderPaymentsList()"/>
+          <!-- Right side: Expandable Magnifying Glass Search -->
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="filterPaymentsInput" placeholder="Search contact, mode..." style="display:none; width:165px; padding:4px 10px; font-size:12px;" oninput="renderPaymentsList()"/>
+            <button type="button" id="paymentsSearchToggleBtn" class="btn btn-outline btn-sm" onclick="togglePaymentsSearchBox()" title="Search payments" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
           </div>
         </div>
         <div class="table-scroller">
           <table class="data-grid">
             <thead>
               <tr>
-                <th style="width:42px; text-align:center;">
+                <th style="width:40px; text-align:center;">
                   <input type="checkbox" id="selectAllPaymentsChk" class="batch-chk" onchange="toggleSelectAllPayments(this.checked)" title="Select all visible payments"/>
                 </th>
                 <th>Date</th>
                 <th>Name</th>
                 <th class="num">Amount</th>
-                <th class="num">Discount</th>
-                <th>Mode / Ref</th>
-                <th>Actions</th>
+                <th style="text-align:center;">Actions</th>
               </tr>
             </thead>
             <tbody id="paymentsListTbody"></tbody>
@@ -3583,52 +3760,59 @@ th:last-child {
     </div>
 
     <div class="view-body-content">
-      <!-- 3 Simplified Balance Cards -->
-      <div class="three-col-grid" style="margin-bottom:20px;">
-        <div class="standard-card" style="padding:18px 20px; border-left:4px solid #10b981; background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);">
+      <!-- 3 Simplified Balance Cards + Add Bank (+) -->
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap:10px; margin-bottom:16px; align-items:stretch;">
+        <div class="standard-card" style="padding:12px 14px; border-left:4px solid #10b981; background:linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%); margin-bottom:0; display:flex; flex-direction:column; justify-content:space-between;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:11.5px; font-weight:700; color:#15803d; text-transform:uppercase; letter-spacing:0.5px;">Cash in Hand</div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <button class="btn btn-ghost btn-sm" onclick="openEditCashInHandModal()" title="Edit Cash in Hand" style="padding:2px 8px; font-size:11px; color:#15803d; background:#dcfce7; border-radius:6px; font-weight:700;"><i class="fas fa-pen"></i> Edit</button>
-              <span style="font-size:18px; color:#10b981;"><i class="fa-solid fa-money-bill-wave"></i></span>
+            <div style="font-size:10.5px; font-weight:700; color:#15803d; text-transform:uppercase; letter-spacing:0.4px;">Cash in Hand</div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <button class="btn btn-ghost btn-sm" onclick="openEditCashInHandModal()" title="Edit Cash in Hand" style="padding:2px 6px; font-size:10.5px; color:#15803d; background:#dcfce7; border-radius:6px; font-weight:700;"><i class="fas fa-pen"></i> Edit</button>
+              <span style="font-size:15px; color:#10b981;"><i class="fa-solid fa-money-bill-wave"></i></span>
             </div>
           </div>
-          <div style="font-size:26px; font-weight:800; color:#065f46; margin:8px 0 4px; font-family:var(--font-mono, monospace);" id="treasuryCashInHand">₹0</div>
-          <div style="font-size:11.5px; color:#166534;" id="treasuryCashTodayIn">Physical Cash Drawer</div>
+          <div style="font-size:22px; font-weight:800; color:#065f46; margin:6px 0 8px; font-family:var(--font-mono, monospace);" id="treasuryCashInHand">₹0</div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-green btn-sm" onclick="openRecordMoneyInModal('cash_in_hand')" style="flex:1; justify-content:center; padding:4px 6px; font-size:11px;"><i class="fas fa-plus"></i> In</button>
+            <button class="btn btn-outline btn-sm" onclick="openLogExpenseModal('cash_in_hand')" style="flex:1.15; justify-content:center; padding:4px 6px; font-size:11px; color:#dc2626; border-color:#fca5a5; font-weight:600;"><i class="fas fa-receipt"></i> Expense</button>
+            <button class="btn btn-purple btn-sm" onclick="openMoveMoneyModal('cash_in_hand')" style="flex:1.15; justify-content:center; padding:4px 6px; font-size:11px;" title="Deposit Cash to Bank"><i class="fas fa-right-left"></i> To Bank</button>
+          </div>
         </div>
 
-        <div class="standard-card" style="padding:18px 20px; border-left:4px solid #0084ff; background:linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);">
+        <div class="standard-card" style="padding:12px 14px; border-left:4px solid #0084ff; background:linear-gradient(180deg, #ffffff 0%, #eff6ff 100%); margin-bottom:0; display:flex; flex-direction:column; justify-content:center;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:11.5px; font-weight:700; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.5px;">Total in Banks</div>
-            <span style="font-size:18px; color:#0084ff;"><i class="fa-solid fa-building-columns"></i></span>
+            <div style="font-size:10.5px; font-weight:700; color:#1d4ed8; text-transform:uppercase; letter-spacing:0.4px;">Total in Banks</div>
+            <span style="font-size:15px; color:#0084ff;"><i class="fa-solid fa-building-columns"></i></span>
           </div>
-          <div style="font-size:26px; font-weight:800; color:#1e40af; margin:8px 0 4px; font-family:var(--font-mono, monospace);" id="treasuryTotalBanks">₹0</div>
-          <div style="font-size:11.5px; color:#3b82f6;" id="treasuryBankCount">Across Bank Accounts</div>
+          <div style="font-size:22px; font-weight:800; color:#1e40af; margin-top:6px; font-family:var(--font-mono, monospace);" id="treasuryTotalBanks">₹0</div>
         </div>
 
-        <div class="standard-card" style="padding:18px 20px; border-left:4px solid #7c3aed; background:linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);">
+        <div class="standard-card" style="padding:12px 14px; border-left:4px solid #7c3aed; background:linear-gradient(180deg, #ffffff 0%, #faf5ff 100%); margin-bottom:0; display:flex; flex-direction:column; justify-content:center;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-size:11.5px; font-weight:700; color:#6b21a8; text-transform:uppercase; letter-spacing:0.5px;">Total Available</div>
-            <span style="font-size:18px; color:#7c3aed;"><i class="fa-solid fa-wallet"></i></span>
+            <div style="font-size:10.5px; font-weight:700; color:#6b21a8; text-transform:uppercase; letter-spacing:0.4px;">Total Available</div>
+            <span style="font-size:15px; color:#7c3aed;"><i class="fa-solid fa-wallet"></i></span>
           </div>
-          <div style="font-size:26px; font-weight:800; color:#4c1d95; margin:8px 0 4px; font-family:var(--font-mono, monospace);" id="treasuryTotalLiquid">₹0</div>
-          <div style="font-size:11.5px; color:#7e22ce;">Cash in Drawer + All Banks</div>
+          <div style="font-size:22px; font-weight:800; color:#4c1d95; margin-top:6px; font-family:var(--font-mono, monospace);" id="treasuryTotalLiquid">₹0</div>
         </div>
+
+        <button type="button" onclick="openAddBankAccountModal()" title="Add Bank Account" style="background:#ffffff; border:1.5px dashed #94a3b8; border-radius:12px; width:44px; display:flex; align-items:center; justify-content:center; color:#0084ff; font-size:17px; cursor:pointer; transition:all 0.15s;" onmouseover="this.style.borderColor='#0084ff';this.style.background='#eff6ff';" onmouseout="this.style.borderColor='#94a3b8';this.style.background='#ffffff';">
+          <i class="fas fa-plus"></i>
+        </button>
       </div>
 
-      <!-- Accounts Grid Section -->
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h3 style="font-size:15px; font-weight:700; color:#0f172a; margin:0;"><i class="fas fa-wallet" style="color:#0084ff;"></i> Accounts</h3>
-        <button class="btn btn-ghost btn-sm" onclick="loadBankingData()"><i class="fas fa-rotate"></i> Refresh</button>
-      </div>
-
-      <div class="bank-cards-grid" id="bankAccountsListContainer">
-        <!-- Rendered dynamically via JS -->
+      <!-- Bank Accounts Grid Section (Only visible when bank accounts exist) -->
+      <div id="bankingAccountsSection" style="display:none; margin-bottom:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="font-size:14px; font-weight:700; color:#0f172a; margin:0;"><i class="fas fa-building-columns" style="color:#0084ff;"></i> Bank Accounts</h3>
+          <button class="btn btn-ghost btn-sm" onclick="loadBankingData()"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="bank-cards-grid" id="bankAccountsListContainer">
+          <!-- Rendered dynamically via JS -->
+        </div>
       </div>
 
       <!-- Recent Transactions Section -->
-      <div class="data-table-box" style="margin-top:16px;">
-        <div class="table-filter-bar" style="flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center;">
+      <div class="data-table-box" style="margin-top:4px;">
+        <div class="table-filter-bar" style="flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span style="font-weight:700; font-size:13.5px;"><i class="fas fa-book" style="color:#0084ff;"></i> Ledger</span>
             <div id="treasuryBulkActionBar" style="display:none; align-items:center; gap:8px;">
@@ -3650,25 +3834,25 @@ th:last-child {
         </div>
 
         <!-- Filter & Date Bar for Banking & Cash -->
-        <div style="background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:10px 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <div style="background:#f8fafc; border-top:1px solid #e2e8f0; border-bottom:1px solid #e2e8f0; padding:8px 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
             <!-- Account Filter -->
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
+            <div style="display:flex; align-items:center; gap:5px;">
+              <label style="font-size:11.5px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fas fa-building-columns" style="color:#0284c7;"></i> Account:
               </label>
-              <select id="filterTreasuryAccount" onchange="onTreasuryFilterChange()" style="width:145px; padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">
+              <select id="filterTreasuryAccount" onchange="onTreasuryFilterChange()" style="max-width:115px; padding:3px 6px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">
                 <option value="all">All Accounts</option>
                 <option value="cash_in_hand">Cash in Hand</option>
               </select>
             </div>
 
             <!-- Flow Filter -->
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
+            <div style="display:flex; align-items:center; gap:5px;">
+              <label style="font-size:11.5px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fas fa-filter" style="color:#0284c7;"></i> Flow:
               </label>
-              <select id="filterTreasuryFlow" onchange="onTreasuryFilterChange()" style="width:125px; padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">
+              <select id="filterTreasuryFlow" onchange="onTreasuryFilterChange()" style="max-width:105px; padding:3px 6px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;">
                 <option value="all">All Flows</option>
                 <option value="IN">Money In (+)</option>
                 <option value="OUT">Money Out (-)</option>
@@ -3676,15 +3860,12 @@ th:last-child {
               </select>
             </div>
 
-            <!-- Separator -->
-            <div style="width:1px; height:20px; background:#cbd5e1;"></div>
-
             <!-- Period Preset Selector -->
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label style="font-size:12px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
+            <div style="display:flex; align-items:center; gap:5px;">
+              <label style="font-size:11.5px; font-weight:700; color:#475569; display:inline-flex; align-items:center; gap:4px; margin:0;">
                 <i class="fa-regular fa-calendar" style="color:#0284c7;"></i> Period:
               </label>
-              <select id="filterTreasuryPreset" onchange="onTreasuryPresetChange(this.value)" style="padding:4px 8px; font-size:12px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
+              <select id="filterTreasuryPreset" onchange="onTreasuryPresetChange(this.value)" style="max-width:105px; padding:3px 6px; font-size:11.5px; font-weight:600; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff; color:#0f172a; cursor:pointer;">
                 <option value="all">All Time</option>
                 <option value="today">Today</option>
                 <option value="week">This Week (Last 7 Days)</option>
@@ -3695,9 +3876,9 @@ th:last-child {
 
             <!-- Custom Date Range Inputs (Only visible when Custom selected) -->
             <div id="treasuryCustomDateGroup" style="display:none; align-items:center; gap:6px;">
-              <input type="date" id="filterTreasuryFromDate" onchange="onTreasuryFilterChange()" style="padding:3px 7px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;" title="From Date"/>
-              <span style="font-size:12px; color:#64748b; font-weight:600;">to</span>
-              <input type="date" id="filterTreasuryToDate" onchange="onTreasuryFilterChange()" style="padding:3px 7px; font-size:12px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;" title="To Date"/>
+              <input type="date" id="filterTreasuryFromDate" onchange="onTreasuryFilterChange()" style="padding:3px 7px; font-size:11.5px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;" title="From Date"/>
+              <span style="font-size:11.5px; color:#64748b; font-weight:600;">to</span>
+              <input type="date" id="filterTreasuryToDate" onchange="onTreasuryFilterChange()" style="padding:3px 7px; font-size:11.5px; border-radius:6px; border:1px solid #cbd5e1; background:#ffffff;" title="To Date"/>
             </div>
 
             <!-- Reset Filter Button -->
@@ -3706,25 +3887,26 @@ th:last-child {
             </button>
           </div>
 
-          <!-- Right side: Search Box -->
-          <div style="display:flex; align-items:center; gap:8px;">
-            <input type="text" id="searchTreasuryInput" placeholder="Search party, note..." style="width:200px; padding:4px 10px; font-size:12px;" oninput="onTreasuryFilterChange()" />
+          <!-- Right side: Expandable Magnifying Glass Search -->
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="text" id="searchTreasuryInput" placeholder="Search party, note..." style="display:none; width:160px; padding:4px 10px; font-size:12px;" oninput="onTreasuryFilterChange()" />
+            <button type="button" id="treasurySearchToggleBtn" class="btn btn-outline btn-sm" onclick="toggleTreasurySearchBox()" title="Search ledger" style="padding:5px 9px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-magnifying-glass"></i>
+            </button>
           </div>
         </div>
         <div class="table-scroller">
           <table class="data-grid">
             <thead>
               <tr>
-                <th style="width:42px; text-align:center;">
+                <th style="width:40px; text-align:center;">
                   <input type="checkbox" id="selectAllTreasuryChk" class="batch-chk" onchange="toggleSelectAllTreasury(this.checked)" title="Select all visible transactions"/>
                 </th>
-                <th style="min-width:110px;">Date</th>
+                <th>Date</th>
                 <th>Account</th>
-                <th>Flow</th>
-                <th>Description / Reason</th>
                 <th>Person</th>
-                <th class="num" style="min-width:110px;">Amount (₹)</th>
-                <th style="width:50px; text-align:center;">Action</th>
+                <th class="num">Amount (₹)</th>
+                <th style="text-align:center;">Action</th>
               </tr>
             </thead>
             <tbody id="treasuryLedgerTbody"></tbody>
@@ -4214,7 +4396,7 @@ th:last-child {
 <div class="modal-backdrop" id="arrivalModal">
   <div class="modal-window modal-lg">
     <div class="modal-top-bar">
-      <span class="modal-headline"><i class="fas fa-truck-ramp-box" style="color:#0084ff"></i> Record Fish Received (Fish In)</span>
+      <span class="modal-headline"><i class="fas fa-truck-ramp-box" style="color:#0084ff"></i> Record Fish Received (Arrivals)</span>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('arrivalModal')">✕</button>
     </div>
     <div class="modal-scroll-body">
@@ -4395,24 +4577,20 @@ th:last-child {
       </div>
 
       <div id="patiyaCalcSection" style="display:none; margin-top:12px;">
-        <!-- Received Consignments Accounting Header Card -->
+        <!-- Received Consignments Header Card -->
         <div id="mPatReceivedCard" style="background:#f0f9ff; border:1.5px solid #bae6fd; border-radius:10px; padding:12px 16px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #e0f2fe; padding-bottom:8px;">
             <div style="display:flex; align-items:center; gap:10px;">
               <i class="fas fa-boxes-packing" style="color:#0284c7; font-size:18px;"></i>
               <div>
                 <span style="font-weight:800; font-size:13px; color:#0369a1; text-transform:uppercase; letter-spacing:0.4px;">
-                  Consignments Received (You Owe Him Money For):
+                  Consignments Received
                 </span>
-                <div style="font-size:11.5px; color:#475569;" id="mPatReceivedSubtext">
-                  Items received to be billed & settled:
-                </div>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span class="badge badge-blue" id="mPatTotalArrivalBadge" style="font-size:12px; font-weight:700;">Total: 0 Crates</span>
               <input type="hidden" id="mPatArrivalCrates" value="0"/>
-              <span class="badge badge-purple" id="mPatBlendedAvgBadge" style="font-size:12px;">Blended Avg: @ ₹0 / Box</span>
             </div>
           </div>
 
@@ -4420,19 +4598,17 @@ th:last-child {
           <div id="mPatReceivedVarietiesList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
         </div>
 
-        <!-- Section 1: Fish Sold (Sub-lots & Rates per Crate) -->
+        <!-- Section 1: Bill Sales -->
         <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
             <div style="display:flex; align-items:center; gap:10px;">
-              <span style="font-weight:800; font-size:13px; color:#0f172a;"><i class="fas fa-list-check" style="color:#0084ff;"></i> 1. Bill Fish Sold (Sub-lots & Rates per Crate)</span>
-              <span class="badge badge-blue" id="mPatAccountingStatusBadge" style="font-size:11.5px;">0 / 0 Crates Accounted</span>
+              <span style="font-weight:800; font-size:13px; color:#0f172a;"><i class="fas fa-list-check" style="color:#0084ff;"></i> 1. Bill Sales</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <label style="font-size:12px; font-weight:700; color:#1e293b; display:inline-flex; align-items:center; gap:6px; cursor:pointer; background:#faf5ff; border:1.5px solid #d8b4fe; padding:4px 10px; border-radius:6px; user-select:none;" title="Group sales across all buyers of the same fish variety into a single combined line with blended average price">
                 <input type="checkbox" id="mPatAveragePricingChk" onchange="togglePatiyaAveragePricing(this.checked)" style="width:15px; height:15px; cursor:pointer; accent-color:#7c3aed;"/>
                 <span style="color:#6d28d9;"><i class="fas fa-calculator" style="margin-right:2px;"></i> Average Price Stock</span>
               </label>
-              <button class="btn btn-outline btn-sm" onclick="addPatiyaItemLine()"><i class="fas fa-plus"></i> Add Sub-Lot</button>
             </div>
           </div>
           <div class="table-scroller">
@@ -4441,7 +4617,7 @@ th:last-child {
                 <tr>
                   <th style="min-width:160px;">Fish Variety</th>
                   <th class="num" style="width:105px;">Crates Sold</th>
-                  <th class="num" style="width:110px;" title="Optional: Weight per crate in KG for settlement">Kg / Crate (Opt)</th>
+                  <th class="num" style="width:110px;" title="Weight in KG">KG</th>
                   <th class="num" style="width:125px; background:#fffbeb; color:#b45309;">Rate (₹)</th>
                   <th class="num" style="width:145px;" title="Auto-calculated or enter Final Gross Total directly">Gross Total (₹)</th>
                   <th style="width:36px;"></th>
@@ -4457,72 +4633,87 @@ th:last-child {
           </div>
         </div>
 
-        <!-- Section 2 & 3: Deduct Expenses & Commission -->
-        <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:12px; margin-bottom:12px;">
-          <!-- Expenses table (One by One) -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-              <div>
-                <span style="font-weight:800; font-size:13px; color:#0f172a;">2. Deduct Expenses (One by One)</span>
-                <div style="font-size:11px; color:#64748b;">Transport, ice, coolie, labor, etc.</div>
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="addPatiyaExpenseLine()"><i class="fas fa-plus"></i> Add Expense</button>
-            </div>
-            <table class="data-grid">
-              <thead>
-                <tr>
-                  <th>Expense Head / Description</th>
-                  <th class="num" style="width:120px;">Amount (₹)</th>
-                  <th style="width:28px;"></th>
-                </tr>
-              </thead>
-              <tbody id="patExpenseTbody"></tbody>
-            </table>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1; font-size:12.5px;">
-              <span style="color:#64748b; font-weight:600;">Total Expenses Deducted:</span>
-              <strong id="mPatTotalExpenses" style="color:#dc2626; font-family:var(--font-mono);">-₹0</strong>
-            </div>
-          </div>
+        <!-- Deductions & Adjustments Toggle Buttons -->
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px;">
+          <button type="button" class="btn btn-outline" id="btnTogglePatExpenses" onclick="togglePatiyaSection('expenses')" style="display:inline-flex; align-items:center; gap:8px; font-weight:700; border-color:#cbd5e1;">
+            <i class="fas fa-receipt" style="color:#dc2626;"></i>
+            <span>Deduct Expenses</span>
+            <span id="btnBadgePatExpenses" class="badge badge-red" style="display:none; font-size:11px;"></span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btnTogglePatCommission" onclick="togglePatiyaSection('commission')" style="display:inline-flex; align-items:center; gap:8px; font-weight:700; border-color:#cbd5e1;">
+            <i class="fas fa-percent" style="color:#d97706;"></i>
+            <span>Deduct Commission</span>
+            <span id="btnBadgePatCommission" class="badge badge-amber" style="display:none; font-size:11px;"></span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btnTogglePatAdjustments" onclick="togglePatiyaSection('adjustments')" style="display:inline-flex; align-items:center; gap:8px; font-weight:700; border-color:#cbd5e1;">
+            <i class="fas fa-sliders" style="color:#0284c7;"></i>
+            <span>Adjustments / Rounding</span>
+            <span id="btnBadgePatAdjustments" class="badge badge-blue" style="display:none; font-size:11px;"></span>
+          </button>
+        </div>
 
-          <!-- Commission & Net Consignment Proceeds -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; display:flex; flex-direction:column; justify-content:space-between;">
-            <div>
-              <span style="font-weight:800; font-size:13px; color:#0f172a; display:block; margin-bottom:8px;">3. Deduct Commission & Margin</span>
-              <div class="two-col-grid" style="margin-bottom:8px;">
-                <div class="input-block">
-                  <label>Commission Type</label>
-                  <select id="mPatCommType" onchange="recalculatePatiya()">
-                    <option value="percent">Percentage (%)</option>
-                    <option value="flat_per_crate">Flat / Box (₹)</option>
-                    <option value="fixed">Fixed Lump Sum (₹)</option>
-                  </select>
-                </div>
-                <div class="input-block">
-                  <label>Comm. Rate / Val</label>
-                  <input type="number" id="mPatCommVal" value="" placeholder="0" oninput="recalculatePatiya()"/>
-                </div>
-              </div>
-              <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px;">
-                <span>Commission Deducted:</span>
-                <strong id="mPatCommDeduction" style="color:#d97706; font-family:var(--font-mono);">-₹0</strong>
-              </div>
-              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; border-top:1px dashed #cbd5e1; padding-top:6px; margin-bottom:6px;">
-                <span>Rounding / Adjustment (+/- ₹):</span>
-                <input type="number" id="mPatAdjustments" value="" style="width:90px; padding:2px 6px; text-align:right;" oninput="recalculatePatiya()" placeholder="0"/>
-              </div>
-            </div>
-            <div style="background:#e0f2fe; border:1px solid #bae6fd; padding:10px 12px; border-radius:8px; font-size:13px; display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-              <span style="font-weight:700; color:#0369a1;">Net Consignment Proceed:</span>
-              <strong id="mPatConsignmentNet" style="color:#0284c7; font-size:16px; font-family:var(--font-mono);">₹0</strong>
-            </div>
+        <!-- Collapsible Panel: Deduct Expenses -->
+        <div id="patExpensesPanel" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-weight:800; font-size:13px; color:#0f172a;">Deduct Expenses</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="addPatiyaExpenseLine()"><i class="fas fa-plus"></i> Add Expense</button>
+          </div>
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th class="num" style="width:120px;">Amount (₹)</th>
+                <th style="width:28px;"></th>
+              </tr>
+            </thead>
+            <tbody id="patExpenseTbody"></tbody>
+          </table>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1; font-size:12.5px;">
+            <span style="color:#64748b; font-weight:600;">Total Expenses:</span>
+            <strong id="mPatTotalExpenses" style="color:#dc2626; font-family:var(--font-mono);">-₹0</strong>
           </div>
         </div>
 
-        <!-- Section 4: Continuous Running Ledger & Final Amount We Owe Him -->
+        <!-- Collapsible Panel: Deduct Commission -->
+        <div id="patCommissionPanel" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <span style="font-weight:800; font-size:13px; color:#0f172a; display:block; margin-bottom:8px;">Deduct Commission & Margin</span>
+          <div class="two-col-grid" style="margin-bottom:8px;">
+            <div class="input-block">
+              <label>Type</label>
+              <select id="mPatCommType" onchange="recalculatePatiya()">
+                <option value="percent">Percentage (%)</option>
+                <option value="flat_per_crate">Flat / Box (₹)</option>
+                <option value="fixed">Fixed Lump Sum (₹)</option>
+              </select>
+            </div>
+            <div class="input-block">
+              <label>Rate / Val</label>
+              <input type="number" id="mPatCommVal" value="" placeholder="0" oninput="recalculatePatiya()"/>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:8px;">
+            <span>Commission Deducted:</span>
+            <strong id="mPatCommDeduction" style="color:#d97706; font-family:var(--font-mono);">-₹0</strong>
+          </div>
+          <div style="background:#e0f2fe; border:1px solid #bae6fd; padding:10px 12px; border-radius:8px; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:700; color:#0369a1;">Net Consignment Proceed:</span>
+            <strong id="mPatConsignmentNet" style="color:#0284c7; font-size:16px; font-family:var(--font-mono);">₹0</strong>
+          </div>
+        </div>
+
+        <!-- Collapsible Panel: Adjustments / Rounding -->
+        <div id="patAdjustmentsPanel" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+            <span style="font-weight:800; font-size:13px; color:#0f172a;">Rounding / Adjustment (+/- ₹)</span>
+            <input type="number" id="mPatAdjustments" value="" style="width:120px; padding:4px 8px; text-align:right; font-weight:700;" oninput="recalculatePatiya()" placeholder="0"/>
+          </div>
+        </div>
+
+        <!-- Section 4: Final Amount -->
         <div style="background:#ffffff; border:2px solid #0084ff; border-radius:12px; padding:16px; margin-bottom:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
             <span style="font-weight:800; font-size:13.5px; color:#0084ff; text-transform:uppercase; letter-spacing:0.5px;">
-              <i class="fas fa-book-bookmark"></i> 4. Running Ledger & Final Amount We Owe Him
+              <i class="fas fa-book-bookmark"></i> 4. Final Amount
             </span>
             <span style="font-size:12px; color:#64748b;">
               <i class="fas fa-boxes-stacked"></i> Unsold Crates Left: <strong id="mPatUnsoldCrates" style="color:#0f172a;">0</strong>
@@ -4531,47 +4722,38 @@ th:last-child {
           
           <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:12px; margin-bottom:12px;">
             <div style="background:#f8fafc; padding:10px 12px; border-radius:8px; border:1px solid #e2e8f0;">
-              <label style="font-size:11.5px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">(+) Previous Balance Owed</label>
+              <label style="font-size:11.5px; font-weight:700; color:#475569; display:block; margin-bottom:4px;">(+) Previous Balance</label>
               <input type="number" id="mPatPrevBal" value="" placeholder="0" style="width:100%; text-align:right; font-weight:700; font-size:14px;" oninput="recalculatePatiya()"/>
-              <small style="font-size:10.5px; color:#64748b;">What you already owed before today</small>
             </div>
 
             <div style="background:#f0fdf4; padding:10px 12px; border-radius:8px; border:1px solid #bbf7d0;">
               <label style="font-size:11.5px; font-weight:700; color:#166534; display:block; margin-bottom:4px;">(+) Today's Consignment Net</label>
               <div style="font-size:18px; font-weight:800; color:#15803d; margin-top:2px; font-family:var(--font-mono);" id="mPatConsignmentNetSummary">₹0</div>
-              <small style="font-size:10.5px; color:#166534;">Gross Sales - Expenses - Commission</small>
             </div>
 
             <div style="background:#eff6ff; padding:10px 12px; border-radius:8px; border:1px solid #bfdbfe;">
               <label style="font-size:11.5px; font-weight:700; color:#1e40af; display:block; margin-bottom:4px;">(=) Total Amount We Owe Him</label>
               <div style="font-size:19px; font-weight:800; color:#1d4ed8; margin-top:2px; font-family:var(--font-mono);" id="mPatTotalDue">₹0</div>
-              <small style="font-size:10.5px; color:#1e40af;">Previous Balance + Today's Net</small>
             </div>
           </div>
 
           <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:10px 14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
             <div style="flex:1;">
-              <label style="font-size:11.5px; font-weight:700; color:#991b1b; display:block; margin-bottom:2px;">
-                <i class="fas fa-truck"></i> (-) Spot Cash Paid to Driver / Party (Optional)
-              </label>
-              <input type="text" id="mPatCashPayee" placeholder="Driver / DRL" style="width:100%; font-size:11.5px; padding:4px 8px; border:1px solid #fca5a5; border-radius:6px;" value=""/>
+              <input type="text" id="mPatCashPayee" placeholder="Driver / DRL" style="width:100%; font-size:12px; padding:6px 10px; border:1px solid #fca5a5; border-radius:6px;" value=""/>
             </div>
             <div style="width:160px; text-align:right;">
-              <label style="font-size:11px; font-weight:700; color:#991b1b; display:block; margin-bottom:2px;">Cash Given (₹)</label>
+              <label style="font-size:11px; font-weight:700; color:#991b1b; display:block; margin-bottom:2px;">Amount (₹)</label>
               <input type="number" id="mPatCashPaid" value="" placeholder="0" style="width:100%; text-align:right; font-weight:700; color:#dc2626; font-size:14px; padding:4px 8px; border:1px solid #fca5a5; border-radius:6px;" oninput="recalculatePatiya()"/>
             </div>
           </div>
 
-          <!-- PROMINENT FINAL AMOUNT WE OWE HIM DISPLAY -->
+          <!-- PROMINENT FINAL AMOUNT DISPLAY -->
           <div style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border: 2.5px solid #10b981; border-radius: 12px; padding: 14px 20px; text-align: center; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.15);">
             <div style="font-size: 13px; font-weight: 800; color: #047857; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 2px;">
-              <i class="fas fa-hand-holding-dollar"></i> FINAL TOTAL AMOUNT WE OWE HIM (Closing Ledger Balance)
+              <i class="fas fa-hand-holding-dollar"></i> FINAL AMOUNT
             </div>
             <div style="font-size: 32px; font-weight: 900; color: #065f46; font-family: var(--font-mono); letter-spacing: -0.5px;" id="mPatClosingBal">
               ₹0
-            </div>
-            <div style="font-size: 12px; color: #047857; font-weight: 600; margin-top: 2px;" id="mPatClosingBalStatus">
-              Added to dealer ledger. Pay money to reduce balance later via 'Pay Dealer'.
             </div>
           </div>
         </div>
@@ -5399,6 +5581,40 @@ th:last-child {
   </div>
 </div>
 
+<!-- Modal: Arrival Details View -->
+<div class="modal-backdrop" id="arrivalDetailsModal" onclick="if(event.target===this)closeModal('arrivalDetailsModal')">
+  <div class="modal-window modal-lg" style="max-width:780px;">
+    <div class="modal-top-bar" style="background:#f8fafc;">
+      <div>
+        <span class="modal-headline" id="arrDetailModalTitle"><i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Arrival Details</span>
+        <div id="arrDetailModalSub" style="font-size:12px; color:#64748b; margin-top:2px;"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('arrivalDetailsModal')" title="Close">✕</button>
+    </div>
+    <div class="modal-scroll-body" id="arrDetailModalBody" style="padding:20px;"></div>
+    <div class="modal-bottom-actions" id="arrDetailModalFooter">
+      <button class="btn btn-outline" onclick="closeModal('arrivalDetailsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Party Stock Sales Details View -->
+<div class="modal-backdrop" id="saleGroupDetailsModal" onclick="if(event.target===this)closeModal('saleGroupDetailsModal')">
+  <div class="modal-window modal-lg" style="max-width:780px;">
+    <div class="modal-top-bar" style="background:#f8fafc;">
+      <div>
+        <span class="modal-headline" id="saleGroupModalTitle"><i class="fas fa-cart-shopping" style="color:#10b981;"></i> Stock Sales Details</span>
+        <div id="saleGroupModalSub" style="font-size:12px; color:#64748b; margin-top:2px;"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('saleGroupDetailsModal')" title="Close">✕</button>
+    </div>
+    <div class="modal-scroll-body" id="saleGroupModalBody" style="padding:20px;"></div>
+    <div class="modal-bottom-actions" id="saleGroupModalFooter">
+      <button class="btn btn-outline" onclick="closeModal('saleGroupDetailsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal 12: Custom Period & Category Reports -->
 <div class="modal-backdrop" id="customReportModal" onclick="if(event.target===this)closeModal('customReportModal')">
   <div class="modal-window modal-xl" style="max-width:980px;">
@@ -5440,8 +5656,8 @@ th:last-child {
             <label><i class="fa-solid fa-filter" style="color:#64748b;"></i> Transaction Filter</label>
             <select id="reportCategoryScope" onchange="onCustomReportFilterChanged()">
               <option value="all" selected>All Transactions (Full Report)</option>
-              <option value="purchases">Purchases Only (Fish In / Arrivals)</option>
-              <option value="sales">Sales Only (Fish Sold Bills)</option>
+              <option value="purchases">Purchases Only (Arrivals)</option>
+              <option value="sales">Sales Only (Sales Bills)</option>
               <option value="payments">Payments Only (Receipts & Payouts)</option>
             </select>
           </div>
@@ -5640,6 +5856,10 @@ th:last-child {
 
 <!-- Toast Container -->
 <div id="toastBox"></div>
+<div id="arrivalOptionsPopover" class="arrival-options-popover"></div>
+<div id="saleOptionsPopover" class="arrival-options-popover"></div>
+<div id="patiyaOptionsPopover" class="arrival-options-popover"></div>
+<div id="contactOptionsPopover" class="arrival-options-popover"></div>
 
 <script>
 // ─────────────────────────────────────────────────────────────────────────────
@@ -5660,6 +5880,14 @@ function formatDisplayDate(isoStr) {
   const d = new Date(parts[0], parts[1] - 1, parts[2]);
   if (isNaN(d.getTime())) return isoStr;
   return d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function formatDateDDMMYYYY(isoStr) {
+  if (!isoStr) return '';
+  const str = String(isoStr).trim();
+  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  return str;
 }
 
 function applyMaxDateRestrictions() {
@@ -6594,36 +6822,18 @@ function renderBankingOverview() {
 
 function renderBankAccountsGrid() {
   const container = document.getElementById('bankAccountsListContainer');
+  const section = document.getElementById('bankingAccountsSection');
   if (!container) return;
 
+  const accounts = bankingData.accounts || [];
+  if (section) section.style.display = accounts.length > 0 ? 'block' : 'none';
+  if (accounts.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+
   let html = '';
-
-  const cashBal = bankingData.cashInHand?.currentBalance || 0;
-  html += `
-    <div class="bank-card bank-card-cash">
-      <div>
-        <div class="bank-card-header">
-          <div class="bank-card-icon cash-icon">
-            <i class="fa-solid fa-money-bill-1-wave"></i>
-          </div>
-          <div class="bank-card-tools" style="display:flex; align-items:center; gap:6px;">
-            <button class="bank-card-tool-btn" onclick="openEditCashInHandModal()" title="Edit Cash in Hand" style="color:#059669;"><i class="fas fa-pen"></i></button>
-            <span class="badge" style="background:#dcfce7; color:#15803d; font-size:11px; font-weight:700;">Physical Cash Drawer</span>
-          </div>
-        </div>
-        <div class="bank-card-title">Cash in Hand</div>
-        <div class="bank-card-sub">Shop counter cash box • Synced with Daybook</div>
-        <div class="bank-card-balance" style="color:#059669;">₹${cashBal.toLocaleString('en-IN')}</div>
-      </div>
-      <div class="bank-card-actions">
-        <button class="btn btn-green btn-sm" onclick="openRecordMoneyInModal('cash_in_hand')" style="flex:1; justify-content:center;"><i class="fas fa-plus"></i> In</button>
-        <button class="btn btn-outline btn-sm" onclick="openLogExpenseModal('cash_in_hand')" style="flex:1.2; justify-content:center; color:#dc2626; border-color:#fca5a5; font-weight:600;"><i class="fas fa-receipt"></i> Expense</button>
-        <button class="btn btn-purple btn-sm" onclick="openMoveMoneyModal('cash_in_hand')" style="flex:1.2; justify-content:center;" title="Deposit Cash to Bank"><i class="fas fa-right-left"></i> To Bank</button>
-      </div>
-    </div>
-  `;
-
-  for (const acc of (bankingData.accounts || [])) {
+  for (const acc of accounts) {
     const bal = acc.currentBalance || 0;
     const maskedNo = acc.accountNumber ? `•••• ${acc.accountNumber.slice(-4)}` : '';
     html += `
@@ -6650,16 +6860,6 @@ function renderBankAccountsGrid() {
       </div>
     `;
   }
-
-  html += `
-    <div class="bank-card-add-dashed" onclick="openAddBankAccountModal()">
-      <div style="width:40px; height:40px; border-radius:50%; background:#eff6ff; color:#0084ff; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:8px;">
-        <i class="fas fa-plus"></i>
-      </div>
-      <div style="font-weight:700; font-size:13.5px; color:#0f172a;">Add Bank Account</div>
-      <div style="font-size:11.5px; color:#64748b; margin-top:2px;">HDFC, SBI, ICICI, Current or Savings</div>
-    </div>
-  `;
 
   container.innerHTML = html;
 }
@@ -7034,6 +7234,10 @@ function onTreasuryFilterChange() {
   renderTreasuryTransactions();
 }
 
+function toggleTreasurySearchBox() {
+  toggleFilterSearchBox('searchTreasuryInput', 'treasurySearchToggleBtn');
+}
+
 function resetTreasuryFilter() {
   const selAcc = document.getElementById('filterTreasuryAccount');
   if (selAcc) selAcc.value = 'all';
@@ -7056,8 +7260,7 @@ function resetTreasuryFilter() {
   const btnReset = document.getElementById('btnResetTreasuryFilter');
   if (btnReset) btnReset.style.display = 'none';
 
-  const qInp = document.getElementById('searchTreasuryInput');
-  if (qInp) qInp.value = '';
+  resetFilterSearchBox('searchTreasuryInput', 'treasurySearchToggleBtn');
 
   renderTreasuryTransactions();
 }
@@ -7121,24 +7324,20 @@ function renderTreasuryTransactions() {
 
   if (filtered.length === 0) {
     if (isFiltered) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-filter-circle-xmark" style="font-size:24px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>No transactions match the selected filters.<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetTreasuryFilter()"><i class="fas fa-rotate-left"></i> Reset Filters</button></div></td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-filter-circle-xmark" style="font-size:24px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>No transactions match the selected filters.<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetTreasuryFilter()"><i class="fas fa-rotate-left"></i> Reset Filters</button></div></td></tr>`;
     } else {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>No transactions found matching criteria.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-inbox" style="font-size:24px; margin-bottom:8px; display:block;"></i>No transactions found matching criteria.</td></tr>`;
     }
     return;
   }
 
   tbody.innerHTML = filtered.map(t => {
-    let flowBadge = '';
     let amtDisplay = '';
     if (t.flow === 'CONTRA') {
-      flowBadge = `<span class="badge" style="background:#f3e8ff; color:#7e22ce;"><i class="fas fa-right-left"></i> Transfer</span>`;
       amtDisplay = `<span style="color:#7c3aed; font-weight:800; font-family:var(--font-mono, monospace);">⇄ ₹${(t.inflow || t.outflow || 0).toLocaleString('en-IN')}</span>`;
     } else if (t.flow === 'IN') {
-      flowBadge = `<span class="badge" style="background:#dcfce7; color:#15803d;"><i class="fas fa-arrow-down"></i> In</span>`;
       amtDisplay = `<span style="color:#059669; font-weight:800; font-family:var(--font-mono, monospace);">+₹${(t.inflow || 0).toLocaleString('en-IN')}</span>`;
     } else {
-      flowBadge = `<span class="badge" style="background:#fee2e2; color:#b91c1c;"><i class="fas fa-arrow-up"></i> Out</span>`;
       amtDisplay = `<span style="color:#dc2626; font-weight:800; font-family:var(--font-mono, monospace);">-₹${(t.outflow || 0).toLocaleString('en-IN')}</span>`;
     }
 
@@ -7153,21 +7352,16 @@ function renderTreasuryTransactions() {
           <input type="checkbox" class="batch-chk treasury-select-chk" value="${t.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectTreasury('${t.id}', this.checked)" title="Select transaction for deletion"/>
         </td>
         <td style="white-space:nowrap;">
-          <strong>${t.date}</strong>
+          <strong>${formatDateDDMMYYYY(t.date)}</strong>
           <div style="font-size:11px; color:#64748b;">${t.time || ''}</div>
         </td>
         <td>
           <div style="font-weight:700;">${t.accountName}</div>
           ${t.toAccountName ? `<div style="font-size:11px; color:#7c3aed;">&rarr; ${t.toAccountName}</div>` : ''}
         </td>
-        <td>${flowBadge}</td>
-        <td>
-          <div style="font-weight:600; color:#0f172a;">${t.category}</div>
-          ${t.notes ? `<div style="font-size:11px; color:#64748b;">${t.notes}</div>` : ''}
-        </td>
         <td style="font-size:12px; color:#475569;">${personText}</td>
         <td class="num">${amtDisplay}</td>
-        <td style="text-align:center;">${deleteBtn}</td>
+        <td class="table-action-cell" style="text-align:center;">${deleteBtn}</td>
       </tr>
     `;
   }).join('');
@@ -8273,11 +8467,11 @@ function updateDashboardMetrics() {
 
   // Dynamic flow titles
   const tIn = document.getElementById('titleFishIn');
-  if (tIn) tIn.innerHTML = `FISH IN <span>(${isToday ? 'Today' : targetDate})</span>`;
+  if (tIn) tIn.innerHTML = `ARRIVALS <span>(${isToday ? 'Today' : targetDate})</span>`;
   const tSold = document.getElementById('titleFishSold');
-  if (tSold) tSold.innerHTML = `FISH SOLD <span>(${isToday ? 'Today' : targetDate})</span>`;
+  if (tSold) tSold.innerHTML = `SALES <span>(${isToday ? 'Today' : targetDate})</span>`;
   const tComm = document.getElementById('titleCommission');
-  if (tComm) tComm.innerHTML = 'TRADE LEFT TO SETTLE';
+  if (tComm) tComm.innerHTML = 'SETTLEMENTS REMAINING';
 
   const getSaleLineCrates = (l) => Number(l.crates) > 0 ? Number(l.crates) : ((l.unit === 'Crate' || l.unit === 'Box') ? (Number(l.qty) || 0) : 0);
 
@@ -8353,7 +8547,7 @@ function updateDashboardMetrics() {
   const elStockLots = document.getElementById('subInStockLots');
   if (elStockLots) elStockLots.textContent = `${inStockLots} lots`;
   const elHeaderStock = document.getElementById('headerCurrentStock');
-  if (elHeaderStock) elHeaderStock.textContent = `Current Stock (${inStockCrates.toLocaleString('en-IN')} Crates)`;
+  if (elHeaderStock) elHeaderStock.textContent = `Ground (${inStockCrates.toLocaleString('en-IN')} Crates)`;
 
   // 3b. Previous Closing Stock & Trend
   let prevArrivedTotal = 0;
@@ -8436,7 +8630,7 @@ function updateDashboardMetrics() {
     } else if (arrivalsForDate.length > 0) {
       elInsightText.textContent = `Fresh consignments arrived today (${fishInCrates.toLocaleString('en-IN')} Crates across ${arrivalsCount} arrival${arrivalsCount === 1 ? '' : 's'}). Ready for wholesale booking.`;
     } else {
-      elInsightText.textContent = 'No transactions recorded for today yet. Use + Record Fish In or + Record Fish Sold to begin.';
+      elInsightText.textContent = 'No transactions recorded for today yet. Use + Record Arrivals or + Record Sales to begin.';
     }
   }
 
@@ -8543,7 +8737,7 @@ function renderActivityTimeline() {
       time,
       timestamp,
       type: 'fish-in',
-      tag: '↓ Fish In',
+      tag: '↓ Arrivals',
       nodeClass: '',
       party: c.dealerName || 'Dealer',
       details,
@@ -8575,7 +8769,7 @@ function renderActivityTimeline() {
       time,
       timestamp,
       type: 'fish-sold',
-      tag: '↑ Fish Sold',
+      tag: '↑ Sales',
       nodeClass: 'node-blue',
       party: s.buyerName || 'Buyer',
       details,
@@ -8844,6 +9038,50 @@ function onArrivalsFilterChange() {
   renderArrivalsList();
 }
 
+function toggleFilterSearchBox(inputId, btnId) {
+  const inp = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+  if (!inp) return;
+  const isHidden = inp.style.display === 'none' || !inp.style.display;
+  if (isHidden) {
+    inp.style.display = 'inline-block';
+    inp.focus();
+    if (btn) {
+      btn.style.background = '#eff6ff';
+      btn.style.borderColor = '#0084ff';
+      btn.style.color = '#0084ff';
+    }
+  } else if (!inp.value.trim()) {
+    inp.style.display = 'none';
+    if (btn) {
+      btn.style.background = '';
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }
+  } else {
+    inp.focus();
+    inp.select();
+  }
+}
+
+function resetFilterSearchBox(inputId, btnId) {
+  const inp = document.getElementById(inputId);
+  if (inp) {
+    inp.value = '';
+    inp.style.display = 'none';
+  }
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }
+}
+
+function toggleArrivalsSearchBox() {
+  toggleFilterSearchBox('filterArrivalsInput', 'arrivalsSearchToggleBtn');
+}
+
 function resetArrivalsFilter() {
   const selStatus = document.getElementById('filterArrivalsStatus');
   if (selStatus) selStatus.value = 'all';
@@ -8863,8 +9101,7 @@ function resetArrivalsFilter() {
   const btnReset = document.getElementById('btnResetArrivalsFilter');
   if (btnReset) btnReset.style.display = 'none';
 
-  const qInp = document.getElementById('filterArrivalsInput');
-  if (qInp) qInp.value = '';
+  resetFilterSearchBox('filterArrivalsInput', 'arrivalsSearchToggleBtn');
 
   renderArrivalsList();
 }
@@ -8951,10 +9188,6 @@ function renderArrivalsList() {
       }
     }
   });
-  const todayBadge = document.getElementById('arrivalsTodaySummaryBadge');
-  if (todayBadge) {
-    todayBadge.textContent = `${todayArrivedCrates.toLocaleString('en-IN')} Crate${todayArrivedCrates === 1 ? '' : 's'} arrived today`;
-  }
   const endDayBtn = document.getElementById('btnEndDayGodown');
   if (endDayBtn) {
     endDayBtn.style.display = todayPendingGodownCrates > 0 ? 'inline-flex' : 'none';
@@ -8972,62 +9205,427 @@ function renderArrivalsList() {
   const filtered = getFilteredArrivalsList();
   updateArrivalsSelectionUI(filtered);
 
+  const tfoot = document.getElementById('arrivalsListTfoot');
+
   if (filtered.length === 0) {
     if (isFiltered) {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-filter-circle-xmark" style="font-size:24px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>No inward arrivals match the selected filters.<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetArrivalsFilter()"><i class="fas fa-rotate-left"></i> Reset Filters</button></div></td></tr>';
     } else {
       tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">No matching arrivals found.</td></tr>';
     }
+    if (tfoot) tfoot.innerHTML = '';
     return;
   }
+
+  let sumReceived = 0;
+  let sumLeft = 0;
 
   tbody.innerHTML = filtered.map(c => {
     const items = Array.isArray(c.items) ? c.items : [];
     const total = items.reduce((s, it) => s + (Number(it.crates) || 0), 0);
-    const left = items.reduce((s, it) => s + (Number(it.unsoldCrates) || 0), 0);
+    const left = items.reduce((s, it) => s + (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0), 0);
+    sumReceived += total;
+    sumLeft += left;
     const uniqueVarieties = [...new Set(items.map(it => it.variety).filter(Boolean))];
     const desc = uniqueVarieties.length > 0 ? uniqueVarieties.join(', ') : 'Fish';
     const isSettled = c.status === 'Settled' || !!c.isSettled;
-    const inGodown = isConsignmentInGodown(c);
     const isSelected = selectedArrivalIds.has(Number(c.id));
-
-    let statusBadgeHtml = '';
-    if (isSettled) {
-      statusBadgeHtml = '<span class="badge badge-purple" style="font-weight:700;"><i class="fas fa-check-double"></i> Settled</span>';
-    } else if (left <= 0) {
-      statusBadgeHtml = '<span class="badge badge-green">Sold Out</span>';
-    } else if (inGodown) {
-      statusBadgeHtml = '<span class="badge badge-amber">In Godown</span>';
-    } else {
-      statusBadgeHtml = '<span class="badge badge-blue">Today\'s Stock</span>';
-    }
 
     return `
       <tr id="arrivalRow_${c.id}" class="${isSelected ? 'row-selected' : ''}">
         <td style="text-align:center; vertical-align:middle;">
           <input type="checkbox" class="batch-chk arrival-select-chk" value="${c.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectArrival(${c.id}, this.checked)" title="Select arrival for deletion"/>
         </td>
-        <td>${c.date}</td>
+        <td style="white-space:nowrap;">${formatDateDDMMYYYY(c.date)}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#0f172a;">${total}</td>
         <td><strong>${c.dealerName}</strong></td>
         <td>${desc}</td>
-        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${isSettled ? '#7c3aed' : (left > 0 ? '#0084ff' : '#059669')}">
-          ${left} / ${total}
-        </td>
-        <td>${statusBadgeHtml}</td>
-        <td class="table-action-cell">
-          <div class="table-actions-group">
-            ${isSettled
-              ? `<button class="btn btn-outline btn-sm" style="color:#7c3aed; border-color:#ddd6fe; background:#faf5ff;" onclick="viewPatiyaBillForConsignment(${c.id})" title="View Finalized Settlement"><i class="fas fa-file-invoice"></i> Settled</button>
-                 <button class="btn btn-outline btn-sm" style="color:#dc2626; border-color:#fecaca; background:#fff5f5;" onclick="deleteSettlementForConsignment(${c.id})" title="Delete Settlement & Reopen Lot"><i class="fas fa-rotate-left"></i> Delete Settlement</button>`
-              : `<button class="btn btn-purple btn-sm" onclick="settleArrivalDealerById(${c.id})" title="Settle Dealer"><i class="fas fa-calculator"></i> Settle</button>`
-            }
-            <button class="btn btn-outline btn-sm" onclick="printArrivalGatepass(${c.id})" title="Print Gatepass"><i class="fas fa-print"></i></button>
-            <button class="btn btn-danger btn-sm" onclick="deleteInwardArrival(${c.id})" title="Delete Consignment"><i class="fas fa-trash"></i></button>
-          </div>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${isSettled ? '#7c3aed' : (left > 0 ? '#0084ff' : '#059669')}">${left}</td>
+        <td class="table-action-cell" style="text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleArrivalOptionsMenu(event, ${c.id})" style="padding:4px 9px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+            <i class="fas fa-ellipsis-vertical"></i> Options
+          </button>
         </td>
       </tr>
     `;
   }).join('');
+
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr style="background:#f8fafc; border-top:2px solid #cbd5e1; font-weight:800;">
+        <td></td>
+        <td style="color:#0f172a; font-size:12px; text-transform:uppercase; letter-spacing:0.4px;">Total</td>
+        <td class="num" style="font-family:var(--font-mono); font-size:13.5px; color:#0f172a; border-bottom:3px double #94a3b8;">${sumReceived.toLocaleString('en-IN')}</td>
+        <td colspan="2" style="font-size:11.5px; color:#64748b; font-weight:600;">${todayArrivedCrates > 0 ? `${todayArrivedCrates.toLocaleString('en-IN')} arrived today` : ''}</td>
+        <td class="num" style="font-family:var(--font-mono); font-size:13.5px; color:#0084ff; border-bottom:3px double #94a3b8;">${sumLeft.toLocaleString('en-IN')}</td>
+        <td></td>
+      </tr>
+    `;
+  }
+}
+
+let activeArrivalOptionsId = null;
+
+function closeArrivalOptionsMenu() {
+  const pop = document.getElementById('arrivalOptionsPopover');
+  if (pop) pop.style.display = 'none';
+  activeArrivalOptionsId = null;
+}
+
+function toggleArrivalOptionsMenu(event, id) {
+  event.stopPropagation();
+  const pop = document.getElementById('arrivalOptionsPopover');
+  if (!pop) return;
+
+  if (pop.style.display === 'block' && Number(activeArrivalOptionsId) === Number(id)) {
+    closeArrivalOptionsMenu();
+    return;
+  }
+
+  const c = (appState.consignments || []).find(x => Number(x.id) === Number(id));
+  if (!c) return;
+  const isSettled = c.status === 'Settled' || !!c.isSettled;
+
+  pop.innerHTML = `
+    <button type="button" class="arrival-opt-item" onclick="closeArrivalOptionsMenu(); viewArrivalDetails(${c.id})">
+      <i class="fas fa-eye" style="color:#0284c7; width:16px;"></i> View Details
+    </button>
+    ${isSettled
+      ? `<button type="button" class="arrival-opt-item" onclick="closeArrivalOptionsMenu(); viewPatiyaBillForConsignment(${c.id})">
+           <i class="fas fa-file-invoice" style="color:#7c3aed; width:16px;"></i> View Settlement
+         </button>
+         <button type="button" class="arrival-opt-item danger" onclick="closeArrivalOptionsMenu(); deleteSettlementForConsignment(${c.id})">
+           <i class="fas fa-rotate-left" style="width:16px;"></i> Delete Settlement
+         </button>`
+      : `<button type="button" class="arrival-opt-item" onclick="closeArrivalOptionsMenu(); settleArrivalDealerById(${c.id})">
+           <i class="fas fa-calculator" style="color:#7c3aed; width:16px;"></i> Settle Dealer
+         </button>`
+    }
+    <button type="button" class="arrival-opt-item" onclick="closeArrivalOptionsMenu(); printArrivalGatepass(${c.id})">
+      <i class="fas fa-print" style="color:#475569; width:16px;"></i> Print Gatepass
+    </button>
+    <div class="arrival-opt-divider"></div>
+    <button type="button" class="arrival-opt-item danger" onclick="closeArrivalOptionsMenu(); deleteInwardArrival(${c.id})">
+      <i class="fas fa-trash" style="width:16px;"></i> Delete
+    </button>
+  `;
+
+  pop.style.display = 'block';
+  activeArrivalOptionsId = id;
+
+  const btnRect = event.currentTarget.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let left = btnRect.right - popRect.width;
+  if (left < 8) left = 8;
+  let top = btnRect.bottom + 6;
+  if (top + popRect.height > window.innerHeight - 10) {
+    top = Math.max(8, btnRect.top - popRect.height - 6);
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+let activePatiyaOptionsId = null;
+
+function closePatiyaOptionsMenu() {
+  const pop = document.getElementById('patiyaOptionsPopover');
+  if (pop) pop.style.display = 'none';
+  activePatiyaOptionsId = null;
+}
+
+function togglePatiyaOptionsMenu(event, id) {
+  event.stopPropagation();
+  const pop = document.getElementById('patiyaOptionsPopover');
+  if (!pop) return;
+
+  if (pop.style.display === 'block' && Number(activePatiyaOptionsId) === Number(id)) {
+    closePatiyaOptionsMenu();
+    return;
+  }
+
+  pop.innerHTML = `
+    <button type="button" class="arrival-opt-item" onclick="closePatiyaOptionsMenu(); viewPatiyaBill(${id})">
+      <i class="fas fa-eye" style="color:#0284c7; width:16px;"></i> View Bill
+    </button>
+    <button type="button" class="arrival-opt-item" onclick="closePatiyaOptionsMenu(); sendPatiyaWhatsApp(${id})">
+      <i class="fab fa-whatsapp" style="color:#16a34a; width:16px;"></i> Share WhatsApp
+    </button>
+    <div class="arrival-opt-divider"></div>
+    <button type="button" class="arrival-opt-item danger" onclick="closePatiyaOptionsMenu(); deletePatiyaSettlement(${id})">
+      <i class="fas fa-trash" style="width:16px;"></i> Delete
+    </button>
+  `;
+
+  pop.style.display = 'block';
+  activePatiyaOptionsId = id;
+
+  const btnRect = event.currentTarget.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let left = btnRect.right - popRect.width;
+  if (left < 8) left = 8;
+  let top = btnRect.bottom + 6;
+  if (top + popRect.height > window.innerHeight - 10) {
+    top = Math.max(8, btnRect.top - popRect.height - 6);
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+let activeContactOptionsId = null;
+
+function closeContactOptionsMenu() {
+  const pop = document.getElementById('contactOptionsPopover');
+  if (pop) pop.style.display = 'none';
+  activeContactOptionsId = null;
+}
+
+function toggleContactOptionsMenu(event, id) {
+  event.stopPropagation();
+  const pop = document.getElementById('contactOptionsPopover');
+  if (!pop) return;
+
+  if (pop.style.display === 'block' && Number(activeContactOptionsId) === Number(id)) {
+    closeContactOptionsMenu();
+    return;
+  }
+
+  const c = (appState.contacts || []).find(x => Number(x.id) === Number(id));
+  if (!c) return;
+  const safeName = (c.name || '').replace(/'/g, "\\'");
+  const unsettledLots = getDealerUnsettledConsignmentsCount(c.id, c.name);
+
+  pop.innerHTML = `
+    ${unsettledLots > 0 ? `<button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); openPatiyaForDealer('${safeName}')"><i class="fas fa-calculator" style="color:#7c3aed; width:16px;"></i> Settle (${unsettledLots})</button>` : ''}
+    ${(c.payableBalance > 0 || c.netBalance > 0) ? `<button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); openPaymentForDealer('${safeName}', ${c.id})"><i class="fas fa-hand-holding-dollar" style="color:#d97706; width:16px;"></i> Pay</button>` : ''}
+    ${(!c.isBadDebtDefaulter && (c.receivableBalance > 0 || c.netBalance < 0)) ? `<button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); openPaymentForBuyer('${safeName}', ${c.id})"><i class="fas fa-sack-dollar" style="color:#16a34a; width:16px;"></i> Collect</button>` : ''}
+    <button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); openBalancePreviewModal(${c.id})">
+      <i class="fas fa-eye" style="color:#0284c7; width:16px;"></i> View Passbook
+    </button>
+    ${c.phone && !c.isBadDebtDefaulter ? `<button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); sendWhatsAppFollowup('${c.phone}', '${safeName}', ${c.receivableBalance}, ${c.daysOverdue})"><i class="fab fa-whatsapp" style="color:#16a34a; width:16px;"></i> WhatsApp</button>` : ''}
+    ${(!c.isBadDebtDefaulter && (c.receivableBalance > 0 || c.isOverdue)) ? `<button type="button" class="arrival-opt-item danger" onclick="closeContactOptionsMenu(); openBadDebtModal(${c.id})"><i class="fas fa-ban" style="width:16px;"></i> Bad Debt</button>` : ''}
+    ${c.isBadDebtDefaulter ? `<button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); openRestoreBadDebtModal(${c.id})"><i class="fas fa-rotate-left" style="color:#0284c7; width:16px;"></i> Restore Account</button>` : ''}
+    <button type="button" class="arrival-opt-item" onclick="closeContactOptionsMenu(); editPartyAccount(${c.id})">
+      <i class="fas fa-pen" style="color:#475569; width:16px;"></i> Edit
+    </button>
+    <div class="arrival-opt-divider"></div>
+    <button type="button" class="arrival-opt-item danger" onclick="closeContactOptionsMenu(); deleteContactSingle(${c.id})">
+      <i class="fas fa-trash" style="width:16px;"></i> Delete
+    </button>
+  `;
+
+  pop.style.display = 'block';
+  activeContactOptionsId = id;
+
+  const btnRect = event.currentTarget.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let left = btnRect.right - popRect.width;
+  if (left < 8) left = 8;
+  let top = btnRect.bottom + 6;
+  if (top + popRect.height > window.innerHeight - 10) {
+    top = Math.max(8, btnRect.top - popRect.height - 6);
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+document.addEventListener('click', (e) => {
+  const pop = document.getElementById('arrivalOptionsPopover');
+  if (pop && pop.style.display === 'block' && !pop.contains(e.target)) {
+    closeArrivalOptionsMenu();
+  }
+  const sPop = document.getElementById('saleOptionsPopover');
+  if (sPop && sPop.style.display === 'block' && !sPop.contains(e.target)) {
+    closeSaleOptionsMenu();
+  }
+  const pPop = document.getElementById('patiyaOptionsPopover');
+  if (pPop && pPop.style.display === 'block' && !pPop.contains(e.target)) {
+    closePatiyaOptionsMenu();
+  }
+  const cPop = document.getElementById('contactOptionsPopover');
+  if (cPop && cPop.style.display === 'block' && !cPop.contains(e.target)) {
+    closeContactOptionsMenu();
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeArrivalOptionsMenu();
+    closeSaleOptionsMenu();
+    closePatiyaOptionsMenu();
+    closeContactOptionsMenu();
+  }
+});
+
+function viewArrivalDetails(id) {
+  const c = (appState.consignments || []).find(x => Number(x.id) === Number(id));
+  if (!c) return showToast('Arrival not found', 'error');
+
+  const items = Array.isArray(c.items) ? c.items : [];
+  const totalReceived = items.reduce((s, it) => s + (Number(it.crates) || 0), 0);
+  const totalLeft = items.reduce((s, it) => s + (Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0), 0);
+  const totalSold = Math.max(0, totalReceived - totalLeft);
+  const isSettled = c.status === 'Settled' || !!c.isSettled;
+  const inGodown = isConsignmentInGodown(c);
+
+  let statusBadge = '<span class="badge badge-blue">Today\'s Stock</span>';
+  if (isSettled) statusBadge = '<span class="badge badge-purple"><i class="fas fa-check-double"></i> Settled</span>';
+  else if (totalLeft <= 0) statusBadge = '<span class="badge badge-green">Sold Out</span>';
+  else if (inGodown) statusBadge = '<span class="badge badge-amber">In Godown</span>';
+
+  const titleEl = document.getElementById('arrDetailModalTitle');
+  const subEl = document.getElementById('arrDetailModalSub');
+  const bodyEl = document.getElementById('arrDetailModalBody');
+  const footerEl = document.getElementById('arrDetailModalFooter');
+
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Arrival: ${c.dealerName}`;
+  if (subEl) subEl.textContent = `${c.consignmentNo || 'INW-' + c.id} • Date: ${formatDateDDMMYYYY(c.date)}`;
+
+  // Collect sales linked to this consignment
+  const linkedSales = [];
+  (appState.sales || []).forEach(s => {
+    (s.lines || []).forEach(l => {
+      if (Number(l.consignmentId) === Number(c.id)) {
+        const lCrates = Number(l.crates) || ((l.unit === 'Crate' || l.unit === 'Box') ? Number(l.qty) : 0) || 0;
+        const lAmt = Number(l.amount) || Math.round((Number(l.qty) || lCrates) * (Number(l.rate) || 0));
+        linkedSales.push({
+          saleId: s.id,
+          date: s.date,
+          buyerName: s.buyerName || 'Buyer',
+          variety: l.variety || '',
+          crates: lCrates,
+          rate: Number(l.rate) || 0,
+          amount: lAmt,
+          paymentType: s.paymentType || 'Credit'
+        });
+      }
+    });
+  });
+
+  const itemRowsHtml = items.map(it => {
+    const rec = Number(it.crates) || 0;
+    const left = Number(it.unsoldCrates !== undefined ? it.unsoldCrates : rec) || 0;
+    const sold = Math.max(0, rec - left);
+    const wt = Number(it.weightKg) || 0;
+    return `
+      <tr>
+        <td><strong>${it.variety || 'Fish'}</strong>${wt > 0 ? ` <span style="font-size:11px; color:#64748b;">(${wt} KG)</span>` : ''}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700;">${rec}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">${sold}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${left > 0 ? '#0084ff' : '#64748b'};">${left}</td>
+      </tr>
+    `;
+  }).join('');
+
+  const salesRowsHtml = linkedSales.length > 0
+    ? linkedSales.map(ls => `
+      <tr>
+        <td>${formatDateDDMMYYYY(ls.date)}</td>
+        <td><strong style="cursor:pointer; color:#0284c7;" onclick="closeModal('arrivalDetailsModal'); viewSaleBill(${ls.saleId})">${ls.buyerName}</strong></td>
+        <td>${ls.variety}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700;">${ls.crates}</td>
+        <td class="num" style="font-family:var(--font-mono);">₹${ls.rate.toLocaleString('en-IN')}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">₹${ls.amount.toLocaleString('en-IN')}</td>
+      </tr>
+    `).join('')
+    : '<tr><td colspan="6" style="text-align:center; padding:18px; color:#64748b;">No sales recorded against this arrival yet.</td></tr>';
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0;">
+        <div>
+          <div style="font-size:11.5px; color:#64748b;">Dealer</div>
+          <div style="font-size:15px; font-weight:800; color:#0f172a;">${c.dealerName}</div>
+        </div>
+        <div>
+          <div style="font-size:11.5px; color:#64748b;">Arrival Date</div>
+          <div style="font-size:14px; font-weight:700; color:#0f172a;">${formatDateDDMMYYYY(c.date)}</div>
+        </div>
+        <div>
+          <div style="font-size:11.5px; color:#64748b;">Status</div>
+          <div style="margin-top:2px;">${statusBadge}</div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-bottom:16px;">
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; font-weight:700; color:#0369a1;">Stock Received</div>
+          <div style="font-size:20px; font-weight:800; font-family:var(--font-mono); color:#0284c7;">${totalReceived} Crates</div>
+        </div>
+        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; font-weight:700; color:#166534;">Crates Sold</div>
+          <div style="font-size:20px; font-weight:800; font-family:var(--font-mono); color:#15803d;">${totalSold} Crates</div>
+        </div>
+        <div style="background:#faf5ff; border:1px solid #e9d5ff; border-radius:8px; padding:10px 12px;">
+          <div style="font-size:11px; font-weight:700; color:#6d28d9;">Stock Left</div>
+          <div style="font-size:20px; font-weight:800; font-family:var(--font-mono); color:#7c3aed;">${totalLeft} Crates</div>
+        </div>
+      </div>
+
+      ${(c.vehicleNo || c.driverPhone || c.lorryBhada > 0) ? `
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; margin-bottom:14px; font-size:12px; color:#92400e; display:flex; gap:16px; flex-wrap:wrap;">
+          ${c.vehicleNo ? `<span><strong>Vehicle:</strong> ${c.vehicleNo}</span>` : ''}
+          ${c.driverPhone ? `<span><strong>Driver:</strong> ${c.driverPhone}</span>` : ''}
+          ${c.lorryBhada > 0 ? `<span><strong>Lorry Bhada:</strong> ₹${Number(c.lorryBhada).toLocaleString('en-IN')} (${c.lorryBhadaMode || 'Cash'})</span>` : ''}
+        </div>
+      ` : ''}
+
+      <div style="margin-bottom:16px;">
+        <div style="font-weight:800; font-size:13px; color:#0f172a; margin-bottom:8px;">Items Received</div>
+        <div class="table-scroller">
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th>Fish Variety</th>
+                <th class="num">Stock Received</th>
+                <th class="num">Sold</th>
+                <th class="num">Stock Left</th>
+              </tr>
+            </thead>
+            <tbody>${itemRowsHtml}</tbody>
+            <tfoot>
+              <tr style="background:#f8fafc; border-top:2px solid #cbd5e1; font-weight:800;">
+                <td>Total</td>
+                <td class="num" style="font-family:var(--font-mono); border-bottom:3px double #94a3b8;">${totalReceived}</td>
+                <td class="num" style="font-family:var(--font-mono); color:#059669; border-bottom:3px double #94a3b8;">${totalSold}</td>
+                <td class="num" style="font-family:var(--font-mono); color:#0084ff; border-bottom:3px double #94a3b8;">${totalLeft}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-weight:800; font-size:13px; color:#0f172a; margin-bottom:8px;">Sales From This Arrival (${linkedSales.length})</div>
+        <div class="table-scroller">
+          <table class="data-grid">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Buyer</th>
+                <th>Fish Variety</th>
+                <th class="num">Crates</th>
+                <th class="num">Rate</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody>${salesRowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  if (footerEl) {
+    footerEl.innerHTML = `
+      <button class="btn btn-outline" onclick="closeModal('arrivalDetailsModal')">Close</button>
+      <button class="btn btn-outline" onclick="printArrivalGatepass(${c.id})"><i class="fas fa-print"></i> Print Gatepass</button>
+      ${isSettled
+        ? `<button class="btn btn-purple" onclick="closeModal('arrivalDetailsModal'); viewPatiyaBillForConsignment(${c.id})"><i class="fas fa-file-invoice"></i> View Settlement</button>`
+        : `<button class="btn btn-purple" onclick="closeModal('arrivalDetailsModal'); settleArrivalDealerById(${c.id})"><i class="fas fa-calculator"></i> Settle Dealer</button>`
+      }
+    `;
+  }
+
+  document.getElementById('arrivalDetailsModal').classList.add('open');
 }
 
 function updateArrivalsSelectionUI(filtered) {
@@ -9397,7 +9995,7 @@ function printArrivalGatepass(id) {
   doc.setFont('helvetica', 'normal');
   doc.text('Fish Commission Agent & Wholesale Mandi Broker', 14, 26);
   doc.text(`Gatepass / Inward Receipt: ${cons.consignmentNo}`, 14, 31);
-  doc.text(`Date: ${cons.date}`, 150, 20);
+  doc.text(`Date: ${formatDateDDMMYYYY(cons.date)}`, 150, 20);
   doc.setFont('helvetica', 'bold');
   doc.text(`Dealer (Consignor): ${cons.dealerName}`, 14, 40);
 
@@ -9523,6 +10121,10 @@ function onSalesFilterChange() {
   renderSalesList();
 }
 
+function toggleSalesSearchBox() {
+  toggleFilterSearchBox('filterSalesInput', 'salesSearchToggleBtn');
+}
+
 function resetSalesFilter() {
   const selPay = document.getElementById('filterSalesPaymentType');
   if (selPay) selPay.value = 'all';
@@ -9542,8 +10144,7 @@ function resetSalesFilter() {
   const btnReset = document.getElementById('btnResetSalesFilter');
   if (btnReset) btnReset.style.display = 'none';
 
-  const qInp = document.getElementById('filterSalesInput');
-  if (qInp) qInp.value = '';
+  resetFilterSearchBox('filterSalesInput', 'salesSearchToggleBtn');
 
   renderSalesList();
 }
@@ -9555,11 +10156,15 @@ function getFilteredSalesList() {
   const toDate = document.getElementById('filterSalesToDate')?.value || '';
 
   return (appState.sales || []).filter(s => {
-    // 1. Keyword search
+    // 1. Keyword search (buyer, bill no, arrival party, or fish variety)
     if (q) {
       const matchBuyer = (s.buyerName || '').toLowerCase().includes(q);
       const matchBillNo = (s.billNo || '').toLowerCase().includes(q);
-      if (!matchBuyer && !matchBillNo) return false;
+      const matchLine = (s.lines || []).some(l =>
+        (l.dealerName || '').toLowerCase().includes(q) ||
+        (l.variety || '').toLowerCase().includes(q)
+      );
+      if (!matchBuyer && !matchBillNo && !matchLine) return false;
     }
 
     // 2. Date Range
@@ -9579,6 +10184,74 @@ function getFilteredSalesList() {
   });
 }
 
+let currentSalesGroupsMap = new Map();
+
+function buildGroupedSalesList(filteredSales) {
+  const groups = new Map();
+  (filteredSales || []).forEach(s => {
+    const lines = Array.isArray(s.lines) && s.lines.length > 0 ? s.lines : [null];
+    lines.forEach(l => {
+      const consId = l ? (Number(l.consignmentId) || 0) : 0;
+      const cons = consId ? (appState.consignments || []).find(c => Number(c.id) === consId) : null;
+      const dealerName = ((l && l.dealerName) || cons?.dealerName || 'Direct / Market Lot').trim();
+      const dateKey = cons?.date || s.date || '';
+      const groupKey = consId ? `c_${consId}` : `d_${dateKey}_${dealerName.toLowerCase()}`;
+
+      if (!groups.has(groupKey)) {
+        groups.set(groupKey, {
+          key: groupKey,
+          consignmentId: consId,
+          consignment: cons,
+          dealerName,
+          date: dateKey,
+          varieties: new Set(),
+          totalCrates: 0,
+          totalAmount: 0,
+          saleIds: new Set(),
+          entries: []
+        });
+      }
+
+      const grp = groups.get(groupKey);
+      const crates = l
+        ? (Number(l.crates) || ((l.unit === 'Crate' || l.unit === 'Box') ? Number(l.qty) : 0) || 0)
+        : (Number(s.totalBoxes) || 0);
+      const qty = l ? (Number(l.qty) || crates) : crates;
+      const rate = l ? (Number(l.rate) || 0) : 0;
+      const amt = l
+        ? (Number(l.amount) || Math.round(qty * rate))
+        : (Number(s.total) || 0);
+      const variety = l ? (l.variety || 'Fish') : 'Fish';
+
+      if (variety) grp.varieties.add(variety);
+      grp.totalCrates += crates;
+      grp.totalAmount += amt;
+      grp.saleIds.add(Number(s.id));
+      grp.entries.push({
+        sale: s,
+        line: l,
+        variety,
+        crates,
+        qty,
+        rate,
+        amount: amt
+      });
+    });
+  });
+
+  return Array.from(groups.values());
+}
+
+function toggleSelectSaleGroup(groupKey, isChecked) {
+  const grp = currentSalesGroupsMap.get(groupKey);
+  if (!grp) return;
+  grp.saleIds.forEach(id => {
+    if (isChecked) selectedSaleIds.add(Number(id));
+    else selectedSaleIds.delete(Number(id));
+  });
+  renderSalesList();
+}
+
 function renderSalesList() {
   const tbody = document.getElementById('salesListTbody');
   if (!tbody) return;
@@ -9595,47 +10268,244 @@ function renderSalesList() {
   const filtered = getFilteredSalesList();
   updateSalesSelectionUI(filtered);
 
-  if (filtered.length === 0) {
+  const grouped = buildGroupedSalesList(filtered);
+  currentSalesGroupsMap = new Map(grouped.map(g => [g.key, g]));
+  const tfoot = document.getElementById('salesListTfoot');
+
+  if (grouped.length === 0) {
     if (isFiltered) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-filter-circle-xmark" style="font-size:24px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>No sales bills match the selected filters.<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetSalesFilter()"><i class="fas fa-rotate-left"></i> Reset Filters</button></div></td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:36px; color:#94a3b8;"><i class="fas fa-filter-circle-xmark" style="font-size:24px; margin-bottom:8px; display:block; color:#cbd5e1;"></i>No sales match the selected filters.<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetSalesFilter()"><i class="fas fa-rotate-left"></i> Reset Filters</button></div></td></tr>';
     } else {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748b;">No sales bills recorded.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:32px; color:#64748b;">No sales bills recorded.</td></tr>';
     }
+    if (tfoot) tfoot.innerHTML = '';
     return;
   }
 
-  tbody.innerHTML = filtered.map(s => {
-    const billTotal = Number(s.total) || 0;
-    const isSelected = selectedSaleIds.has(Number(s.id));
+  let grandTotalAmt = 0;
+
+  tbody.innerHTML = grouped.map(g => {
+    grandTotalAmt += g.totalAmount;
+    const idsArr = Array.from(g.saleIds);
+    const isGroupSelected = idsArr.length > 0 && idsArr.every(id => selectedSaleIds.has(Number(id)));
+    const varList = Array.from(g.varieties).join(', ');
+    const safeKey = g.key.replace(/'/g, "\\'");
 
     return `
-      <tr id="saleRow_${s.id}" class="${isSelected ? 'row-selected' : ''}">
+      <tr id="saleGroupRow_${g.key}" class="${isGroupSelected ? 'row-selected' : ''}">
         <td style="text-align:center; vertical-align:middle;">
-          <input type="checkbox" class="batch-chk sale-select-chk" value="${s.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectSale(${s.id}, this.checked)" title="Select bill for deletion"/>
+          <input type="checkbox" class="batch-chk sale-select-chk" ${isGroupSelected ? 'checked' : ''} onchange="toggleSelectSaleGroup('${safeKey}', this.checked)" title="Select sales for deletion"/>
         </td>
-        <td>${s.date}</td>
+        <td style="white-space:nowrap;">${formatDateDDMMYYYY(g.date)}</td>
         <td>
-          <strong style="color:#0f172a; font-size:13.5px; cursor:pointer;" onclick="viewSaleBill(${s.id})" title="View bill">${s.buyerName}</strong>
-          ${s.totalBoxes ? `<div style="font-size:11px; color:#6d28d9; font-weight:700; margin-top:2px;"><i class="fas fa-box" style="font-size:10px;"></i> P - ${s.totalBoxes} Boxes</div>` : ''}
+          <strong style="color:#0284c7; font-size:13px; cursor:pointer;" onclick="openSaleGroupDetails('${safeKey}')" title="Click to view all sales of ${g.dealerName}'s stock">${g.dealerName}</strong>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">${varList} · ${g.totalCrates} Crates · ${g.entries.length} Sale${g.entries.length === 1 ? '' : 's'}</div>
         </td>
-        <td class="num" style="font-family:var(--font-mono); font-weight:700; font-size:14px; color:#0f172a;">₹${billTotal.toLocaleString('en-IN')}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; font-size:13.5px; color:#0f172a;">₹${g.totalAmount.toLocaleString('en-IN')}</td>
+        <td class="table-action-cell" style="text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleSaleGroupOptionsMenu(event, '${safeKey}')" style="padding:4px 9px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+            <i class="fas fa-ellipsis-vertical"></i> Options
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr style="background:#f8fafc; border-top:2px solid #cbd5e1; font-weight:800;">
+        <td></td>
+        <td style="color:#0f172a; font-size:12px; text-transform:uppercase; letter-spacing:0.4px;">Total</td>
+        <td style="font-size:11.5px; color:#64748b; font-weight:600;">${grouped.length} Party ${grouped.length === 1 ? 'Lot' : 'Lots'}</td>
+        <td class="num" style="font-family:var(--font-mono); font-size:13.5px; color:#059669; border-bottom:3px double #94a3b8;">₹${grandTotalAmt.toLocaleString('en-IN')}</td>
+        <td></td>
+      </tr>
+    `;
+  }
+}
+
+let activeSaleOptionsKey = null;
+
+function closeSaleOptionsMenu() {
+  const pop = document.getElementById('saleOptionsPopover');
+  if (pop) pop.style.display = 'none';
+  activeSaleOptionsKey = null;
+}
+
+function toggleSaleGroupOptionsMenu(event, groupKey) {
+  event.stopPropagation();
+  const pop = document.getElementById('saleOptionsPopover');
+  if (!pop) return;
+
+  if (pop.style.display === 'block' && activeSaleOptionsKey === groupKey) {
+    closeSaleOptionsMenu();
+    return;
+  }
+
+  const grp = currentSalesGroupsMap.get(groupKey);
+  if (!grp) return;
+  const safeKey = groupKey.replace(/'/g, "\\'");
+  const cons = grp.consignment;
+  const isSettled = cons && (cons.status === 'Settled' || !!cons.isSettled);
+
+  pop.innerHTML = `
+    <button type="button" class="arrival-opt-item" onclick="closeSaleOptionsMenu(); openSaleGroupDetails('${safeKey}')">
+      <i class="fas fa-eye" style="color:#0284c7; width:16px;"></i> View All Sales
+    </button>
+    ${cons
+      ? (isSettled
+          ? `<button type="button" class="arrival-opt-item" onclick="closeSaleOptionsMenu(); viewPatiyaBillForConsignment(${cons.id})">
+               <i class="fas fa-file-invoice" style="color:#7c3aed; width:16px;"></i> View Settlement
+             </button>`
+          : `<button type="button" class="arrival-opt-item" onclick="closeSaleOptionsMenu(); settleArrivalDealerById(${cons.id})">
+               <i class="fas fa-calculator" style="color:#7c3aed; width:16px;"></i> Settle Dealer
+             </button>`)
+      : ''
+    }
+    <div class="arrival-opt-divider"></div>
+    <button type="button" class="arrival-opt-item danger" onclick="closeSaleOptionsMenu(); deleteSalesGroup('${safeKey}')">
+      <i class="fas fa-trash" style="width:16px;"></i> Delete All Sales
+    </button>
+  `;
+
+  pop.style.display = 'block';
+  activeSaleOptionsKey = groupKey;
+
+  const btnRect = event.currentTarget.getBoundingClientRect();
+  const popRect = pop.getBoundingClientRect();
+  let left = btnRect.right - popRect.width;
+  if (left < 8) left = 8;
+  let top = btnRect.bottom + 6;
+  if (top + popRect.height > window.innerHeight - 10) {
+    top = Math.max(8, btnRect.top - popRect.height - 6);
+  }
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+
+function openSaleGroupDetails(groupKey) {
+  const grp = currentSalesGroupsMap.get(groupKey);
+  if (!grp) return showToast('Sales details not found', 'error');
+
+  const titleEl = document.getElementById('saleGroupModalTitle');
+  const subEl = document.getElementById('saleGroupModalSub');
+  const bodyEl = document.getElementById('saleGroupModalBody');
+  const footerEl = document.getElementById('saleGroupModalFooter');
+
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-cart-shopping" style="color:#10b981;"></i> ${grp.dealerName} — Stock Sales`;
+  if (subEl) subEl.textContent = `Date: ${formatDateDDMMYYYY(grp.date)} • ${grp.entries.length} Sale${grp.entries.length === 1 ? '' : 's'} • ${grp.totalCrates} Crates • Total ₹${grp.totalAmount.toLocaleString('en-IN')}`;
+
+  const rowsHtml = grp.entries.map(e => {
+    const s = e.sale;
+    return `
+      <tr>
+        <td style="white-space:nowrap;">${formatDateDDMMYYYY(s.date)}</td>
         <td>
-          <span class="badge ${s.isBadDebt ? 'badge-red' : (s.paymentType === 'Cash' ? 'badge-green' : 'badge-amber')}">
-            ${s.isBadDebt ? '<i class="fas fa-ban"></i> BAD DEBT' : s.paymentType}
-          </span>
+          <strong style="color:#0f172a; cursor:pointer;" onclick="closeModal('saleGroupDetailsModal'); viewSaleBill(${s.id})">${s.buyerName}</strong>
+          ${s.isBadDebt ? '<span class="badge badge-red" style="font-size:10px; margin-left:4px;">BAD DEBT</span>' : ''}
         </td>
+        <td>${e.variety}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700;">${e.crates}</td>
+        <td class="num" style="font-family:var(--font-mono);">₹${e.rate.toLocaleString('en-IN')}</td>
+        <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">₹${e.amount.toLocaleString('en-IN')}</td>
         <td class="table-action-cell">
           <div class="table-actions-group">
-            <button class="btn btn-outline btn-sm" onclick="viewSaleBill(${s.id})" title="View Bill"><i class="fas fa-eye" style="color:#0284c7;"></i></button>
+            <button class="btn btn-outline btn-sm" onclick="closeModal('saleGroupDetailsModal'); viewSaleBill(${s.id})" title="View Bill"><i class="fas fa-eye" style="color:#0284c7;"></i></button>
             <button class="btn btn-wa btn-sm" onclick="sendSaleWhatsApp(${s.id})" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
-            ${s.paymentType === 'Credit' && !s.isBadDebt ? `<button class="btn btn-outline btn-sm" onclick="markSaleBadDebtPrompt(${s.id}, '${(s.buyerName || '').replace(/'/g, "\\'")}', ${billTotal})" title="Write Off as Bad Debt" style="color:#ef4444; border-color:#fca5a5;"><i class="fas fa-ban"></i></button>` : ''}
-            ${s.isBadDebt ? `<button class="btn btn-outline btn-sm" onclick="restoreSaleBadDebtPrompt(${s.id}, '${(s.buyerName || '').replace(/'/g, "\\'")}')" title="Restore Sale" style="color:#0284c7; border-color:#bfdbfe;"><i class="fas fa-rotate-left"></i></button>` : ''}
-            <button class="btn btn-danger btn-sm" onclick="deleteSaleBill(${s.id})" title="Delete"><i class="fas fa-trash"></i></button>
+            ${s.paymentType === 'Credit' && !s.isBadDebt ? `<button class="btn btn-outline btn-sm" onclick="closeModal('saleGroupDetailsModal'); markSaleBadDebtPrompt(${s.id}, '${(s.buyerName || '').replace(/'/g, "\\'")}', ${Number(s.total) || 0})" title="Write Off as Bad Debt" style="color:#ef4444; border-color:#fca5a5;"><i class="fas fa-ban"></i></button>` : ''}
+            ${s.isBadDebt ? `<button class="btn btn-outline btn-sm" onclick="closeModal('saleGroupDetailsModal'); restoreSaleBadDebtPrompt(${s.id}, '${(s.buyerName || '').replace(/'/g, "\\'")}' )" title="Restore Sale" style="color:#0284c7; border-color:#bfdbfe;"><i class="fas fa-rotate-left"></i></button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="closeModal('saleGroupDetailsModal'); deleteSaleBill(${s.id})" title="Delete"><i class="fas fa-trash"></i></button>
           </div>
         </td>
       </tr>
     `;
   }).join('');
+
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="table-scroller">
+        <table class="data-grid" style="border:1px solid #e2e8f0;">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Buyer</th>
+              <th>Fish Variety</th>
+              <th class="num">Crates</th>
+              <th class="num">Rate</th>
+              <th class="num">Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+          <tfoot>
+            <tr style="background:#f8fafc; border-top:2px solid #cbd5e1; font-weight:800;">
+              <td>Total</td>
+              <td colspan="2" style="color:#64748b; font-size:12px;">${grp.entries.length} Sale${grp.entries.length === 1 ? '' : 's'}</td>
+              <td class="num" style="font-family:var(--font-mono); border-bottom:3px double #94a3b8;">${grp.totalCrates}</td>
+              <td></td>
+              <td class="num" style="font-family:var(--font-mono); color:#059669; border-bottom:3px double #94a3b8;">₹${grp.totalAmount.toLocaleString('en-IN')}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  }
+
+  if (footerEl) {
+    const cons = grp.consignment;
+    const isSettled = cons && (cons.status === 'Settled' || !!cons.isSettled);
+    footerEl.innerHTML = `
+      <button class="btn btn-outline" onclick="closeModal('saleGroupDetailsModal')">Close</button>
+      ${cons
+        ? (isSettled
+            ? `<button class="btn btn-purple" onclick="closeModal('saleGroupDetailsModal'); viewPatiyaBillForConsignment(${cons.id})"><i class="fas fa-file-invoice"></i> View Settlement</button>`
+            : `<button class="btn btn-purple" onclick="closeModal('saleGroupDetailsModal'); settleArrivalDealerById(${cons.id})"><i class="fas fa-calculator"></i> Settle Dealer</button>`)
+        : ''
+      }
+    `;
+  }
+
+  document.getElementById('saleGroupDetailsModal').classList.add('open');
+}
+
+async function deleteSalesGroup(groupKey) {
+  const grp = currentSalesGroupsMap.get(groupKey);
+  if (!grp) return;
+  const ids = Array.from(grp.saleIds).map(Number);
+  if (ids.length === 0) return;
+
+  const confirmed = await showDeleteModal({
+    title: `Delete Sales for ${grp.dealerName}?`,
+    message: `Are you sure you want to delete all ${ids.length} sale bill(s) for ${grp.dealerName}?`,
+    subtext: 'Consignment crates & weights will be restored back to unsold godown stock.',
+    confirmText: 'Delete Sales'
+  });
+  if (!confirmed) return;
+
+  try {
+    const res = await fetch('/api/sales/bulk-delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids })
+    });
+    if (res.ok) {
+      ids.forEach(id => selectedSaleIds.delete(id));
+      showToast(`${ids.length} sale bill(s) deleted & stock restored!`, 'success');
+      await Promise.all([loadSales(), loadConsignments(), loadContacts(), loadStockBoard(), loadDaybook(), loadReports()]);
+    } else {
+      let deleted = 0;
+      for (const id of ids) {
+        const dRes = await fetch(`/api/sales/${id}`, { method: 'DELETE' });
+        if (dRes.ok) deleted++;
+      }
+      ids.forEach(id => selectedSaleIds.delete(id));
+      showToast(`${deleted} sale bill(s) deleted & stock restored!`, 'success');
+      await Promise.all([loadSales(), loadConsignments(), loadContacts(), loadStockBoard(), loadDaybook(), loadReports()]);
+    }
+  } catch (err) {
+    showToast('Failed to delete sales: ' + err.message, 'error');
+  }
 }
 
 function updateSalesSelectionUI(filtered) {
@@ -10544,7 +11414,7 @@ function viewSaleBill(saleId, fallbackSale) {
   const titleEl = document.getElementById('viewBillModalTitle');
   const subEl = document.getElementById('viewBillModalSub');
   if (titleEl) titleEl.innerHTML = `<i class="fas fa-file-invoice" style="color:var(--primary-blue);"></i> Sale Bill: ${sale.billNo || ('#' + sale.id)}`;
-  if (subEl) subEl.textContent = `Buyer: ${sale.buyerName} • Date: ${sale.date} ${sale.time || ''}`;
+  if (subEl) subEl.textContent = `Buyer: ${sale.buyerName} • Date: ${formatDateDDMMYYYY(sale.date)} ${sale.time || ''}`;
   const delBtn = document.getElementById('viewBillDeleteSettlementBtn');
   if (delBtn) delBtn.style.display = 'none';
   const delTopBtn = document.getElementById('viewBillTopDeleteSettlementBtn');
@@ -10610,7 +11480,7 @@ function viewSaleBill(saleId, fallbackSale) {
             WHOLESALE SALES BILL
           </div>
           <div style="font-size:13.5px; font-weight:700; font-family:var(--font-mono); color:#0f172a;">Bill No: ${sale.billNo || ('#' + sale.id)}</div>
-          <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Date: ${sale.date} ${sale.time || ''}</div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Date: ${formatDateDDMMYYYY(sale.date)} ${sale.time || ''}</div>
           <div style="font-size:11.5px; margin-top:3px;">
             Terms: <span class="badge ${sale.paymentType === 'Cash' ? 'badge-green' : 'badge-amber'}">${sale.paymentType || 'Credit'}</span>
           </div>
@@ -10725,7 +11595,7 @@ function viewPatiyaBill(settlementId) {
   const titleEl = document.getElementById('viewBillModalTitle');
   const subEl = document.getElementById('viewBillModalSub');
   if (titleEl) titleEl.innerHTML = `<i class="fas fa-calculator" style="color:#7c3aed;"></i> Settlement: ${s.settlementNo || ('#' + s.id)}`;
-  if (subEl) subEl.textContent = `Dealer: ${s.dealerName} • Date: ${s.date}`;
+  if (subEl) subEl.textContent = `Dealer: ${s.dealerName} • Date: ${formatDateDDMMYYYY(s.date)}`;
   const delBtn = document.getElementById('viewBillDeleteSettlementBtn');
   if (delBtn) delBtn.style.display = 'inline-flex';
   const delTopBtn = document.getElementById('viewBillTopDeleteSettlementBtn');
@@ -10784,7 +11654,7 @@ function viewPatiyaBill(settlementId) {
             DEALER CONSIGNMENT SETTLEMENT
           </div>
           <div style="font-size:13.5px; font-weight:700; font-family:var(--font-mono); color:#0f172a;">Settlement #: ${s.settlementNo || ('#' + s.id)}</div>
-          <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Date: ${s.date}</div>
+          <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Date: ${formatDateDDMMYYYY(s.date)}</div>
         </div>
       </div>
 
@@ -10972,7 +11842,7 @@ function downloadA4SalesBill(saleId, fallbackSale) {
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(15, 23, 42);
   doc.text(`Bill No: ${sale.billNo}`, 135, 24);
-  doc.text(`Date: ${sale.date} ${sale.time || ''}`, 135, 29);
+  doc.text(`Date: ${formatDateDDMMYYYY(sale.date)} ${sale.time || ''}`, 135, 29);
   doc.text(`Terms: ${sale.paymentType}`, 135, 34);
 
   // Billed To & Package Bar
@@ -11282,6 +12152,10 @@ function onPatiyaFilterChange() {
   renderPatiyaList();
 }
 
+function togglePatiyaSearchBox() {
+  toggleFilterSearchBox('filterPatiyaInput', 'patiyaSearchToggleBtn');
+}
+
 function resetPatiyaFilter() {
   const selPreset = document.getElementById('filterPatiyaPreset');
   if (selPreset) selPreset.value = 'all';
@@ -11298,8 +12172,7 @@ function resetPatiyaFilter() {
   const btnReset = document.getElementById('btnResetPatiyaFilter');
   if (btnReset) btnReset.style.display = 'none';
 
-  const qInp = document.getElementById('filterPatiyaInput');
-  if (qInp) qInp.value = '';
+  resetFilterSearchBox('filterPatiyaInput', 'patiyaSearchToggleBtn');
 
   renderPatiyaList();
 }
@@ -11474,7 +12347,7 @@ function renderPatiyaList() {
         <td style="text-align:center; vertical-align:middle;">
           <input type="checkbox" class="batch-chk patiya-select-chk" value="${s.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectPatiya(${s.id}, this.checked)" title="Select settlement for deletion"/>
         </td>
-        <td>${s.date}</td>
+        <td>${formatDateDDMMYYYY(s.date)}</td>
         <td><strong style="color:#0f172a; font-size:13.5px;">${s.dealerName}</strong></td>
         <td>
           <button type="button" class="btn btn-outline btn-sm patiya-breakdown-btn" id="btnBreakdown_${s.id}" onclick="togglePatiyaRowBreakdown(${s.id})" style="border-color:#7c3aed; color:#6d28d9; background:${allPatiyaExpanded ? '#ede9fe' : '#faf5ff'}; font-size:11.5px; padding:4px 10px;">
@@ -11484,12 +12357,10 @@ function renderPatiyaList() {
         <td class="num" style="font-family:var(--font-mono); font-weight:800; color:#047857; font-size:14.5px;">
           ₹${closingBal.toLocaleString('en-IN')}
         </td>
-        <td class="table-action-cell">
-          <div class="table-actions-group">
-            <button class="btn btn-outline btn-sm" onclick="viewPatiyaBill(${s.id})" title="View Bill"><i class="fas fa-eye" style="color:#0284c7;"></i></button>
-            <button class="btn btn-wa btn-sm" onclick="sendPatiyaWhatsApp(${s.id})" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>
-            <button class="btn btn-danger btn-sm" onclick="deletePatiyaSettlement(${s.id})" title="Delete Settlement"><i class="fas fa-trash"></i> Delete</button>
-          </div>
+        <td class="table-action-cell" style="text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="togglePatiyaOptionsMenu(event, ${s.id})" style="padding:4px 9px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+            <i class="fas fa-ellipsis-vertical"></i> Options
+          </button>
         </td>
       </tr>
       <tr id="patiyaRowBreakdown_${s.id}" class="patiya-breakdown-row" style="display:${allPatiyaExpanded ? 'table-row' : 'none'}; background:#faf5ff;">
@@ -11497,7 +12368,7 @@ function renderPatiyaList() {
           <div style="background:#ffffff; border:1.5px solid #ddd6fe; border-radius:10px; padding:12px 16px; box-shadow:0 2px 8px rgba(124, 58, 237, 0.06);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1px solid #f3e8ff; padding-bottom:6px;">
               <span style="font-size:12px; font-weight:700; color:#6d28d9;">
-                <i class="fas fa-calculator"></i> Calculation Breakdown: ${s.dealerName} (${s.date})
+                <i class="fas fa-calculator"></i> Calculation Breakdown: ${s.dealerName} (${formatDateDDMMYYYY(s.date)})
               </span>
               <span class="badge badge-purple" style="font-size:11px;">${arrLot}</span>
             </div>
@@ -11759,10 +12630,11 @@ function renderPatiyaView() {
     dlist.innerHTML = recVars.map(v => `<option value="${v.variety}">`).join('');
   }
 
+  resetPatiyaToggleSections();
+
   if (recListEl) {
     if (recVars.length > 0) {
       recListEl.innerHTML = recVars.map(rv => {
-        const safeId = 'patPill_' + rv.variety.replace(/[^a-zA-Z0-9]/g, '_');
         const rvUnit = rv.unit || unitLabel;
         const totalQty = rv.totalQty !== undefined ? rv.totalQty : rv.totalCrates;
         return `
@@ -11771,8 +12643,6 @@ function renderPatiyaView() {
               <strong style="color:#0f172a; font-size:13px;">${rv.variety}</strong>:
               <span style="color:#0284c7; font-weight:800;">${totalQty} ${rvUnit}</span>
             </div>
-            <span class="badge badge-gray pat-var-pill" id="${safeId}" style="font-size:11px;">0 / ${totalQty} Accounted</span>
-            <button class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:11px;" onclick="addPatiyaItemLine('${rv.variety.replace(/'/g, "\\'")}', '')" title="Add sub-lot for ${rv.variety}"><i class="fas fa-plus"></i> Bill Lot</button>
           </div>
         `;
       }).join('');
@@ -12049,6 +12919,42 @@ function togglePatiyaAveragePricing(isChecked) {
   }
 }
 
+function resetPatiyaToggleSections() {
+  const panels = [
+    ['patExpensesPanel', 'btnTogglePatExpenses'],
+    ['patCommissionPanel', 'btnTogglePatCommission'],
+    ['patAdjustmentsPanel', 'btnTogglePatAdjustments']
+  ];
+  panels.forEach(([panelId, btnId]) => {
+    const p = document.getElementById(panelId);
+    const b = document.getElementById(btnId);
+    if (p) p.style.display = 'none';
+    if (b) {
+      b.style.background = '';
+      b.style.borderColor = '#cbd5e1';
+    }
+  });
+}
+
+function togglePatiyaSection(section) {
+  const map = {
+    expenses: ['patExpensesPanel', 'btnTogglePatExpenses'],
+    commission: ['patCommissionPanel', 'btnTogglePatCommission'],
+    adjustments: ['patAdjustmentsPanel', 'btnTogglePatAdjustments']
+  };
+  const pair = map[section];
+  if (!pair) return;
+  const panel = document.getElementById(pair[0]);
+  const btn = document.getElementById(pair[1]);
+  if (!panel) return;
+  const willOpen = panel.style.display === 'none' || !panel.style.display;
+  panel.style.display = willOpen ? 'block' : 'none';
+  if (btn) {
+    btn.style.background = willOpen ? '#eff6ff' : '';
+    btn.style.borderColor = willOpen ? '#0084ff' : '#cbd5e1';
+  }
+}
+
 function recalculatePatiya() {
   const itemRows = document.querySelectorAll('#patItemsTbody tr');
   let gross = 0;
@@ -12138,15 +13044,42 @@ function recalculatePatiya() {
   });
   const expEl = document.getElementById('mPatTotalExpenses');
   if (expEl) expEl.textContent = `-₹${exp.toLocaleString('en-IN')}`;
+  const expBtnBadge = document.getElementById('btnBadgePatExpenses');
+  if (expBtnBadge) {
+    if (exp > 0) {
+      expBtnBadge.textContent = `-₹${exp.toLocaleString('en-IN')}`;
+      expBtnBadge.style.display = 'inline-block';
+    } else {
+      expBtnBadge.style.display = 'none';
+    }
+  }
 
   // Deduct Commission
   const commType = document.getElementById('mPatCommType').value;
   const commVal = Number(document.getElementById('mPatCommVal').value) || 0;
   let commAmt = commType === 'percent' ? Math.round((gross * commVal) / 100) : (commType === 'flat_per_crate' ? Math.round(totalSold * commVal) : commVal);
   document.getElementById('mPatCommDeduction').textContent = `-₹${commAmt.toLocaleString('en-IN')}`;
+  const commBtnBadge = document.getElementById('btnBadgePatCommission');
+  if (commBtnBadge) {
+    if (commAmt > 0) {
+      commBtnBadge.textContent = `-₹${commAmt.toLocaleString('en-IN')}`;
+      commBtnBadge.style.display = 'inline-block';
+    } else {
+      commBtnBadge.style.display = 'none';
+    }
+  }
 
   // Net Consignment Proceeds
   const adj = Number(document.getElementById('mPatAdjustments').value) || 0;
+  const adjBtnBadge = document.getElementById('btnBadgePatAdjustments');
+  if (adjBtnBadge) {
+    if (adj !== 0) {
+      adjBtnBadge.textContent = `${adj > 0 ? '+' : '-'}₹${Math.abs(adj).toLocaleString('en-IN')}`;
+      adjBtnBadge.style.display = 'inline-block';
+    } else {
+      adjBtnBadge.style.display = 'none';
+    }
+  }
   const rawNet = Math.max(0, gross - exp - commAmt + adj);
   const netConsignment = Math.ceil(rawNet);
   document.getElementById('mPatConsignmentNet').textContent = `₹${netConsignment.toLocaleString('en-IN')}`;
@@ -12450,7 +13383,7 @@ function downloadA4Patiya(id) {
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(15, 23, 42);
   doc.text(`Settlement #: ${s.settlementNo}`, 110, 24);
-  doc.text(`Date: ${s.date}`, 110, 29);
+  doc.text(`Date: ${formatDateDDMMYYYY(s.date)}`, 110, 29);
 
   // Dealer & Arrival Lot Banner
   const isKg = !!(s.isKg || (Array.isArray(s.items) && s.items.some(it => String(it.unit || '').toUpperCase() === 'KG' || it.isKg)));
@@ -12716,6 +13649,10 @@ function getFilteredDirectoryContacts(includeSearch = true) {
     filtered = filtered.filter(c => c.isBadDebtDefaulter || (Number(c.badDebtAmount) > 0));
   } else if (appState.directoryFilter === 'overdue' || appState.directorySubFilter === 'overdue') {
     filtered = filtered.filter(c => isContactOverdue(c));
+  } else if (appState.directoryFilter === 'buyers') {
+    filtered = filtered.filter(c => isContactBuyer(c));
+  } else if (appState.directoryFilter === 'sellers') {
+    filtered = filtered.filter(c => isContactSeller(c));
   }
   // 'all' keeps all parties
 
@@ -12723,6 +13660,53 @@ function getFilteredDirectoryContacts(includeSearch = true) {
   filtered.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
   return filtered;
+}
+
+function isContactSeller(c) {
+  if (!c) return false;
+  const cName = (c.name || '').trim().toLowerCase();
+  const hasCons = (appState.consignments || []).some(con =>
+    Number(con.dealerId) === Number(c.id) || (con.dealerName && con.dealerName.trim().toLowerCase() === cName)
+  );
+  if (hasCons) return true;
+  const hasSettle = (appState.settlements || []).some(st =>
+    Number(st.dealerId) === Number(c.id) || (st.dealerName && st.dealerName.trim().toLowerCase() === cName)
+  );
+  if (hasSettle) return true;
+  if (Number(c.payableBalance) > 0 || Number(c.openingPayable) > 0) return true;
+  if (c.openingBalanceType === 'payable' && Number(c.openingBalance) > 0) return true;
+  return false;
+}
+
+function isContactBuyer(c) {
+  if (!c) return false;
+  const cName = (c.name || '').trim().toLowerCase();
+  const hasSale = (appState.sales || []).some(sl =>
+    Number(sl.buyerId) === Number(c.id) || (sl.buyerName && sl.buyerName.trim().toLowerCase() === cName)
+  );
+  if (hasSale) return true;
+  if (Number(c.receivableBalance) > 0 || Number(c.openingReceivable) > 0) return true;
+  if (c.openingBalanceType === 'receivable' && Number(c.openingBalance) > 0) return true;
+  return false;
+}
+
+let showContactsPhoneCol = false;
+
+function toggleContactsPhoneCol() {
+  showContactsPhoneCol = !showContactsPhoneCol;
+  const thPhone = document.getElementById('thContactsPhone');
+  if (thPhone) thPhone.style.display = showContactsPhoneCol ? 'table-cell' : 'none';
+  const btn = document.getElementById('contactsPhoneToggleBtn');
+  if (btn) {
+    btn.style.background = showContactsPhoneCol ? '#eff6ff' : '';
+    btn.style.borderColor = showContactsPhoneCol ? '#0084ff' : '';
+    btn.style.color = showContactsPhoneCol ? '#0084ff' : '';
+  }
+  renderContactsList();
+}
+
+function toggleContactsSearchBox() {
+  toggleFilterSearchBox('filterContactsInput', 'contactsSearchToggleBtn');
 }
 
 function updateDirectoryTabUI() {
@@ -12734,57 +13718,36 @@ function updateDirectoryTabUI() {
 
 function updateDirectorySubFilterUI() {
   const group = document.getElementById('dirSubFilterGroup');
-  const allBtn = document.getElementById('dirSubFilterAllBtn');
-  const overdueBtn = document.getElementById('dirSubFilterOverdueBtn');
   const label = document.getElementById('dirSubAllLabel');
   const countAll = document.getElementById('dirSubCountAll');
-  const countOverdue = document.getElementById('dirSubCountOverdue');
+  if (!group) return;
 
-  if (!group || !allBtn || !overdueBtn) return;
+  const mode = appState.directoryFilter || 'all';
+  const labelMap = {
+    all: 'All Parties',
+    buyers: 'Buyers',
+    sellers: 'Sellers',
+    overdue: 'Overdue',
+    baddebt: 'Bad Debt'
+  };
+  if (label) label.textContent = labelMap[mode] || 'All Parties';
 
-  if (appState.directoryFilter === 'baddebt') {
-    group.style.display = 'none';
-    return;
-  }
-  group.style.display = 'inline-flex';
-
-  const contacts = appState.contacts || [];
-  if (label) label.textContent = 'All Parties';
-
-  const totalInScope = contacts.length;
-  const overdueInScope = contacts.filter(c => isContactOverdue(c)).length;
-
-  if (countAll) countAll.textContent = totalInScope;
-  if (countOverdue) countOverdue.textContent = overdueInScope;
-
-  const isOverdueActive = appState.directorySubFilter === 'overdue' || appState.directoryFilter === 'overdue';
-  if (isOverdueActive) {
-    allBtn.style.background = 'transparent';
-    allBtn.style.color = '#475569';
-    allBtn.classList.remove('active');
-
-    overdueBtn.style.background = '#dc2626';
-    overdueBtn.style.color = '#ffffff';
-    overdueBtn.classList.add('active');
-  } else {
-    allBtn.style.background = '#0084ff';
-    allBtn.style.color = '#ffffff';
-    allBtn.classList.add('active');
-
-    overdueBtn.style.background = 'transparent';
-    overdueBtn.style.color = overdueInScope > 0 ? '#b91c1c' : '#64748b';
-    overdueBtn.classList.remove('active');
-  }
+  const scoped = getFilteredDirectoryContacts(true);
+  if (countAll) countAll.textContent = scoped.length;
 }
 
 function filterDirectory(mode, btn) {
+  if (btn && mode !== 'all' && appState.directoryFilter === mode) {
+    mode = 'all';
+    btn = null;
+  }
   appState.directoryFilter = mode;
   appState.directorySubFilter = 'all';
 
   document.querySelectorAll('#view-dealers .view-tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) {
     btn.classList.add('active');
-  } else {
+  } else if (mode !== 'all') {
     const tabEl = document.getElementById(`dirTab_${mode}`);
     if (tabEl) tabEl.classList.add('active');
   }
@@ -12805,29 +13768,19 @@ function renderContactsList() {
 
   updateDirectorySubFilterUI();
 
+  const thPhone = document.getElementById('thContactsPhone');
+  if (thPhone) thPhone.style.display = showContactsPhoneCol ? 'table-cell' : 'none';
+
   const filtered = getFilteredDirectoryContacts(true);
   updateContactsSelectionUI(filtered);
 
+  const colSpanCount = showContactsPhoneCol ? 5 : 4;
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:32px; color:#64748b;">No matching contacts found.</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="${colSpanCount}" style="text-align:center; padding:32px; color:#64748b;">No matching contacts found.</td></tr>`;
     return;
   }
 
   tbody.innerHTML = filtered.map(c => {
-    let statusBadge = '';
-    const isBypassed = (Number(c.creditLimit) === -1 && Number(c.creditPeriod) === -1) || !!c.bypassCreditCheck;
-    const unsettledLots = getDealerUnsettledConsignmentsCount(c.id, c.name);
-
-    if (c.isBadDebtDefaulter) {
-      statusBadge = `<span class="badge badge-red" style="font-weight:700;" title="${c.badDebtReason || 'Marked as Bad Debt Defaulter'}"><i class="fas fa-ban"></i> Defaulter (Bad Debt)</span>`;
-    } else if (c.isOverdue && !isBypassed) {
-      statusBadge = `<span class="badge badge-red" style="font-weight:700;"><i class="fas fa-clock"></i> ${c.daysOverdue}d late</span>`;
-    } else if (unsettledLots > 0) {
-      statusBadge = `<span class="badge badge-purple" style="font-weight:700;" title="${unsettledLots} consignment(s) awaiting settlement"><i class="fas fa-calculator"></i> ${unsettledLots} ${unsettledLots === 1 ? 'Lot' : 'Lots'} to Settle</span>`;
-    } else {
-      statusBadge = '<span class="badge badge-green">Clear</span>';
-    }
-
     let netPosHtml = '';
     if (c.isBadDebtDefaulter && (c.badDebtAmount > 0 || c.rawReceivable > 0)) {
       const writtenOffAmt = c.badDebtAmount || c.rawReceivable || 0;
@@ -12848,23 +13801,14 @@ function renderContactsList() {
           <input type="checkbox" class="batch-chk contact-select-chk" value="${c.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectContact(${c.id}, this.checked)" title="Select person for deletion"/>
         </td>
         <td><strong style="cursor:pointer; color:#0f172a;" onclick="openStatementModal(${c.id})">${c.name}</strong></td>
-        <td>${c.phone || '-'}</td>
+        <td class="td-contacts-phone" style="display:${showContactsPhoneCol ? 'table-cell' : 'none'};">${c.phone || '-'}</td>
         <td class="num">
           ${netPosHtml}
         </td>
-        <td>${statusBadge}</td>
-        <td class="table-action-cell">
-          <div class="table-actions-group">
-            ${unsettledLots > 0 ? `<button class="btn btn-purple btn-sm" onclick="openPatiyaForDealer('${c.name.replace(/'/g, "\\'")}')" title="Settle Crates"><i class="fas fa-calculator"></i> Settle</button>` : ''}
-            ${(c.payableBalance > 0 || c.netBalance > 0) ? `<button class="btn btn-outline btn-sm" onclick="openPaymentForDealer('${c.name.replace(/'/g, "\\'")}', ${c.id})" title="Pay Money"><i class="fas fa-hand-holding-dollar" style="color:#d97706;"></i> Pay</button>` : ''}
-            ${(!c.isBadDebtDefaulter && (c.receivableBalance > 0 || c.netBalance < 0)) ? `<button class="btn btn-green btn-sm" onclick="openPaymentForBuyer('${c.name.replace(/'/g, "\\'")}', ${c.id})" title="Collect Money"><i class="fas fa-sack-dollar"></i> Collect</button>` : ''}
-            <button class="btn btn-outline btn-sm btn-icon" onclick="openBalancePreviewModal(${c.id})" title="Preview Breakdown & Passbook"><i class="fas fa-eye" style="color:#0284c7;"></i></button>
-            ${c.phone && !c.isBadDebtDefaulter ? `<button class="btn btn-wa btn-sm btn-icon" onclick="sendWhatsAppFollowup('${c.phone}', '${c.name.replace(/'/g, "\\'")}', ${c.receivableBalance}, ${c.daysOverdue})" title="WhatsApp"><i class="fab fa-whatsapp"></i></button>` : ''}
-            ${(!c.isBadDebtDefaulter && (c.receivableBalance > 0 || c.isOverdue)) ? `<button class="btn btn-danger btn-sm btn-icon" onclick="openBadDebtModal(${c.id})" title="Consider as Bad Debt"><i class="fas fa-ban"></i></button>` : ''}
-            ${c.isBadDebtDefaulter ? `<button class="btn btn-outline btn-sm btn-icon" onclick="openRestoreBadDebtModal(${c.id})" title="Restore Account from Bad Debt" style="color:#0284c7; border-color:#0284c7;"><i class="fas fa-rotate-left"></i></button>` : ''}
-            <button class="btn btn-ghost btn-sm btn-icon" onclick="editPartyAccount(${c.id})" title="Edit Party"><i class="fas fa-pen"></i></button>
-            <button class="btn btn-danger btn-sm btn-icon" onclick="deleteContactSingle(${c.id})" title="Delete Party"><i class="fas fa-trash"></i></button>
-          </div>
+        <td class="table-action-cell" style="text-align:center;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleContactOptionsMenu(event, ${c.id})" style="padding:4px 9px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
+            <i class="fas fa-ellipsis-vertical"></i> Options
+          </button>
         </td>
       </tr>
     `;
@@ -14216,6 +15160,10 @@ function onPaymentsFilterChange() {
   renderPaymentsList();
 }
 
+function togglePaymentsSearchBox() {
+  toggleFilterSearchBox('filterPaymentsInput', 'paymentsSearchToggleBtn');
+}
+
 function resetPaymentsFilter() {
   const selType = document.getElementById('filterPaymentsType');
   if (selType) selType.value = 'all';
@@ -14235,8 +15183,7 @@ function resetPaymentsFilter() {
   const btnReset = document.getElementById('btnResetPaymentsFilter');
   if (btnReset) btnReset.style.display = 'none';
 
-  const qInp = document.getElementById('filterPaymentsInput');
-  if (qInp) qInp.value = '';
+  resetFilterSearchBox('filterPaymentsInput', 'paymentsSearchToggleBtn');
 
   renderPaymentsList();
 }
@@ -14322,7 +15269,7 @@ function renderPaymentsList() {
   if (filtered.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+        <td colspan="5" style="text-align:center; padding:32px; color:#64748b;">
           <i class="fas fa-filter-circle-xmark" style="font-size:24px; color:#cbd5e1; margin-bottom:8px; display:block;"></i>
           No payment records found matching active filter & period.
           <div style="margin-top:6px;">
@@ -14366,19 +15313,13 @@ function renderPaymentsList() {
         <td style="text-align:center; vertical-align:middle;">
           <input type="checkbox" class="batch-chk payment-select-chk" value="${p.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectPayment(${p.id}, this.checked)" title="Select payment for deletion"/>
         </td>
-        <td>${p.date}</td>
+        <td>${formatDateDDMMYYYY(p.date)}</td>
         <td><strong>${p.contactName}</strong> ${flowBadge}</td>
-        <td class="num" style="font-family:var(--font-mono); font-size:14px; ${amountStyle}">
+        <td class="num" style="font-family:var(--font-mono); font-size:13.5px; ${amountStyle}">
           ${prefix}₹${p.amount.toLocaleString('en-IN')}
         </td>
-        <td class="num" style="font-family:var(--font-mono); color:#d97706;">
-          ${p.settlementDiscount > 0 ? `₹${p.settlementDiscount.toLocaleString('en-IN')}` : '-'}
-        </td>
-        <td>${p.paymentMode} ${p.referenceNo && !p.referenceNo.startsWith('PAY-') ? `<small>(${p.referenceNo})</small>` : ''}</td>
-        <td class="table-action-cell">
-          <div class="table-actions-group">
-            <button class="btn btn-danger btn-sm" onclick="deletePaymentEntry(${p.id})" title="Delete"><i class="fas fa-trash"></i></button>
-          </div>
+        <td class="table-action-cell" style="text-align:center;">
+          <button class="btn btn-danger btn-sm" onclick="deletePaymentEntry(${p.id})" title="Delete"><i class="fas fa-trash"></i></button>
         </td>
       </tr>
     `;
@@ -14935,6 +15876,15 @@ async function loadStockBoard() {
   }
 }
 
+function toggleInventorySearchBox() {
+  toggleFilterSearchBox('filterInventoryInput', 'inventorySearchToggleBtn');
+}
+
+function resetInventorySearch() {
+  resetFilterSearchBox('filterInventoryInput', 'inventorySearchToggleBtn');
+  renderGodownStockList();
+}
+
 function renderGodownStockList() {
   const container = document.getElementById('godownStockCardsList');
   if (!container) return;
@@ -14959,47 +15909,49 @@ function renderGodownStockList() {
     </div>
   ` : '';
 
-  // Filter out any items with no live stock or no live dealers
+  // Filter out any items with no live stock or no live dealers, then apply search query
+  const q = (document.getElementById('filterInventoryInput')?.value || '').trim().toLowerCase();
   const validItems = (appState.inventory || []).filter(item => {
     const liveDealers = Object.entries(item.byDealer || {}).filter(([name, d]) => (d.crates > 0 || d.kg > 0));
-    return liveDealers.length > 0 && (item.totalCrates > 0 || item.totalKg > 0);
+    if (!(liveDealers.length > 0 && (item.totalCrates > 0 || item.totalKg > 0))) return false;
+    if (q) {
+      const matchVar = (item.variety || '').toLowerCase().includes(q);
+      const matchDealer = liveDealers.some(([name]) => name.toLowerCase().includes(q));
+      return matchVar || matchDealer;
+    }
+    return true;
   });
 
   if (validItems.length === 0) {
-    container.innerHTML = pendingBannerHtml + '<div style="text-align:center; padding:48px; color:#64748b; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0;"><i class="fas fa-boxes-stacked" style="font-size:32px; color:#cbd5e1; margin-bottom:12px; display:block;"></i>No stock in godown yet. Remaining balance from today moves to godown once the day ends.</div>';
+    if (q) {
+      container.innerHTML = pendingBannerHtml + `<div style="text-align:center; padding:36px; color:#64748b; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0;">No stock matching "${q}".<div style="margin-top:10px;"><button class="btn btn-outline btn-sm" onclick="resetInventorySearch()"><i class="fas fa-rotate-left"></i> Reset Search</button></div></div>`;
+    } else {
+      container.innerHTML = pendingBannerHtml + '<div style="text-align:center; padding:48px; color:#64748b; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0;"><i class="fas fa-boxes-stacked" style="font-size:32px; color:#cbd5e1; margin-bottom:12px; display:block;"></i>No stock in godown yet. Remaining balance from today moves to godown once the day ends.</div>';
+    }
     return;
   }
 
   container.innerHTML = pendingBannerHtml + validItems.map(item => {
-    const specText = `${item.totalCrates} Crate${item.totalCrates === 1 ? '' : 's'}`;
-
     return `
-      <div class="data-table-box" style="margin-bottom:16px; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s;">
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:16px 20px; flex-wrap:wrap; gap:14px;">
-          <!-- Left: Variety Icon, Name & Live Weight / Crates Badge -->
-          <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-            <div style="width:44px; height:44px; border-radius:10px; background:#f0f9ff; border:1px solid #bae6fd; display:flex; align-items:center; justify-content:center; color:#0084ff; font-size:18px;">
+      <div class="data-table-box" style="margin-bottom:0; background:#ffffff; border-radius:12px; border:1px solid #e2e8f0; box-shadow:0 2px 8px rgba(15,23,42,0.04); transition:all 0.2s;">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; flex-wrap:wrap; gap:12px;">
+          <!-- Left: Variety Icon & Name -->
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:40px; height:40px; border-radius:10px; background:#f0f9ff; border:1px solid #bae6fd; display:flex; align-items:center; justify-content:center; color:#0084ff; font-size:17px;">
               <i class="fas fa-fish"></i>
             </div>
-            <div>
-              <div style="font-weight:800; font-size:16px; color:#0f172a; letter-spacing:-0.2px;">
-                ${item.variety}
-              </div>
-              <div style="margin-top:3px;">
-                <span class="badge badge-blue" style="font-size:12.5px; font-weight:800; padding:4px 11px; background:#eff6ff; color:#0284c7; border:1.5px solid #bfdbfe; border-radius:6px;">
-                  <i class="fas fa-weight-hanging" style="font-size:11px; margin-right:4px;"></i> Total: ${specText}
-                </span>
-              </div>
+            <div style="font-weight:800; font-size:15.5px; color:#0f172a; letter-spacing:-0.2px;">
+              ${item.variety}
             </div>
           </div>
 
-          <!-- Right: Exactly the 2 buttons requested: Preview Consignment & Delete Stock -->
-          <div style="display:flex; align-items:center; gap:10px;">
-            <button class="btn btn-outline btn-sm" onclick="previewStockContribution('${item.variety.replace(/'/g, "\\'")}')" title="Preview Consignors Contribution" style="border-color:#0284c7; color:#0284c7; background:#f0f9ff; font-weight:700; font-size:12.5px; padding:7px 15px; border-radius:8px; display:inline-flex; align-items:center; gap:7px; box-shadow:0 1px 3px rgba(2,132,199,0.08);">
-              <i class="fas fa-eye" style="color:#0284c7;"></i> Preview Consignment
+          <!-- Right: Icon-only Preview & Delete buttons -->
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="previewStockContribution('${item.variety.replace(/'/g, "\\'")}')" title="Preview Consignment" style="border-color:#0284c7; color:#0284c7; background:#f0f9ff; padding:7px 11px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-eye" style="color:#0284c7;"></i>
             </button>
-            <button class="btn btn-danger btn-sm" onclick="deleteStockVariety('${item.variety.replace(/'/g, "\\'")}')" title="Delete and write off stock" style="font-weight:700; font-size:12.5px; padding:7px 15px; border-radius:8px; display:inline-flex; align-items:center; gap:7px;">
-              <i class="fas fa-trash"></i> Delete Stock
+            <button class="btn btn-danger btn-sm" onclick="deleteStockVariety('${item.variety.replace(/'/g, "\\'")}')" title="Delete Stock" style="padding:7px 11px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;">
+              <i class="fas fa-trash"></i>
             </button>
           </div>
         </div>
@@ -15204,7 +16156,7 @@ function handleCtrlKSearch(q) {
         <span class="badge badge-blue">View</span>
       </div>
       <div class="ctrl-k-item" onclick="closeModal('searchModal'); openArrivalModal();">
-        <div><i class="fas fa-truck-ramp-box" style="margin-right:8px; color:#0084ff;"></i> Record Fish In (Arrival)</div>
+        <div><i class="fas fa-truck-ramp-box" style="margin-right:8px; color:#0084ff;"></i> Record Arrivals</div>
         <span class="badge badge-green">Action</span>
       </div>
       <div class="ctrl-k-item" onclick="closeModal('searchModal'); openSaleModal();">
@@ -15254,7 +16206,7 @@ function handleCtrlKSearch(q) {
     ) {
       matches.push({
         title: `Arrival ${c.consignmentNo} - ${c.dealerName}`,
-        sub: `Inward (${(c.items || []).map(it => `${it.crates}c ${it.variety}`).join(', ')}) · ${c.date}`,
+        sub: `Inward (${(c.items || []).map(it => `${it.crates}c ${it.variety}`).join(', ')}) · ${formatDateDDMMYYYY(c.date)}`,
         action: () => { switchTo('arrivals'); }
       });
     }
@@ -15270,7 +16222,7 @@ function handleCtrlKSearch(q) {
     ) {
       matches.push({
         title: `Sale Bill ${s.billNo || ('#' + s.id)} - ${s.buyerName}`,
-        sub: `₹${(s.total || 0).toLocaleString('en-IN')} (${s.date}) · ${fishDesc}`,
+        sub: `₹${(s.total || 0).toLocaleString('en-IN')} (${formatDateDDMMYYYY(s.date)}) · ${fishDesc}`,
         action: () => viewSaleBill(s.id)
       });
     }
@@ -15562,7 +16514,7 @@ function onCustomReportFilterChanged() {
 
   tbody.innerHTML = rows.slice(0, 50).map(r => `
     <tr>
-      <td>${r.date}</td>
+      <td>${formatDateDDMMYYYY(r.date)}</td>
       <td><span class="badge ${r.typeBadge}">${r.type}</span></td>
       <td><strong style="font-family:var(--font-mono);">${r.refNo}</strong></td>
       <td><strong>${r.partyName}</strong></td>
