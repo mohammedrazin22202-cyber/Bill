@@ -457,6 +457,7 @@ function normalizeConsignment(data) {
             weightKg,
             unsoldCrates,
             unsoldWeightKg,
+            unsoldLooseKg: Number(it.unsoldLooseKg) || 0,
             rateExpectation: Number(it.rateExpectation) || 0,
             notes: String(it.notes || '')
           };
@@ -511,7 +512,10 @@ function normalizeSale(data) {
           kgPerCrate,
           qty: qty || crates,
           rate,
-          amount
+          amount,
+          isSubSale: !!l.isSubSale,
+          openedCrates: Number(l.openedCrates) || 0,
+          openedCrateWeightKg: Number(l.openedCrateWeightKg) || 0
         };
       })
     : [];
@@ -788,6 +792,69 @@ async function getContactFinancials(contactId) {
 // INVENTORY & STOCK TRACKING
 // ─────────────────────────────────────────────────────────────────────────────
 
+async function adjustConsignmentStockForSaleLines(database, lines, direction) {
+  if (!Array.isArray(lines)) return;
+  for (const line of lines) {
+    if (!line || !line.consignmentId) continue;
+    const cons = await database.collection('consignments').findOne({ id: line.consignmentId });
+    if (!cons || !Array.isArray(cons.items)) continue;
+
+    const updatedItems = cons.items.map(it => {
+      if (it.variety !== line.variety) return it;
+      const curCrates = Number(it.unsoldCrates) || 0;
+      const curLooseKg = Number(it.unsoldLooseKg) || 0;
+      const curWeightKg = Number(it.unsoldWeightKg) || 0;
+
+      if (line.isSubSale) {
+        const openedCrates = Number(line.openedCrates) || 0;
+        const openedKg = Number(line.openedCrateWeightKg) || 0;
+        const soldKg = Number(line.qty) || 0;
+        if (direction === 'deduct') {
+          const remCrates = Math.max(0, curCrates - openedCrates);
+          const remLooseKg = Math.max(0, Math.round((curLooseKg + openedKg - soldKg) * 100) / 100);
+          const remWeightKg = curWeightKg > 0 ? Math.max(0, Math.round((curWeightKg - soldKg) * 100) / 100) : 0;
+          return { ...it, unsoldCrates: remCrates, unsoldLooseKg: remLooseKg, unsoldWeightKg: remWeightKg };
+        } else {
+          let nextCrates = curCrates;
+          let nextLooseKg = curLooseKg;
+          if (openedCrates > 0 && openedKg > 0 && (curLooseKg + soldKg) >= openedKg) {
+            nextCrates = Math.min(Number(it.crates) || 0, curCrates + openedCrates);
+            nextLooseKg = Math.max(0, Math.round((curLooseKg + soldKg - openedKg) * 100) / 100);
+          } else {
+            nextLooseKg = Math.round((curLooseKg + soldKg) * 100) / 100;
+          }
+          const nextWeightKg = (Number(it.weightKg) || 0) > 0 ? Math.min(Number(it.weightKg) || 0, curWeightKg + soldKg) : curWeightKg;
+          return { ...it, unsoldCrates: nextCrates, unsoldLooseKg: nextLooseKg, unsoldWeightKg: nextWeightKg };
+        }
+      }
+
+      const isKgLine = line.unit === 'Kg' || line.unit === 'KG' || cons.isKg || Number(line.kgPerCrate) > 0;
+      const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) : 0);
+      const lineKg = isKgLine
+        ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1)))
+        : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
+
+      if (direction === 'deduct') {
+        const remCrates = Math.max(0, curCrates - lineCrates);
+        const remWeightKg = isKgLine ? Math.max(0, curWeightKg - lineKg) : (remCrates === 0 ? 0 : Math.max(0, curWeightKg - lineKg));
+        return { ...it, unsoldCrates: remCrates, unsoldLooseKg: curLooseKg, unsoldWeightKg: remWeightKg };
+      } else {
+        return {
+          ...it,
+          unsoldCrates: Math.min(Number(it.crates) || 0, curCrates + lineCrates),
+          unsoldLooseKg: curLooseKg,
+          unsoldWeightKg: Math.min(Number(it.weightKg) || 0, curWeightKg + lineKg)
+        };
+      }
+    });
+
+    await database.collection('consignments').updateOne(
+      { id: cons.id },
+      { $set: { items: updatedItems, updated: Date.now() } }
+    );
+  }
+}
+
 async function getLiveStockSummary(todayParam = '') {
   const database = await connectDb();
   const consignments = await database.collection('consignments').find({}).toArray();
@@ -802,14 +869,18 @@ async function getLiveStockSummary(todayParam = '') {
     if (!isInGodown) continue;
     for (const it of (c.items || [])) {
       const uCrates = Number(it.unsoldCrates) || 0;
+      const looseKg = Number(it.unsoldLooseKg) || 0;
       let uKg = Number(it.unsoldWeightKg) || 0;
       const isKgItem = c.isKg || it.unit === 'KG' || it.unit === 'Kg';
-      if (!isKgItem && uCrates <= 0) {
+      if (!isKgItem && uCrates <= 0 && looseKg <= 0) {
         uKg = 0;
       }
+      if (looseKg > 0 && uKg <= 0) {
+        uKg = looseKg;
+      }
 
-      // Do not include if crates are sold (0 crates and 0 kg)
-      if (uCrates <= 0 && uKg <= 0) {
+      // Do not include if crates and loose KG are all sold
+      if (uCrates <= 0 && uKg <= 0 && looseKg <= 0) {
         continue;
       }
 
@@ -2631,55 +2702,12 @@ const server = http.createServer(async (req, res) => {
 
       // Check existing sale to handle edits/stock changes
       const existing = await database.collection('sales').findOne({ id: sale.id });
-      if (existing) {
-        // Revert stock for existing lines
-        for (const oldLine of existing.lines) {
-          if (oldLine.consignmentId) {
-            const cons = await database.collection('consignments').findOne({ id: oldLine.consignmentId });
-            if (cons) {
-              const lineCrates = Number(oldLine.crates) > 0 ? Number(oldLine.crates) : ((oldLine.unit === 'Crate' || oldLine.unit === 'Box') ? Number(oldLine.qty) : 0);
-              const oldIsKg = oldLine.unit === 'Kg' || oldLine.unit === 'KG' || cons.isKg || Number(oldLine.kgPerCrate) > 0;
-              const lineKg = oldIsKg ? (Number(oldLine.qty) || (lineCrates * (Number(oldLine.kgPerCrate) || 1))) : (Number(oldLine.crates) > 0 && Number(oldLine.kgPerCrate) > 0 ? Number(oldLine.crates) * Number(oldLine.kgPerCrate) : 0);
-              const updatedItems = cons.items.map(it => {
-                if (it.variety === oldLine.variety) {
-                  return {
-                    ...it,
-                    unsoldCrates: Math.min(it.crates, (it.unsoldCrates || 0) + lineCrates),
-                    unsoldWeightKg: Math.min(it.weightKg, (it.unsoldWeightKg || 0) + lineKg)
-                  };
-                }
-                return it;
-              });
-              await database.collection('consignments').updateOne({ id: cons.id }, { $set: { items: updatedItems, updated: Date.now() } });
-            }
-          }
-        }
+      if (existing && Array.isArray(existing.lines)) {
+        await adjustConsignmentStockForSaleLines(database, existing.lines, 'restore');
       }
 
       // Deduct stock from the chosen consignments
-      for (const line of sale.lines) {
-        if (line.consignmentId) {
-          const cons = await database.collection('consignments').findOne({ id: line.consignmentId });
-          if (cons) {
-            const isKgSale = line.unit === 'Kg' || line.unit === 'KG' || cons.isKg || Number(line.kgPerCrate) > 0;
-            const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) : 0);
-            const lineKg = isKgSale ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1))) : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
-            const updatedItems = cons.items.map(it => {
-              if (it.variety === line.variety) {
-                const remCrates = Math.max(0, (it.unsoldCrates || 0) - lineCrates);
-                const remKg = isKgSale ? Math.max(0, (it.unsoldWeightKg || 0) - lineKg) : (remCrates === 0 ? 0 : Math.max(0, (it.unsoldWeightKg || 0) - lineKg));
-                return {
-                  ...it,
-                  unsoldCrates: remCrates,
-                  unsoldWeightKg: remKg
-                };
-              }
-              return it;
-            });
-            await database.collection('consignments').updateOne({ id: cons.id }, { $set: { items: updatedItems, updated: Date.now() } });
-          }
-        }
-      }
+      await adjustConsignmentStockForSaleLines(database, sale.lines, 'deduct');
 
       await database.collection('sales').replaceOne({ id: sale.id }, sale, { upsert: true });
       return sendJson(res, sale);
@@ -2700,29 +2728,8 @@ const server = http.createServer(async (req, res) => {
       for (const id of ids) {
         const sale = await database.collection('sales').findOne({ id });
         if (sale) {
-          // Revert stock
           if (Array.isArray(sale.lines)) {
-            for (const line of sale.lines) {
-              if (line.consignmentId) {
-                const cons = await database.collection('consignments').findOne({ id: line.consignmentId });
-                if (cons && Array.isArray(cons.items)) {
-                  const isKgDel = line.unit === 'Kg' || line.unit === 'KG' || cons.isKg || Number(line.kgPerCrate) > 0;
-                  const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) : 0);
-                  const lineKg = isKgDel ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1))) : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
-                  const updatedItems = cons.items.map(it => {
-                    if (it.variety === line.variety) {
-                      return {
-                        ...it,
-                        unsoldCrates: Math.min(it.crates, (it.unsoldCrates || 0) + lineCrates),
-                        unsoldWeightKg: Math.min(it.weightKg, (it.unsoldWeightKg || 0) + lineKg)
-                      };
-                    }
-                    return it;
-                  });
-                  await database.collection('consignments').updateOne({ id: cons.id }, { $set: { items: updatedItems, updated: Date.now() } });
-                }
-              }
-            }
+            await adjustConsignmentStockForSaleLines(database, sale.lines, 'restore');
           }
           await database.collection('sales').deleteOne({ id });
           deletedCount++;
@@ -2740,27 +2747,8 @@ const server = http.createServer(async (req, res) => {
       const database = await connectDb();
       const sale = await database.collection('sales').findOne({ id });
       if (sale) {
-        // Revert stock
-        for (const line of sale.lines) {
-          if (line.consignmentId) {
-            const cons = await database.collection('consignments').findOne({ id: line.consignmentId });
-            if (cons) {
-              const isKgDel = line.unit === 'Kg' || line.unit === 'KG' || cons.isKg || Number(line.kgPerCrate) > 0;
-              const lineCrates = Number(line.crates) > 0 ? Number(line.crates) : ((line.unit === 'Crate' || line.unit === 'Box') ? Number(line.qty) : 0);
-              const lineKg = isKgDel ? (Number(line.qty) || (lineCrates * (Number(line.kgPerCrate) || 1))) : (Number(line.crates) > 0 && Number(line.kgPerCrate) > 0 ? Number(line.crates) * Number(line.kgPerCrate) : 0);
-              const updatedItems = cons.items.map(it => {
-                if (it.variety === line.variety) {
-                  return {
-                    ...it,
-                    unsoldCrates: Math.min(it.crates, (it.unsoldCrates || 0) + lineCrates),
-                    unsoldWeightKg: Math.min(it.weightKg, (it.unsoldWeightKg || 0) + lineKg)
-                  };
-                }
-                return it;
-              });
-              await database.collection('consignments').updateOne({ id: cons.id }, { $set: { items: updatedItems, updated: Date.now() } });
-            }
-          }
+        if (Array.isArray(sale.lines)) {
+          await adjustConsignmentStockForSaleLines(database, sale.lines, 'restore');
         }
         await database.collection('sales').deleteOne({ id });
       }
@@ -2935,12 +2923,14 @@ const server = http.createServer(async (req, res) => {
       const receivedVarietiesMap = {};
       let arrivalCratesToday = 0;
       let unsoldCrates = 0;
+      let unsoldLooseKg = 0;
 
       for (const c of targetConsignments) {
         for (const it of (c.items || [])) {
           const varName = (it.variety || 'Fish').trim();
           const lineTotal = Number(it.crates) || 0;
           const lineUnsold = Number(it.unsoldCrates !== undefined ? it.unsoldCrates : it.crates) || 0;
+          unsoldLooseKg += Number(it.unsoldLooseKg) || 0;
 
           arrivalCratesToday += lineTotal;
           if (!receivedVarietiesMap[varName]) {
@@ -2989,6 +2979,7 @@ const server = http.createServer(async (req, res) => {
         defaultCommissionVal: (dealer.defaultCommissionVal !== undefined && dealer.defaultCommissionVal !== null && dealer.defaultCommissionVal !== 0) ? dealer.defaultCommissionVal : '',
         arrivalCratesToday,
         unsoldCratesRemaining: unsoldCrates,
+        unsoldLooseKgRemaining: unsoldLooseKg,
         lorryBhada: totalLorryBhada,
         previousBalance
       });
@@ -3388,6 +3379,7 @@ const server = http.createServer(async (req, res) => {
             const target = variety.trim().toLowerCase();
             if (v === target || v.startsWith(target) || target.startsWith(v)) {
               it.unsoldCrates = 0;
+              it.unsoldLooseKg = 0;
               it.unsoldWeightKg = 0;
               changed = true;
             }
