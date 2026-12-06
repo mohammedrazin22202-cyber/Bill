@@ -1,1 +1,73 @@
-[]
+[
+  {
+    "id": 1796369283086,
+    "settlementNo": "SET-1796369283086",
+    "date": "2026-12-04",
+    "isKg": true,
+    "dealerId": 1796129961659,
+    "dealerName": "ATSF",
+    "arrivalCrates": 1,
+    "items": [
+      {
+        "id": 1,
+        "consignmentId": null,
+        "consignmentNo": "",
+        "variety": "Vanjaram",
+        "unit": "KG",
+        "isKg": true,
+        "crates": 0,
+        "kgPerCrate": 0,
+        "kgSold": 35,
+        "qtySold": 35,
+        "realizedRevenue": 4900,
+        "systemAvgRate": 0,
+        "reportedRate": 140,
+        "reportedGross": 4900,
+        "brokingProfit": 0
+      },
+      {
+        "id": 2,
+        "consignmentId": null,
+        "consignmentNo": "",
+        "variety": "Vanjaram",
+        "unit": "KG",
+        "isKg": true,
+        "crates": 0,
+        "kgPerCrate": 0,
+        "kgSold": 15,
+        "qtySold": 15,
+        "realizedRevenue": 6900,
+        "systemAvgRate": 0,
+        "reportedRate": 460,
+        "reportedGross": 6900,
+        "brokingProfit": 0
+      }
+    ],
+    "totalQtySold": 50,
+    "totalRealizedRevenue": 11800,
+    "totalReportedGross": 11800,
+    "totalBrokingProfit": 0,
+    "averageRate": 236,
+    "expenses": [],
+    "totalExpenses": 0,
+    "consignmentId": 1796368198119,
+    "consignmentIds": [
+      1796368198119
+    ],
+    "commissionType": "percent",
+    "commissionRate": 0,
+    "commissionAmount": 0,
+    "adjustments": 0,
+    "netConsignmentAmount": 11800,
+    "netPayableToDealer": 11800,
+    "previousBalance": 0,
+    "totalBalanceDue": 11800,
+    "cashPaidToday": 0,
+    "cashPaidPayee": "",
+    "closingBalance": 11800,
+    "unsoldCratesCarriedForward": 1,
+    "notes": "",
+    "created": 1796369283086,
+    "updated": 1796369283086
+  }
+]

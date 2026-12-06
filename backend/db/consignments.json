@@ -173,5 +173,44 @@
     "notes": "",
     "created": 1796130075012,
     "updated": 1796130075012
+  },
+  {
+    "id": 1796368198119,
+    "consignmentNo": "INW-1796368198119",
+    "date": "2026-12-04",
+    "dealerId": 1796129961659,
+    "dealerName": "ATSF",
+    "vehicleNo": "",
+    "driverPhone": "",
+    "lorryBhada": 0,
+    "lorryBhadaMode": "Cash",
+    "lorryBhadaNotes": "",
+    "isKg": true,
+    "items": [
+      {
+        "id": 1,
+        "variety": "Vanjaram",
+        "unit": "KG",
+        "crates": 1,
+        "kgPerCrate": 50,
+        "weightKg": 50,
+        "unsoldCrates": 0,
+        "unsoldWeightKg": 0,
+        "unsoldLooseKg": 0,
+        "rateExpectation": 0,
+        "notes": ""
+      }
+    ],
+    "status": "Settled",
+    "isSettled": true,
+    "movedToGodown": false,
+    "movedToGodownAt": null,
+    "settlementId": 1796369283086,
+    "settlementNo": "SET-1796369283086",
+    "settledDate": "2026-12-04",
+    "notes": "",
+    "created": 1796368198119,
+    "updated": 1796369283129,
+    "settledAt": 1796369283129
   }
 ]
