@@ -2678,7 +2678,7 @@ th:last-child {
     </button>
     <button class="menu-item" data-view="inventory">
       <i class="fa-solid fa-cube"></i>
-      <span>Inventory</span>
+      <span>Ground</span>
     </button>
     <button class="menu-item" data-view="dealers">
       <i class="fa-solid fa-user-group"></i>
@@ -2699,7 +2699,7 @@ th:last-child {
     <button class="menu-item" data-view="settings">
       <i class="fa-solid fa-gear"></i>
       <span>Settings</span>
-      <i class="fa-solid fa-lock" id="sidebarSettingsLockIcon" style="font-size:10px; margin-left:auto; opacity:0.65;" title="PIN Protected (8181)"></i>
+      <i class="fa-solid fa-lock" id="sidebarSettingsLockIcon" style="font-size:10px; margin-left:auto; opacity:0.65;" title="PIN Protected"></i>
     </button>
   </nav>
 
@@ -3072,7 +3072,7 @@ th:last-child {
 
               </div>
             </div>
-            <a class="card-action-link" onclick="switchTo('inventory')">View Full Inventory <i class="fa-solid fa-arrow-right"></i></a>
+            <a class="card-action-link" onclick="switchTo('inventory')">View Full Ground <i class="fa-solid fa-arrow-right"></i></a>
           </div>
 
           <div class="fish-cards-grid" id="fishCratesGrid">
@@ -3494,7 +3494,7 @@ th:last-child {
   <div class="view-container" id="view-inventory">
     <div class="view-sub-header-bar">
       <div>
-        <h1 class="view-heading-title">Inventory</h1>
+        <h1 class="view-heading-title">Ground</h1>
 
       </div>
       <div style="display:flex; align-items:center; gap:6px;">
@@ -3920,6 +3920,7 @@ th:last-child {
       </div>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-outline" id="btnRefreshReports" onclick="refreshReportsView()" title="Refresh live report data"><i class="fas fa-rotate"></i> Refresh</button>
+        <button class="btn btn-green" onclick="openDailyReportModal()"><i class="fas fa-calendar-day"></i> Download Daily Report</button>
         <button class="btn btn-primary" onclick="openCustomReportModal()"><i class="fas fa-download"></i> Download Report</button>
       </div>
     </div>
@@ -4153,10 +4154,10 @@ th:last-child {
             <div class="settings-toggle-row">
               <div class="settings-toggle-info">
                 <h4><i class="fa-solid fa-lock" style="color:#0084ff;"></i> Settings Access Security PIN</h4>
-                <p>Protect the Settings tab with a 4-digit security PIN. Default PIN: <strong>8181</strong>.</p>
+                <p>Change the 4-digit PIN used to unlock Settings and reset data.</p>
               </div>
               <div style="width:130px;">
-                <input type="text" id="setSettingsPin" maxlength="4" placeholder="8181" style="font-weight:800; font-family:monospace; letter-spacing:4px; text-align:center; padding:7px 10px; border-radius:8px; border:1px solid #cbd5e1;" />
+                <input type="password" id="setSettingsPin" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="new-password" placeholder="••••" title="Enter new 4-digit PIN to change" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,4)" style="font-weight:800; font-family:monospace; letter-spacing:4px; text-align:center; padding:7px 10px; border-radius:8px; border:1px solid #cbd5e1;" />
               </div>
             </div>
           </div>
@@ -5717,8 +5718,50 @@ th:last-child {
 
     <div class="modal-bottom-actions">
       <button class="btn btn-outline" onclick="closeModal('customReportModal')">Close</button>
+      <button class="btn btn-green" onclick="closeModal('customReportModal'); openDailyReportModal();"><i class="fas fa-calendar-day"></i> Download Daily Report</button>
       <button class="btn btn-outline" onclick="downloadCustomReport('csv')"><i class="fas fa-file-csv" style="color:#10b981;"></i> Export CSV</button>
       <button class="btn btn-primary" onclick="downloadCustomReport('pdf')"><i class="fas fa-file-pdf"></i> Download PDF Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 12B: Download Daily Report (2-Page Format) -->
+<div class="modal-backdrop" id="dailyReportModal" onclick="if(event.target===this)closeModal('dailyReportModal')">
+  <div class="modal-window modal-xl" style="max-width:960px;">
+    <div class="modal-top-bar" style="background:#f8fafc;">
+      <div>
+        <span class="modal-headline"><i class="fas fa-calendar-day" style="color:#059669;"></i> Download Daily Report</span>
+        <div style="font-size:12px; color:#64748b; margin-top:2px;">2-page daily PDF: Ground Stock / Party Breakdown (Page 1) &amp; Cash Sales, Expenses, Credit Sales, Receipts (Page 2)</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('dailyReportModal')" title="Close">✕</button>
+    </div>
+
+    <div class="modal-scroll-body" style="padding:20px 22px;">
+      <!-- Date Controls -->
+      <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; flex-wrap:wrap; gap:12px; align-items:end; justify-content:space-between;">
+        <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:end;">
+          <div class="input-block" style="margin:0;">
+            <label><i class="fa-regular fa-calendar" style="color:#64748b;"></i> Report Date</label>
+            <input type="date" id="dailyReportDate" onchange="loadDailyReportPreview()" style="min-width:170px;"/>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="setDailyReportDate('today')">Today</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="setDailyReportDate('yesterday')">Yesterday</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="loadDailyReportPreview()" title="Refresh"><i class="fas fa-rotate"></i></button>
+          </div>
+        </div>
+        <div id="dailyReportDateBadge" class="badge badge-green" style="font-size:12px; padding:6px 12px;">Selected Date</div>
+      </div>
+
+      <!-- Preview Container -->
+      <div id="dailyReportPreviewBody">
+        <div style="text-align:center; padding:36px; color:#64748b;">Loading daily report data...</div>
+      </div>
+    </div>
+
+    <div class="modal-bottom-actions">
+      <button class="btn btn-outline" onclick="closeModal('dailyReportModal')">Close</button>
+      <button class="btn btn-green" id="btnDownloadDailyReportPdf" onclick="downloadDailyReportPDF()"><i class="fas fa-file-pdf"></i> Download Daily Report (PDF)</button>
     </div>
   </div>
 </div>
@@ -5874,6 +5917,14 @@ th:last-child {
 // ─────────────────────────────────────────────────────────────────────────────
 // STATE & APP INITIALIZATION
 // ─────────────────────────────────────────────────────────────────────────────
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 function getTodayIsoDate() {
   const d = new Date();
   const year = d.getFullYear();
@@ -6285,9 +6336,9 @@ let appSettings = {
   enableHourlyQuotes: true,
   quoteRotationFrequency: 'hourly',
   quoteManualCycle: true,
-  soundAlerts: true,
-  settingsPin: '8181'
+  soundAlerts: true
 };
+let _verifiedSettingsPin = null;
 
 function switchSettingsTab(tabName, btn) {
   document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
@@ -6366,7 +6417,7 @@ function loadSettingsForm() {
   setVal('setQuoteRotationFrequency', appSettings.quoteRotationFrequency || 'hourly');
   setVal('setQuoteManualCycle', appSettings.quoteManualCycle !== false);
   setVal('setSoundAlerts', appSettings.soundAlerts !== false);
-  setVal('setSettingsPin', appSettings.settingsPin || '8181');
+  setVal('setSettingsPin', '');
 }
 
 async function saveSettingsForm() {
@@ -6408,9 +6459,18 @@ async function saveSettingsForm() {
     enableHourlyQuotes: !!getVal('setEnableHourlyQuotes'),
     quoteRotationFrequency: getVal('setQuoteRotationFrequency') || 'hourly',
     quoteManualCycle: !!getVal('setQuoteManualCycle'),
-    soundAlerts: !!getVal('setSoundAlerts'),
-    settingsPin: String(getVal('setSettingsPin') || '8181').trim()
+    soundAlerts: !!getVal('setSoundAlerts')
   };
+  const requestedNewPin = String(getVal('setSettingsPin') || '').trim();
+  if (requestedNewPin) {
+    if (!/^\d{4}$/.test(requestedNewPin)) {
+      return showToast('Security PIN must be 4 digits', 'error');
+    }
+    const currentPin = _verifiedSettingsPin || (prompt('Enter your current 4-digit PIN to confirm PIN change:') || '').trim();
+    if (!currentPin) return;
+    newSettings.settingsPin = requestedNewPin;
+    newSettings.currentPin = currentPin;
+  }
 
   if (btn) {
     btn.disabled = true;
@@ -6423,21 +6483,22 @@ async function saveSettingsForm() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newSettings)
     });
+    const saved = await res.json().catch(() => ({}));
     if (res.ok) {
-      const saved = await res.json();
+      delete saved.settingsPin;
       appSettings = { ...appSettings, ...saved };
+      delete appSettings.settingsPin;
+      if (requestedNewPin) _verifiedSettingsPin = requestedNewPin;
+      setVal('setSettingsPin', '');
       localStorage.setItem('billify_app_settings', JSON.stringify(appSettings));
       applySettingsToUI();
       showToast('Settings saved successfully!', 'success');
     } else {
-      throw new Error('Server returned ' + res.status);
+      throw new Error(saved.error || ('Server returned ' + res.status));
     }
   } catch (err) {
     console.error('Save settings error:', err);
-    appSettings = { ...appSettings, ...newSettings };
-    localStorage.setItem('billify_app_settings', JSON.stringify(appSettings));
-    applySettingsToUI();
-    showToast('Saved locally in browser!', 'success');
+    showToast('Failed to save settings: ' + err.message, 'error');
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -6472,7 +6533,7 @@ async function resetSettingsToDefault() {
   }
 }
 
-// ── Settings PIN Lock Management (PIN: 8181) ──
+// ── Settings PIN Lock Management ──
 function isSettingsUnlocked() {
   return sessionStorage.getItem('settings_unlocked_session') === 'true';
 }
@@ -6525,32 +6586,47 @@ function togglePinVisibility() {
   }
 }
 
-function verifySettingsPin() {
+async function verifySettingsPin() {
   const inp = document.getElementById('settingsPinInput');
   const pin = (inp ? inp.value : '').trim();
-  const validPin = String(appSettings.settingsPin || '8181').trim();
+  const err = document.getElementById('settingsPinError');
+  if (!pin || pin.length < 4) {
+    if (err) err.textContent = 'Please enter your 4-digit PIN.';
+    return;
+  }
 
-  if (pin === validPin) {
-    sessionStorage.setItem('settings_unlocked_session', 'true');
-    closeSettingsPinModal();
-    updateSettingsLockUI();
-    showToast('Settings unlocked successfully.', 'success');
-    switchTo('settings');
-  } else {
-    const err = document.getElementById('settingsPinError');
-    if (err) err.textContent = 'Incorrect PIN. Access denied.';
-    if (inp) {
-      inp.classList.add('pin-shake');
-      setTimeout(() => {
-        inp.classList.remove('pin-shake');
-        inp.value = '';
-        inp.focus();
-      }, 400);
+  try {
+    const res = await fetch('/api/settings/verify-pin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok) {
+      _verifiedSettingsPin = pin;
+      sessionStorage.setItem('settings_unlocked_session', 'true');
+      closeSettingsPinModal();
+      updateSettingsLockUI();
+      showToast('Settings unlocked successfully.', 'success');
+      switchTo('settings');
+    } else {
+      if (err) err.textContent = data.error || 'Incorrect PIN. Access denied.';
+      if (inp) {
+        inp.classList.add('pin-shake');
+        setTimeout(() => {
+          inp.classList.remove('pin-shake');
+          inp.value = '';
+          inp.focus();
+        }, 400);
+      }
     }
+  } catch (e) {
+    if (err) err.textContent = 'Unable to verify PIN with server.';
   }
 }
 
 function lockSettings() {
+  _verifiedSettingsPin = null;
   sessionStorage.removeItem('settings_unlocked_session');
   updateSettingsLockUI();
 }
@@ -6571,7 +6647,7 @@ function updateSettingsLockUI() {
     } else {
       lockIcon.className = 'fa-solid fa-lock';
       lockIcon.style.color = '';
-      lockIcon.title = 'PIN Protected (8181)';
+      lockIcon.title = 'PIN Protected';
     }
   }
 }
@@ -6621,11 +6697,16 @@ async function handleRestoreFileSelected(event) {
       if (!parsed || !parsed.data) {
         throw new Error('Invalid backup file format');
       }
+      const pin = _verifiedSettingsPin || (prompt('Enter Security PIN to confirm database restore:') || '').trim();
+      if (!pin) {
+        event.target.value = '';
+        return;
+      }
       showToast('Restoring database records...', 'info');
       const res = await fetch('/api/backup/restore', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed)
+        body: JSON.stringify({ ...parsed, pin })
       });
       if (!res.ok) {
         const errJson = await res.json().catch(() => ({}));
@@ -9284,8 +9365,8 @@ function renderArrivalsList() {
         </td>
         <td style="white-space:nowrap;">${formatDateDDMMYYYY(c.date)}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#0f172a;">${total}</td>
-        <td><strong>${c.dealerName}</strong></td>
-        <td>${desc}</td>
+        <td><strong>${escapeHtml(c.dealerName)}</strong></td>
+        <td>${escapeHtml(desc)}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${isSettled ? '#7c3aed' : ((left > 0 || looseLeft > 0) ? '#0084ff' : '#059669')}">${leftDisplay}</td>
         <td class="table-action-cell" style="text-align:center;">
           <button type="button" class="btn btn-outline btn-sm" onclick="toggleArrivalOptionsMenu(event, ${c.id})" style="padding:4px 9px; font-size:11.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;">
@@ -10375,8 +10456,8 @@ function renderSalesList() {
         </td>
         <td style="white-space:nowrap;">${formatDateDDMMYYYY(g.date)}</td>
         <td>
-          <strong style="color:#0284c7; font-size:13px; cursor:pointer;" onclick="openSaleGroupDetails('${safeKey}')" title="Click to view all sales of ${g.dealerName}'s stock">${g.dealerName}</strong>
-          <div style="font-size:11px; color:#64748b; margin-top:2px;">${varList} · ${g.totalCrates > 0 ? `${g.totalCrates} Crates` : ''}${g.totalCrates > 0 && g.totalLooseKg > 0 ? ' + ' : ''}${g.totalLooseKg > 0 ? `${g.totalLooseKg} KG Loose` : (g.totalCrates === 0 ? '0 Crates' : '')} · ${g.entries.length} Sale${g.entries.length === 1 ? '' : 's'}</div>
+          <strong style="color:#0284c7; font-size:13px; cursor:pointer;" onclick="openSaleGroupDetails('${escapeHtml(safeKey)}')" title="Click to view all sales">${escapeHtml(g.dealerName)}</strong>
+          <div style="font-size:11px; color:#64748b; margin-top:2px;">${escapeHtml(varList)} · ${g.totalCrates > 0 ? `${g.totalCrates} Crates` : ''}${g.totalCrates > 0 && g.totalLooseKg > 0 ? ' + ' : ''}${g.totalLooseKg > 0 ? `${g.totalLooseKg} KG Loose` : (g.totalCrates === 0 ? '0 Crates' : '')} · ${g.entries.length} Sale${g.entries.length === 1 ? '' : 's'}</div>
         </td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; font-size:13.5px; color:#0f172a;">₹${g.totalAmount.toLocaleString('en-IN')}</td>
         <td class="table-action-cell" style="text-align:center;">
@@ -10480,10 +10561,10 @@ function openSaleGroupDetails(groupKey) {
       <tr>
         <td style="white-space:nowrap;">${formatDateDDMMYYYY(s.date)}</td>
         <td>
-          <strong style="color:#0f172a; cursor:pointer;" onclick="closeModal('saleGroupDetailsModal'); viewSaleBill(${s.id})">${s.buyerName}</strong>
+          <strong style="color:#0f172a; cursor:pointer;" onclick="closeModal('saleGroupDetailsModal'); viewSaleBill(${Number(s.id)})">${escapeHtml(s.buyerName)}</strong>
           ${s.isBadDebt ? '<span class="badge badge-red" style="font-size:10px; margin-left:4px;">BAD DEBT</span>' : ''}
         </td>
-        <td>${e.variety}${e.line?.isSubSale ? ' <span class="badge badge-amber" style="font-size:9.5px;">SUB</span>' : ''}</td>
+        <td>${escapeHtml(e.variety)}${e.line?.isSubSale ? ' <span class="badge badge-amber" style="font-size:9.5px;">SUB</span>' : ''}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700;">${rowQtyTxt}</td>
         <td class="num" style="font-family:var(--font-mono);">₹${e.rate.toLocaleString('en-IN')}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">₹${e.amount.toLocaleString('en-IN')}</td>
@@ -12462,7 +12543,7 @@ function openPatiyaBreakdownModal(id) {
   const bodyEl = document.getElementById('patBdModalBody');
   const footerEl = document.getElementById('patBdModalFooter');
 
-  if (titleEl) titleEl.innerHTML = `<i class="fas fa-calculator" style="color:#7c3aed;"></i> ${s.dealerName || 'Dealer'}`;
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-calculator" style="color:#7c3aed;"></i> ${escapeHtml(s.dealerName || 'Dealer')}`;
   if (subEl) subEl.textContent = `${formatDateDDMMYYYY(s.date)} • ${arrLot}`;
 
   if (bodyEl) {
@@ -12761,7 +12842,7 @@ function renderPatiyaList() {
           <input type="checkbox" class="batch-chk patiya-select-chk" value="${s.id}" ${isSelected ? 'checked' : ''} onchange="toggleSelectPatiya(${s.id}, this.checked)" title="Select settlement for deletion"/>
         </td>
         <td>${formatDateDDMMYYYY(s.date)}</td>
-        <td><strong style="color:#0284c7; font-size:13.5px;">${s.dealerName}</strong></td>
+        <td><strong style="color:#0284c7; font-size:13.5px;">${escapeHtml(s.dealerName)}</strong></td>
         <td class="num" style="font-family:var(--font-mono); font-weight:800; color:#047857; font-size:14.5px;">
           ₹${closingBal.toLocaleString('en-IN')}
         </td>
@@ -14924,7 +15005,7 @@ function renderStatementView() {
     const isArrival = r.type === 'CONSIGNMENT_INWARD';
     let descHtml = '';
     if (isArrival) {
-      descHtml = `<span style="font-weight:600;">${r.description || `Fish Arrival (${r.crates || 0} Box)`}</span>`;
+      descHtml = `<span style="font-weight:600;">${escapeHtml(r.description || `Fish Arrival (${r.crates || 0} Box)`)}</span>`;
     } else if (r.type === 'SETTLEMENT_PATIYA' || (r.description && r.description.toLowerCase().includes('patiya'))) {
       if (isDetailed && Array.isArray(r.items) && r.items.length > 0) {
         const itemHtmlList = r.items.map(it => {
@@ -14933,35 +15014,35 @@ function renderStatementView() {
           const qty = it.qtySold || it.crates || 0;
           const rate = Number(it.reportedRate || it.rate || 0);
           const gross = Number(it.reportedGross || (qty * rate) || 0);
-          const varName = it.variety ? ` ${it.variety}` : '';
-          return `<div style="display:flex; justify-content:space-between; gap:12px;"><span>• ${Number(qty || 0).toLocaleString('en-IN')} ${itUnit}${varName} @ ₹${rate.toLocaleString('en-IN')}${isItKg ? '/kg' : ''}</span><span style="font-family:var(--font-mono); font-weight:600;">₹${gross.toLocaleString('en-IN')}</span></div>`;
+          const varName = it.variety ? ` ${escapeHtml(it.variety)}` : '';
+          return `<div style="display:flex; justify-content:space-between; gap:12px;"><span>• ${Number(qty || 0).toLocaleString('en-IN')} ${escapeHtml(itUnit)}${varName} @ ₹${rate.toLocaleString('en-IN')}${isItKg ? '/kg' : ''}</span><span style="font-family:var(--font-mono); font-weight:600;">₹${gross.toLocaleString('en-IN')}</span></div>`;
         }).join('');
 
         let deductionsHtml = '';
         const expParts = [];
         if (Array.isArray(r.expenses) && r.expenses.length > 0) {
-          expParts.push(`Exp: ${r.expenses.map(e => `${e.name} ₹${Number(e.amount).toLocaleString('en-IN')}`).join(', ')}`);
+          expParts.push(`Exp: ${r.expenses.map(e => `${escapeHtml(e.name)} ₹${Number(e.amount).toLocaleString('en-IN')}`).join(', ')}`);
         }
         if (Number(r.commissionAmount) > 0) {
-          expParts.push(`Comm (${r.commissionRate || ''}%): ₹${Number(r.commissionAmount).toLocaleString('en-IN')}`);
+          expParts.push(`Comm (${escapeHtml(r.commissionRate || '')}%): ₹${Number(r.commissionAmount).toLocaleString('en-IN')}`);
         }
         if (expParts.length > 0) {
           deductionsHtml = `<div style="color:#64748b; font-size:11px; margin-top:3px; padding-top:3px; border-top:1px dashed #e2e8f0;">(-) ${expParts.join(' | ')}</div>`;
         }
 
-        const stId = r.id || r.settlementId;
+        const stId = Number(r.id || r.settlementId) || 0;
         const viewLink = stId ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:1px 6px; font-size:11px; color:#7c3aed; margin-left:6px;" onclick="viewPatiyaBill(${stId})" title="View or Delete Settlement Bill"><i class="fas fa-file-invoice"></i> View / Delete</button>` : '';
         descHtml = `
-          <div style="font-weight:700; color:#0f172a; display:flex; align-items:center;">${r.description || `Fish Sold (${r.crates || 0} Box)`} ${viewLink}</div>
+          <div style="font-weight:700; color:#0f172a; display:flex; align-items:center;">${escapeHtml(r.description || `Fish Sold (${r.crates || 0} Box)`)} ${viewLink}</div>
           <div style="margin-top:4px; padding:6px 10px; background:#f8fafc; border-radius:6px; border:1px solid #e2e8f0; font-size:11.5px; color:#334155; line-height:1.45;">
             ${itemHtmlList}
             ${deductionsHtml}
           </div>
         `;
       } else {
-        const stId = r.id || r.settlementId;
+        const stId = Number(r.id || r.settlementId) || 0;
         const viewLink = stId ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:1px 6px; font-size:11px; color:#7c3aed; margin-left:6px;" onclick="viewPatiyaBill(${stId})" title="View or Delete Settlement Bill"><i class="fas fa-file-invoice"></i> View / Delete</button>` : '';
-        descHtml = `<span style="font-weight:600;">${r.description || `Fish Sold (${r.crates || 0} Box)`}</span> ${viewLink}`;
+        descHtml = `<span style="font-weight:600;">${escapeHtml(r.description || `Fish Sold (${r.crates || 0} Box)`)}</span> ${viewLink}`;
       }
     } else if (r.type === 'GOODS_PURCHASED') {
       if (isDetailed && Array.isArray(r.lines) && r.lines.length > 0) {
@@ -14974,27 +15055,27 @@ function renderStatementView() {
           const rate = Number(l.rate || 0);
           const total = Number(l.total || (qty * rate) || 0);
           const lineStr = (isKgLine && cratesCount > 0 && Number(l.kgPerCrate) > 0)
-            ? `• ${cratesCount} Box (${l.kgPerCrate}kg/b - ${kg.toLocaleString('en-IN')}kg) ${l.variety || 'Fish'} @ ₹${rate.toLocaleString('en-IN')}/kg`
-            : `• ${qty} ${unit} ${l.variety || 'Fish'} @ ₹${rate.toLocaleString('en-IN')}${isKgLine ? '/kg' : ''}`;
+            ? `• ${cratesCount} Box (${Number(l.kgPerCrate)}kg/b - ${kg.toLocaleString('en-IN')}kg) ${escapeHtml(l.variety || 'Fish')} @ ₹${rate.toLocaleString('en-IN')}/kg`
+            : `• ${qty} ${escapeHtml(unit)} ${escapeHtml(l.variety || 'Fish')} @ ₹${rate.toLocaleString('en-IN')}${isKgLine ? '/kg' : ''}`;
           return `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${lineStr}</span><span style="font-family:var(--font-mono); font-weight:600;">₹${total.toLocaleString('en-IN')}</span></div>`;
         }).join('');
         descHtml = `
-          <div style="font-weight:700; color:#0f172a;">${r.description || `Fish Bought (${r.crates || 0} Box)`}</div>
+          <div style="font-weight:700; color:#0f172a;">${escapeHtml(r.description || `Fish Bought (${r.crates || 0} Box)`)}</div>
           <div style="margin-top:4px; padding:6px 10px; background:#f8fafc; border-radius:6px; border:1px solid #e2e8f0; font-size:11.5px; color:#334155; line-height:1.45;">
             ${lineHtmlList}
           </div>
         `;
       } else {
-        descHtml = `<span style="font-weight:600;">${r.description || `Fish Bought (${r.crates || 0} Box)`}</span>`;
+        descHtml = `<span style="font-weight:600;">${escapeHtml(r.description || `Fish Bought (${r.crates || 0} Box)`)}</span>`;
       }
     } else if (r.type === 'DEALER_PAYMENT') {
-      descHtml = `<span style="font-weight:600;">${r.description && r.description.includes('Paid') ? r.description : 'Cash Paid'}</span>`;
+      descHtml = `<span style="font-weight:600;">${escapeHtml(r.description && r.description.includes('Paid') ? r.description : 'Cash Paid')}</span>`;
     } else if (r.type === 'DISCOUNT' || (r.description && r.description.toLowerCase().includes('discount'))) {
       descHtml = `<span style="font-weight:600; color:#d97706;">Discount</span>`;
     } else if (r.type === 'BUYER_COLLECTION') {
-      descHtml = `<span style="font-weight:600;">${r.description && r.description.includes('Received') ? r.description : 'Payment Received'}</span>`;
+      descHtml = `<span style="font-weight:600;">${escapeHtml(r.description && r.description.includes('Received') ? r.description : 'Payment Received')}</span>`;
     } else {
-      descHtml = `<span style="font-weight:600;">${r.description || ''}</span>`;
+      descHtml = `<span style="font-weight:600;">${escapeHtml(r.description || '')}</span>`;
     }
 
     const debit = Number(r.periodDebit !== undefined ? r.periodDebit : r.debit) || 0;
@@ -15824,15 +15905,15 @@ function setPaymentsSubTab(tab) {
   const bD = document.getElementById('tabBtnDaybook');
 
   if (tab === 'history') {
-    hist.style.display = 'block';
-    dayb.style.display = 'none';
-    bH.classList.add('active');
-    bD.classList.remove('active');
+    if (hist) hist.style.display = 'block';
+    if (dayb) dayb.style.display = 'none';
+    if (bH) bH.classList.add('active');
+    if (bD) bD.classList.remove('active');
   } else {
-    hist.style.display = 'none';
-    dayb.style.display = 'block';
-    bH.classList.remove('active');
-    bD.classList.add('active');
+    if (hist) hist.style.display = 'none';
+    if (dayb) dayb.style.display = 'block';
+    if (bH) bH.classList.remove('active');
+    if (bD) bD.classList.add('active');
     loadDaybook();
   }
 }
@@ -16317,7 +16398,7 @@ function renderGodownStockList() {
               <i class="fas fa-fish"></i>
             </div>
             <div style="font-weight:800; font-size:15.5px; color:#0f172a; letter-spacing:-0.2px;">
-              ${item.variety}
+              ${escapeHtml(item.variety)}
             </div>
           </div>
 
@@ -16550,6 +16631,10 @@ function handleCtrlKSearch(q) {
       <div class="ctrl-k-item" onclick="closeModal('searchModal'); openPaymentModal('DEALER_PAYMENT');">
         <div><i class="fas fa-hand-holding-dollar" style="margin-right:8px; color:#d97706;"></i> Pay Dealer (Reduce Balance)</div>
         <span class="badge badge-amber">Action</span>
+      </div>
+      <div class="ctrl-k-item" onclick="closeModal('searchModal'); openDailyReportModal();">
+        <div><i class="fas fa-calendar-day" style="margin-right:8px; color:#059669;"></i> Download Daily Report</div>
+        <span class="badge badge-green">Daily PDF</span>
       </div>
       <div class="ctrl-k-item" onclick="closeModal('searchModal'); openCustomReportModal();">
         <div><i class="fas fa-download" style="margin-right:8px; color:#0284c7;"></i> Download Report</div>
@@ -17025,6 +17110,580 @@ function downloadCustomReport(format) {
   } catch (err) {
     console.error('PDF generation error:', err);
     showToast('Failed to generate PDF: ' + err.message, 'error');
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 12. DAILY REPORT (2-PAGE FORMAT: CASH/EXPENSES/CREDIT + GROUND STOCK/PARTIES)
+// ─────────────────────────────────────────────────────────────────────────────
+let activeDailyReportData = null;
+
+function formatDailyQtyLabel(crates, kg, isKg, isSubSale = false) {
+  const c = Math.round((Number(crates) || 0) * 100) / 100;
+  const k = Math.round((Number(kg) || 0) * 100) / 100;
+  if (isSubSale && k > 0) return `${k} Kg`;
+  if (!isKg && k <= 0) return String(c);
+  if (c === 0 && k > 0) return `${k} Kg`;
+  if (c > 0 && k > 0) return `${c} (${k} Kg)`;
+  return String(c);
+}
+
+function formatDailyRs(amount) {
+  return `Rs. ${Math.round(Number(amount) || 0).toLocaleString('en-IN')}`;
+}
+
+async function openDailyReportModal() {
+  const today = getTodayIsoDate();
+  const dateInput = document.getElementById('dailyReportDate');
+  if (dateInput) {
+    dateInput.max = today;
+    if (!dateInput.value) dateInput.value = today;
+  }
+  openModal('dailyReportModal');
+  await loadDailyReportPreview();
+}
+
+function setDailyReportDate(preset) {
+  const dateInput = document.getElementById('dailyReportDate');
+  if (!dateInput) return;
+  const d = new Date();
+  if (preset === 'yesterday') d.setDate(d.getDate() - 1);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  dateInput.value = `${y}-${m}-${day}`;
+  loadDailyReportPreview();
+}
+
+async function loadDailyReportPreview() {
+  const dateInput = document.getElementById('dailyReportDate');
+  const targetDate = dateInput?.value || getTodayIsoDate();
+  const badge = document.getElementById('dailyReportDateBadge');
+  if (badge) badge.textContent = formatDateDDMMYYYY(targetDate);
+
+  const container = document.getElementById('dailyReportPreviewBody');
+  if (container) {
+    container.innerHTML = '<div style="text-align:center; padding:36px; color:#64748b;"><i class="fas fa-spinner fa-spin"></i> Loading daily report...</div>';
+  }
+
+  try {
+    const res = await fetch(`/api/reports/daily?date=${encodeURIComponent(targetDate)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load daily report');
+    activeDailyReportData = data;
+    renderDailyReportPreview(data);
+  } catch (err) {
+    console.error('Daily report load error:', err);
+    activeDailyReportData = null;
+    if (container) {
+      container.innerHTML = `<div style="text-align:center; padding:32px; color:#dc2626;">Failed to load daily report: ${escapeExpenseHtml(err.message)}</div>`;
+    }
+  }
+}
+
+function renderDailyReportPreview(data) {
+  const container = document.getElementById('dailyReportPreviewBody');
+  if (!container || !data) return;
+
+  const p1 = data.page1 || {};
+  const p2 = data.page2 || {};
+  const ss = p2.stockSummary || {};
+  const rs = p1.receivedSummary || {};
+
+  const renderMiniTable = (title, rows, emptyLabel, totalLabel, totalAmt, colorHex) => {
+    const bodyRows = rows.length > 0
+      ? rows.map((r, i) => `
+          <tr>
+            <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${i + 1}. ${escapeExpenseHtml(r.name)}</td>
+            <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9; text-align:right; font-family:var(--font-mono); font-weight:600;">₹${Math.round(r.amount || 0).toLocaleString('en-IN')}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="2" style="padding:12px; text-align:center; color:#94a3b8; font-size:12px;">${emptyLabel}</td></tr>`;
+
+    return `
+      <div style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; background:#ffffff;">
+        <div style="background:#f8fafc; padding:8px 12px; font-weight:700; font-size:12px; color:#0f172a; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between;">
+          <span>${title}</span>
+          <span style="color:${colorHex};">${rows.length} ${rows.length === 1 ? 'entry' : 'entries'}</span>
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <tbody>${bodyRows}</tbody>
+          <tfoot>
+            <tr style="background:#f8fafc; font-weight:800; border-top:1px solid #cbd5e1;">
+              <td style="padding:7px 10px;">${totalLabel}</td>
+              <td style="padding:7px 10px; text-align:right; font-family:var(--font-mono); color:${colorHex};">₹${Math.round(totalAmt || 0).toLocaleString('en-IN')}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    `;
+  };
+
+  const receivedRows = [
+    { name: 'Cash Sales', amount: rs.cashSales || 0 },
+    ...(Number(rs.cashCollections) > 0 ? [{ name: 'Cash Collections', amount: rs.cashCollections }] : []),
+    { name: 'GPAY (UPI)', amount: rs.gpay || 0 },
+    ...((rs.bankTransfers || []).map(b => ({ name: b.label, amount: b.amount || 0 })))
+  ];
+
+  const partiesHtml = (p2.parties || []).length > 0
+    ? (p2.parties || []).map((party, idx) => `
+        <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; background:#ffffff;">
+          <div style="font-weight:800; font-size:12.5px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
+            <span>Party ${idx + 1}: ${escapeExpenseHtml(party.dealerName)}${party.varieties ? ` (${escapeExpenseHtml(party.varieties)})` : ''}</span>
+            <span style="color:#0284c7;">Arrived: ${formatDailyQtyLabel(party.arrivalCrates, party.arrivalKg, party.isKg)}</span>
+          </div>
+          ${(party.buyers || []).length > 0
+            ? party.buyers.map(b => `
+                <div style="display:flex; justify-content:space-between; font-size:12px; padding:2px 0;">
+                  <span>${escapeExpenseHtml(b.buyerName)}</span>
+                  <span style="font-family:var(--font-mono); font-weight:600;">${formatDailyQtyLabel(b.crates, b.kg, b.isKgDisplay, b.isSubSale)}</span>
+                </div>`).join('')
+            : '<div style="font-size:11.5px; color:#94a3b8; font-style:italic; padding:2px 0;">No buyer sales yet</div>'}
+          <div style="display:flex; justify-content:space-between; font-size:12px; padding:4px 0 2px; margin-top:4px; border-top:1px dashed #cbd5e1; color:#d97706; font-weight:700;">
+            <span>Ground</span>
+            <span style="font-family:var(--font-mono);">${formatDailyQtyLabel(party.groundCrates, party.groundKg, party.hasGroundKg || party.isKg)}</span>
+          </div>
+        </div>`).join('')
+    : '<div style="padding:18px; text-align:center; color:#94a3b8; border:1px dashed #cbd5e1; border-radius:10px;">No arrivals recorded on this date.</div>';
+
+  const prevGroundSalesHtml = (p2.previousGroundSales || []).length > 0
+    ? `
+      <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; background:#ffffff;">
+        <div style="font-weight:800; font-size:12.5px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:5px; margin-bottom:6px;">
+          Previous Ground Stock Sales
+        </div>
+        ${(p2.previousGroundSales || []).map(b => `
+          <div style="display:flex; justify-content:space-between; font-size:12px; padding:2px 0;">
+            <span>${escapeExpenseHtml(b.buyerName)}${b.dealerName ? ` (${escapeExpenseHtml(b.dealerName)})` : ''}</span>
+            <span style="font-family:var(--font-mono); font-weight:600;">${formatDailyQtyLabel(b.crates, b.kg, b.isKgDisplay, b.isSubSale)}</span>
+          </div>`).join('')}
+      </div>`
+    : '';
+
+  container.innerHTML = `
+    <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#475569; margin-bottom:8px;">
+      Page 1 Preview · Ground Stock &amp; Party Arrivals
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:12px;">
+      <div class="money-sub-card">
+        <div class="flow-title">Prev Ground Stock</div>
+        <div class="flow-main-val" style="font-size:18px;">${formatDailyQtyLabel(ss.previousGroundStock, ss.previousGroundStockKg, ss.previousGroundHasKg)}</div>
+      </div>
+      <div class="money-sub-card">
+        <div class="flow-title">(+) Today Arrivals</div>
+        <div class="flow-main-val" style="font-size:18px; color:#0284c7;">${formatDailyQtyLabel(ss.todayArrivals, ss.todayArrivalsKg, ss.todayArrivalsHasKg)}</div>
+      </div>
+      <div class="money-sub-card">
+        <div class="flow-title">(-) Today Sales</div>
+        <div class="flow-main-val" style="font-size:18px; color:#d97706;">${formatDailyQtyLabel(ss.todaySales, ss.todaySalesKg, ss.todaySalesHasKg)}</div>
+      </div>
+      <div class="money-sub-card" style="background:#ecfdf5;">
+        <div class="flow-title" style="color:#047857;">Today Ground Stock</div>
+        <div class="flow-main-val" style="font-size:18px; color:#047857;">${formatDailyQtyLabel(ss.todayGroundStock, ss.todayGroundStockKg, ss.todayGroundHasKg)}</div>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px; margin-bottom:18px;">
+      ${partiesHtml}
+      ${prevGroundSalesHtml}
+    </div>
+
+    <div style="font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:#475569; margin-bottom:8px;">
+      Page 2 Preview · Cash, Expenses, Credit Sales &amp; Receipts
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:12px;">
+      ${renderMiniTable('Cash Sales', (p1.cashSales || []).map(x => ({ name: x.buyerName, amount: x.amount })), 'No cash sales', 'Total Cash Sales', p1.cashSalesTotal, '#059669')}
+      ${renderMiniTable('Cash Expenses', (p1.cashExpenses || []).map(x => ({ name: x.label, amount: x.amount })), 'No cash expenses', 'Total Cash Expenses', p1.cashExpensesTotal, '#dc2626')}
+      ${renderMiniTable('Credit Sales', (p1.creditSales || []).map(x => ({ name: x.buyerName, amount: x.amount })), 'No credit sales', 'Total Credit Sales', p1.creditSalesTotal, '#d97706')}
+      ${renderMiniTable('Amount Received Summary', receivedRows, 'No receipts', 'Total Amount Received', rs.totalAmountReceived, '#0284c7')}
+    </div>
+  `;
+}
+
+async function downloadDailyReportPDF() {
+  const targetDate = document.getElementById('dailyReportDate')?.value || getTodayIsoDate();
+  if (!activeDailyReportData || activeDailyReportData.date !== targetDate) {
+    await loadDailyReportPreview();
+  }
+  const data = activeDailyReportData;
+  if (!data) {
+    return showToast('Daily report data is unavailable.', 'error');
+  }
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const companyName = data.companyName || 'Al Haseena Exports';
+    const dateLabel = formatDateDDMMYYYY(data.date);
+    const p1 = data.page1 || {};
+    const p2 = data.page2 || {};
+    const ss = p2.stockSummary || {};
+    const rs = p1.receivedSummary || {};
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // PAGE 1: GROUND STOCK, TODAY ARRIVALS & PARTY / BUYER BREAKDOWN
+    // ═══════════════════════════════════════════════════════════════════════
+    const drawStockPageChrome = () => {
+      doc.setDrawColor(51, 65, 85);
+      doc.setLineWidth(0.35);
+      doc.line(105, 8, 105, 289);
+    };
+
+    const drawKeyValueLine = (label, val, x, y, w, isBold = false) => {
+      doc.setFont('helvetica', isBold ? 'bold' : 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(15, 23, 42);
+      const maxLabelW = w - 40;
+      const truncatedLabel = doc.splitTextToSize(String(label || ''), maxLabelW)[0] || '';
+      doc.text(truncatedLabel, x + 4, y);
+      doc.text('=', x + w - 32, y);
+      doc.text(String(val), x + w - 4, y, { align: 'right' });
+    };
+
+    const getPartyBoxHeight = (party) => {
+      const buyersCount = Math.max(1, (party.buyers || []).length);
+      return 24 + buyersCount * 5.2;
+    };
+
+    const drawPartyBox = (party, x, y, w) => {
+      const boxH = getPartyBoxHeight(party);
+      doc.setDrawColor(51, 65, 85);
+      doc.setLineWidth(0.3);
+      doc.rect(x, y, w, boxH);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(15, 23, 42);
+      const arrStr = formatDailyQtyLabel(party.arrivalCrates, party.arrivalKg, party.isKg);
+      const titleText = party.isPreviousGround
+        ? 'Previous Ground Stock Sales'
+        : `${party.dealerName}${party.varieties ? ` (${party.varieties} · ${arrStr})` : ` (${arrStr})`}`;
+      const fittedTitle = doc.splitTextToSize(titleText, w - 8)[0] || titleText;
+      doc.text(fittedTitle, x + w / 2, y + 6.5, { align: 'center' });
+
+      let rowY = y + 13;
+      const buyers = party.buyers || [];
+      if (buyers.length > 0) {
+        buyers.forEach(b => {
+          const bLabel = party.isPreviousGround && b.dealerName ? `${b.buyerName} (${b.dealerName})` : b.buyerName;
+          drawKeyValueLine(bLabel, formatDailyQtyLabel(b.crates, b.kg, b.isKgDisplay, b.isSubSale), x, rowY, w, false);
+          rowY += 5.2;
+        });
+      } else {
+        doc.setFont('helvetica', 'italic');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text('(No sales recorded)', x + w / 2, rowY, { align: 'center' });
+        rowY += 5.2;
+      }
+
+      if (!party.isPreviousGround) {
+        rowY += 1;
+        drawKeyValueLine('Ground', formatDailyQtyLabel(party.groundCrates, party.groundKg, party.hasGroundKg || party.isKg), x, rowY, w, false);
+        rowY += 6;
+        drawKeyValueLine(`${party.dealerName} Arrivals`, arrStr, x, rowY, w, true);
+      } else {
+        rowY += 2;
+        const totPrevCrates = buyers.reduce((s, b) => s + (Number(b.crates) || 0), 0);
+        const totPrevKg = Math.round(buyers.reduce((s, b) => s + (Number(b.kg) || 0), 0) * 100) / 100;
+        const hasPrevKg = buyers.some(b => b.isKgDisplay);
+        drawKeyValueLine('Total Prev. Ground Sold', formatDailyQtyLabel(totPrevCrates, totPrevKg, hasPrevKg, totPrevCrates === 0 && totPrevKg > 0), x, rowY, w, true);
+      }
+
+      return y + boxH;
+    };
+
+    drawStockPageChrome();
+
+    const leftX = 12;
+    const rightX = 110;
+    const colW = 88;
+    let leftY = 12;
+    let rightY = 12;
+
+    // Left Box 1: Date & Company Name
+    doc.setDrawColor(51, 65, 85);
+    doc.setLineWidth(0.3);
+    doc.rect(leftX + 6, leftY, colW - 12, 18);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.text(dateLabel, leftX + colW / 2, leftY + 7, { align: 'center' });
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text(companyName, leftX + colW / 2, leftY + 13.5, { align: 'center' });
+    leftY += 22;
+
+    doc.setDrawColor(51, 65, 85);
+    doc.line(8, leftY, 105, leftY);
+    leftY += 5;
+
+    // Left Box 2: Ground Stock Count Equation
+    const stockBoxH = 34;
+    doc.rect(leftX, leftY, colW, stockBoxH);
+    drawKeyValueLine('Previous Ground Stock Count', formatDailyQtyLabel(ss.previousGroundStock, ss.previousGroundStockKg, ss.previousGroundHasKg), leftX, leftY + 7, colW, false);
+    drawKeyValueLine('(+) Today Arrivals', formatDailyQtyLabel(ss.todayArrivals, ss.todayArrivalsKg, ss.todayArrivalsHasKg), leftX, leftY + 13.5, colW, false);
+    drawKeyValueLine('(-) Today Sales', formatDailyQtyLabel(ss.todaySales, ss.todaySalesKg, ss.todaySalesHasKg), leftX, leftY + 20, colW, false);
+    doc.setDrawColor(148, 163, 184);
+    doc.line(leftX + 4, leftY + 23.5, leftX + colW - 4, leftY + 23.5);
+    drawKeyValueLine('Today Ground Stock Count', formatDailyQtyLabel(ss.todayGroundStock, ss.todayGroundStockKg, ss.todayGroundHasKg), leftX, leftY + 29.5, colW, true);
+    leftY += stockBoxH + 5;
+
+    doc.setDrawColor(51, 65, 85);
+    doc.line(8, leftY, 105, leftY);
+    leftY += 5;
+
+    // Left Box 3: TODAY ARRIVALS
+    const arrivalsList = p2.todayArrivalsList || [];
+    const arrDisplayRows = Math.max(1, arrivalsList.length);
+    const arrBoxH = 20 + arrDisplayRows * 5.5;
+    doc.rect(leftX, leftY, colW, arrBoxH);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.text('TODAY ARRIVALS', leftX + colW / 2, leftY + 6.5, { align: 'center' });
+
+    let arrRowY = leftY + 13;
+    if (arrivalsList.length > 0) {
+      arrivalsList.forEach(a => {
+        const label = a.varieties ? `${a.dealerName} (${a.varieties})` : a.dealerName;
+        drawKeyValueLine(label, formatDailyQtyLabel(a.crates, a.kg, a.isKg), leftX, arrRowY, colW, false);
+        arrRowY += 5.5;
+      });
+    } else {
+      doc.setFont('helvetica', 'italic');
+      doc.setFontSize(9);
+      doc.setTextColor(100, 116, 139);
+      doc.text('No arrivals today', leftX + colW / 2, arrRowY, { align: 'center' });
+      arrRowY += 5.5;
+    }
+    doc.setDrawColor(148, 163, 184);
+    doc.line(leftX + 4, arrRowY - 2, leftX + colW - 4, arrRowY - 2);
+    drawKeyValueLine('Today Arrivals', formatDailyQtyLabel(ss.todayArrivals, ss.todayArrivalsKg, ss.todayArrivalsHasKg), leftX, arrRowY + 3.5, colW, true);
+    leftY += arrBoxH + 5;
+
+    doc.setDrawColor(51, 65, 85);
+    doc.line(8, leftY, 105, leftY);
+    leftY += 5;
+
+    // Build queue of party cards (plus optional Previous Ground Stock Sales card)
+    const partyCards = [...(p2.parties || [])];
+    if ((p2.previousGroundSales || []).length > 0) {
+      partyCards.push({
+        isPreviousGround: true,
+        dealerName: 'Previous Ground Stock',
+        buyers: p2.previousGroundSales
+      });
+    }
+
+    const overflowCards = [];
+    // Place Party 1 in bottom-left if it fits, and Parties 2..N in right column while they fit
+    if (partyCards.length > 0) {
+      const p1Card = partyCards[0];
+      const p1H = getPartyBoxHeight(p1Card);
+      if (leftY + p1H <= 286) {
+        leftY = drawPartyBox(p1Card, leftX, leftY, colW) + 5;
+      } else {
+        overflowCards.push(p1Card);
+      }
+
+      for (let i = 1; i < partyCards.length; i++) {
+        const card = partyCards[i];
+        const cardH = getPartyBoxHeight(card);
+        if (rightY + cardH <= 286) {
+          rightY = drawPartyBox(card, rightX, rightY, colW) + 5;
+          if (i < partyCards.length - 1 && rightY + 10 <= 286) {
+            doc.setDrawColor(51, 65, 85);
+            doc.line(105, rightY - 2.5, 202, rightY - 2.5);
+          }
+        } else {
+          overflowCards.push(card);
+        }
+      }
+    }
+
+    // Continuation page(s) if there are > 5 parties or tall boxes
+    if (overflowCards.length > 0) {
+      doc.addPage();
+      drawStockPageChrome();
+      leftY = 14;
+      rightY = 14;
+      for (let i = 0; i < overflowCards.length; i++) {
+        const card = overflowCards[i];
+        const cardH = getPartyBoxHeight(card);
+        const placeLeft = leftY <= rightY;
+        if (placeLeft && leftY + cardH > 286 && rightY + cardH > 286) {
+          doc.addPage();
+          drawStockPageChrome();
+          leftY = 14;
+          rightY = 14;
+        }
+        if (leftY <= rightY && leftY + cardH <= 286) {
+          leftY = drawPartyBox(card, leftX, leftY, colW) + 6;
+        } else if (rightY + cardH <= 286) {
+          rightY = drawPartyBox(card, rightX, rightY, colW) + 6;
+        } else {
+          doc.addPage();
+          drawStockPageChrome();
+          leftY = 14;
+          rightY = 14;
+          leftY = drawPartyBox(card, leftX, leftY, colW) + 6;
+        }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    // PAGE 2: CASH SALES, CASH EXPENSES, CREDIT SALES, AMOUNT RECEIVED
+    // ═══════════════════════════════════════════════════════════════════════
+    doc.addPage();
+    doc.setPage(doc.getNumberOfPages());
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.setTextColor(15, 23, 42);
+    doc.text(companyName, 14, 15);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Daily Financial & Cash Report', 14, 20);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`Date: ${dateLabel}`, 196, 16, { align: 'right' });
+
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.3);
+    doc.line(14, 23, 196, 23);
+
+    const buildPaddedRows = (items, emptyPrefix, getLabel, minRows = 6) => {
+      const count = Math.max(minRows, items.length);
+      const rows = [];
+      for (let i = 0; i < count; i++) {
+        if (i < items.length) {
+          rows.push([`${i + 1}. ${getLabel(items[i])}`, formatDailyRs(items[i].amount)]);
+        } else {
+          rows.push([`${emptyPrefix} ${i + 1}`, '-']);
+        }
+      }
+      return rows;
+    };
+
+    const drawQuadrantTable = ({ head, body, foot, startY, leftMargin, rightMargin, headerColor }) => {
+      doc.autoTable({
+        startY,
+        margin: { left: leftMargin, right: rightMargin, top: 14, bottom: 14 },
+        head: [head],
+        body,
+        foot: foot ? [foot] : undefined,
+        theme: 'grid',
+        styles: {
+          font: 'helvetica',
+          fontSize: 9,
+          cellPadding: { top: 2.3, right: 3, bottom: 2.3, left: 3 },
+          lineColor: [71, 85, 105],
+          lineWidth: 0.25,
+          textColor: [15, 23, 42]
+        },
+        headStyles: {
+          fillColor: headerColor || [241, 245, 249],
+          textColor: [15, 23, 42],
+          fontStyle: 'bold'
+        },
+        footStyles: {
+          fillColor: [248, 250, 252],
+          textColor: [15, 23, 42],
+          fontStyle: 'bold'
+        },
+        columnStyles: {
+          0: { cellWidth: 54 },
+          1: { cellWidth: 32, halign: 'right', fontStyle: 'bold' }
+        }
+      });
+      return {
+        page: doc.getNumberOfPages(),
+        y: doc.lastAutoTable.finalY
+      };
+    };
+
+    const topStartY = 30;
+    const topStartPage = doc.getNumberOfPages();
+
+    // Top-Left: Cash Sales
+    const tlEnd = drawQuadrantTable({
+      head: ['Cash Sales', 'Amount'],
+      body: buildPaddedRows(p1.cashSales || [], 'Cash Sale', x => x.buyerName, 6),
+      foot: ['Total Cash Sales', formatDailyRs(p1.cashSalesTotal || 0)],
+      startY: topStartY,
+      leftMargin: 14,
+      rightMargin: 110,
+      headerColor: [236, 253, 245]
+    });
+
+    // Top-Right: Cash Expenses
+    doc.setPage(topStartPage);
+    const trEnd = drawQuadrantTable({
+      head: ['Cash Expenses', 'Amount'],
+      body: buildPaddedRows(p1.cashExpenses || [], 'Cash Expense', x => x.label, 6),
+      foot: ['Total Cash Expenses', formatDailyRs(p1.cashExpensesTotal || 0)],
+      startY: topStartY,
+      leftMargin: 110,
+      rightMargin: 14,
+      headerColor: [254, 242, 242]
+    });
+
+    // Compute starting position for Bottom Row
+    let bottomStartPage = Math.max(tlEnd.page, trEnd.page);
+    let bottomStartY;
+    if (tlEnd.page === trEnd.page) {
+      bottomStartY = Math.max(tlEnd.y, trEnd.y) + 14;
+    } else if (tlEnd.page > trEnd.page) {
+      bottomStartY = tlEnd.y + 14;
+    } else {
+      bottomStartY = trEnd.y + 14;
+    }
+
+    doc.setPage(bottomStartPage);
+    if (bottomStartY > 215) {
+      doc.addPage();
+      bottomStartPage = doc.getNumberOfPages();
+      bottomStartY = 18;
+    }
+
+    // Bottom-Left: Credit Sales
+    drawQuadrantTable({
+      head: ['Credit Sales', 'Amount'],
+      body: buildPaddedRows(p1.creditSales || [], 'Credit Sale', x => x.buyerName, 6),
+      foot: ['Total Credit Sales', formatDailyRs(p1.creditSalesTotal || 0)],
+      startY: bottomStartY,
+      leftMargin: 14,
+      rightMargin: 110,
+      headerColor: [255, 251, 235]
+    });
+
+    // Bottom-Right: Amount Received Breakdown
+    const receivedBody = [
+      ['Cash Sales', formatDailyRs(rs.cashSales || 0)],
+      ...(Number(rs.cashCollections) > 0 ? [['Cash Collections', formatDailyRs(rs.cashCollections)]] : []),
+      ['GPAY', formatDailyRs(rs.gpay || 0)],
+      ...((rs.bankTransfers || []).map(b => [b.label, formatDailyRs(b.amount || 0)]))
+    ];
+
+    doc.setPage(bottomStartPage);
+    drawQuadrantTable({
+      head: ['Receipts Summary', 'Amount'],
+      body: receivedBody,
+      foot: ['Total Amount Received', formatDailyRs(rs.totalAmountReceived || 0)],
+      startY: bottomStartY,
+      leftMargin: 110,
+      rightMargin: 14,
+      headerColor: [239, 246, 255]
+    });
+
+    doc.save(`Al_Haseena_Daily_Report_${data.date}.pdf`);
+    showToast('Daily Report PDF downloaded successfully!', 'success');
+  } catch (err) {
+    console.error('Daily Report PDF generation error:', err);
+    showToast('Failed to generate Daily Report PDF: ' + err.message, 'error');
   }
 }
 </script>

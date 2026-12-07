@@ -1,8 +1,12 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { AsyncLocalStorage } = require('async_hooks');
 const { MongoClient } = require('mongodb');
 const ExcelJS = require('exceljs');
+
+const reqContext = new AsyncLocalStorage();
 
 const ROOT = __dirname;
 const FRONTEND_DIR = path.resolve(ROOT, '..', 'frontend');
@@ -96,7 +100,7 @@ function getDefaultSettings() {
     quoteRotationFrequency: 'hourly',
     quoteManualCycle: true,
     soundAlerts: true,
-    settingsPin: '8181',
+    settingsPin: String(process.env.DEFAULT_SETTINGS_PIN || '8181').trim(),
     openingCashInHand: 0
   };
 }
@@ -1986,6 +1990,410 @@ async function buildExpensesExcelWorkbook({ expenses, settings, accounts, from =
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// DAILY REPORT DATA BUILDER (2-PAGE DAILY SUMMARY)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function getLocalTodayIsoDate() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getSaleLineCrateAndKg(line, consignment) {
+  if (!line) return { crates: 0, kg: 0, isKgDisplay: false, isSubSale: false, openedCrateWeightKg: 0 };
+  if (line.isSubSale) {
+    return {
+      crates: Number(line.openedCrates) || 0,
+      kg: Number(line.qty) || 0,
+      isKgDisplay: true,
+      isSubSale: true,
+      openedCrateWeightKg: Number(line.openedCrateWeightKg) || 0
+    };
+  }
+  const crates = Number(line.crates) > 0
+    ? Number(line.crates)
+    : ((line.unit === 'Crate' || line.unit === 'Box') ? (Number(line.qty) || 0) : 0);
+  const isKgUnit = line.unit === 'Kg' || line.unit === 'KG' || !!consignment?.isKg || Number(line.kgPerCrate) > 0;
+  const kg = isKgUnit ? (Number(line.qty) || 0) : 0;
+  const isKgDisplay = !!(consignment?.isKg || (crates === 0 && kg > 0));
+  return { crates, kg, isKgDisplay, isSubSale: false, openedCrateWeightKg: 0 };
+}
+
+async function buildDailyReportData(dateStr) {
+  const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '').trim())
+    ? String(dateStr).trim()
+    : getLocalTodayIsoDate();
+
+  const database = await connectDb();
+  const [consignments, sales, payments, overview, treasuryTxns, rawSettings] = await Promise.all([
+    database.collection('consignments').find({}).toArray(),
+    database.collection('sales').find({}).toArray(),
+    database.collection('payments').find({}).toArray(),
+    getTreasuryOverview(),
+    useLocalStorage
+      ? Promise.resolve(readJsonFile('treasury_transactions.json', []))
+      : database.collection('treasury_transactions').find({}).toArray(),
+    useLocalStorage
+      ? Promise.resolve(readJsonFile('settings.json', null))
+      : database.collection('settings').findOne({ _id: 'app_settings' })
+  ]);
+
+  const settings = (!rawSettings || Array.isArray(rawSettings))
+    ? getDefaultSettings()
+    : { ...getDefaultSettings(), ...rawSettings };
+
+  // ── Page 1: Cash Sales, Cash Expenses, Credit Sales, Amount Received ──
+  const daySales = sales
+    .filter(s => s.date === targetDate && !s.isBadDebt)
+    .sort((a, b) => (Number(a.created) || Number(a.id) || 0) - (Number(b.created) || Number(b.id) || 0));
+
+  const cashSalesList = [];
+  const creditSalesList = [];
+  let cashSalesTotal = 0;
+  let creditSalesTotal = 0;
+
+  for (const s of daySales) {
+    const totalAmt = Math.round(Number(s.total) || 0);
+    const immediatePaid = Math.round(getSaleImmediateCashPaid(s));
+    if (s.paymentType === 'Cash') {
+      const displayAmt = immediatePaid > 0 ? immediatePaid : totalAmt;
+      cashSalesList.push({
+        id: s.id,
+        billNo: s.billNo || '',
+        buyerName: s.buyerName || 'Cash Buyer',
+        amount: displayAmt
+      });
+      cashSalesTotal += displayAmt;
+    } else {
+      creditSalesList.push({
+        id: s.id,
+        billNo: s.billNo || '',
+        buyerName: s.buyerName || 'Credit Buyer',
+        amount: totalAmt
+      });
+      creditSalesTotal += totalAmt;
+      if (immediatePaid > 0) {
+        cashSalesTotal += immediatePaid;
+      }
+    }
+  }
+
+  // Cash Expenses: only CASH_OUT logged in Bank & Cash
+  const cashExpData = await getCashAndBankExpenses({ from: targetDate, to: targetDate, source: 'cash' });
+  const cashExpensesList = (cashExpData.expenses || []).map(e => ({
+    id: e.id,
+    label: e.particulars || e.category || 'Cash Expense',
+    category: e.category || 'Expense',
+    amount: Math.round(Number(e.amount) || 0)
+  }));
+  const cashExpensesTotal = cashExpensesList.reduce((sum, e) => sum + e.amount, 0);
+
+  // Payments & Bank Inflows for Amount Received summary
+  const dayPayments = payments.filter(p => p.date === targetDate && p.type === 'BUYER_COLLECTION');
+  let cashCollectionsTotal = 0;
+  let gpayTotal = 0;
+
+  const activeAccounts = (overview.accounts || []).filter(a => a.isActive !== false);
+  const bankTransferBuckets = activeAccounts.map(acc => ({
+    accountId: acc.id,
+    accountName: acc.accountName,
+    bankName: acc.bankName || '',
+    label: `${acc.accountName} Transfer`,
+    amount: 0
+  }));
+
+  const addToBankBucket = (bankAccountId, bankName, amount) => {
+    if (!amount) return;
+    let bucket = null;
+    if (bankAccountId) {
+      bucket = bankTransferBuckets.find(b => Number(b.accountId) === Number(bankAccountId));
+    }
+    if (!bucket && bankName) {
+      const lower = String(bankName).toLowerCase();
+      bucket = bankTransferBuckets.find(b =>
+        (b.bankName && lower.includes(b.bankName.toLowerCase())) ||
+        (b.accountName && lower.includes(b.accountName.toLowerCase()))
+      );
+    }
+    if (!bucket && bankTransferBuckets.length > 0) {
+      bucket = bankTransferBuckets[0];
+    }
+    if (bucket) {
+      bucket.amount += amount;
+    } else {
+      bankTransferBuckets.push({
+        accountId: bankAccountId || 'bank_a',
+        accountName: bankName || 'Bank A',
+        bankName: bankName || '',
+        label: bankName ? `${bankName} Transfer` : 'Bank A Transfer',
+        amount
+      });
+    }
+  };
+
+  for (const p of dayPayments) {
+    const amt = Math.round(Number(p.amount) || 0);
+    if (amt <= 0) continue;
+    const mode = String(p.paymentMode || '').trim();
+    const modeUpper = mode.toUpperCase();
+    if (modeUpper === 'CASH') {
+      cashCollectionsTotal += amt;
+    } else if (modeUpper.includes('UPI') || modeUpper.includes('GPAY')) {
+      gpayTotal += amt;
+    } else {
+      addToBankBucket(p.bankAccountId, p.bankName, amt);
+    }
+  }
+
+  for (const tx of (treasuryTxns || [])) {
+    if (tx.date === targetDate) {
+      const amt = Math.round(Number(tx.amount) || 0);
+      if (amt > 0) {
+        if (tx.type === 'BANK_IN') addToBankBucket(tx.accountId, '', amt);
+        else if (tx.type === 'CASH_IN') cashCollectionsTotal += amt;
+      }
+    }
+  }
+
+  const bankTransfers = bankTransferBuckets.length > 0
+    ? bankTransferBuckets
+    : [
+        { accountId: 'bank_a', accountName: 'Bank A', bankName: '', label: 'Bank A Transfer', amount: 0 },
+        { accountId: 'bank_b', accountName: 'Bank B', bankName: '', label: 'Bank B Transfer', amount: 0 }
+      ];
+
+  const bankTransfersTotal = bankTransfers.reduce((sum, b) => sum + b.amount, 0);
+  const totalAmountReceived = cashSalesTotal + cashCollectionsTotal + gpayTotal + bankTransfersTotal;
+
+  // ── Page 2: Ground Stock, Today Arrivals, Party & Buyer Breakdown ──
+  const consignmentById = new Map();
+  for (const c of consignments) {
+    consignmentById.set(Number(c.id), c);
+  }
+
+  // Track cumulative sales per consignment before targetDate and on targetDate
+  const soldBeforeByCons = new Map(); // consignmentId -> { crates, kg, openedKg }
+  const soldOnTargetByCons = new Map(); // consignmentId -> { crates, kg, openedKg, buyerLines: [] }
+  let todaySalesCrates = 0;
+  let todaySalesKg = 0;
+  let todaySalesHasKg = false;
+
+  for (const s of sales) {
+    if (s.isBadDebt) continue;
+    const isBefore = s.date && s.date < targetDate;
+    const isOnTarget = s.date === targetDate;
+    if (!isBefore && !isOnTarget) continue;
+
+    for (const line of (s.lines || [])) {
+      const consId = Number(line.consignmentId) || 0;
+      const cons = consId ? consignmentById.get(consId) : null;
+      const { crates, kg, isKgDisplay, isSubSale, openedCrateWeightKg } = getSaleLineCrateAndKg(line, cons);
+
+      if (isBefore && consId) {
+        const cur = soldBeforeByCons.get(consId) || { crates: 0, kg: 0, openedKg: 0 };
+        cur.crates += crates;
+        cur.kg += kg;
+        cur.openedKg += openedCrateWeightKg;
+        soldBeforeByCons.set(consId, cur);
+      }
+
+      if (isOnTarget) {
+        todaySalesCrates += crates;
+        if (isKgDisplay) {
+          todaySalesKg += kg;
+          todaySalesHasKg = true;
+        }
+        if (consId) {
+          const cur = soldOnTargetByCons.get(consId) || { crates: 0, kg: 0, openedKg: 0, buyerLines: [] };
+          cur.crates += crates;
+          cur.kg += kg;
+          cur.openedKg += openedCrateWeightKg;
+          cur.buyerLines.push({
+            buyerName: s.buyerName || 'Buyer',
+            crates,
+            kg,
+            isKgDisplay,
+            isSubSale,
+            variety: line.variety || ''
+          });
+          soldOnTargetByCons.set(consId, cur);
+        }
+      }
+    }
+  }
+
+  let previousGroundStockCrates = 0;
+  let previousGroundStockKg = 0;
+  let previousGroundHasKg = false;
+  let todayArrivalsCrates = 0;
+  let todayArrivalsKg = 0;
+  let todayArrivalsHasKg = false;
+  let todayNonKgOpenedKg = 0;
+
+  const sortedConsignments = [...consignments].sort(
+    (a, b) => (Number(a.created) || Number(a.id) || 0) - (Number(b.created) || Number(b.id) || 0)
+  );
+
+  const todayParties = [];
+  const previousGroundSalesList = [];
+
+  for (const c of sortedConsignments) {
+    const consId = Number(c.id);
+    const items = Array.isArray(c.items) ? c.items : [];
+    const arrCrates = items.reduce((s, it) => s + (Number(it.crates) || 0), 0);
+    const arrKg = items.reduce((s, it) => s + (Number(it.weightKg) || 0), 0);
+    const isKgCons = !!c.isKg;
+
+    const beforeSold = soldBeforeByCons.get(consId) || { crates: 0, kg: 0, openedKg: 0 };
+    const onTargetSold = soldOnTargetByCons.get(consId) || { crates: 0, kg: 0, openedKg: 0, buyerLines: [] };
+
+    if (c.date && c.date < targetDate) {
+      const remCrates = Math.max(0, arrCrates - beforeSold.crates);
+      previousGroundStockCrates += remCrates;
+      const remKg = isKgCons
+        ? Math.max(0, Math.round((arrKg - beforeSold.kg) * 100) / 100)
+        : Math.max(0, Math.round((beforeSold.openedKg - beforeSold.kg) * 100) / 100);
+      if (remKg > 0) {
+        previousGroundStockKg += remKg;
+        previousGroundHasKg = true;
+      }
+      if (!isKgCons && onTargetSold.openedKg > 0) {
+        todayNonKgOpenedKg += onTargetSold.openedKg;
+      }
+
+      if (onTargetSold.buyerLines.length > 0) {
+        for (const bl of onTargetSold.buyerLines) {
+          previousGroundSalesList.push({
+            buyerName: bl.buyerName,
+            dealerName: c.dealerName || 'Ground Stock',
+            variety: bl.variety,
+            crates: bl.crates,
+            kg: bl.kg,
+            isKgDisplay: bl.isKgDisplay,
+            isSubSale: bl.isSubSale
+          });
+        }
+      }
+    } else if (c.date === targetDate) {
+      todayArrivalsCrates += arrCrates;
+      if (isKgCons) {
+        todayArrivalsKg += arrKg;
+        todayArrivalsHasKg = true;
+      } else if (onTargetSold.openedKg > 0) {
+        todayNonKgOpenedKg += onTargetSold.openedKg;
+      }
+
+      // Group buyers by buyerName for this consignment
+      const buyerMap = new Map();
+      for (const bl of onTargetSold.buyerLines) {
+        const key = String(bl.buyerName || 'Buyer').trim();
+        if (!buyerMap.has(key)) {
+          buyerMap.set(key, { buyerName: key, crates: 0, kg: 0, isKgDisplay: false, isSubSale: false });
+        }
+        const b = buyerMap.get(key);
+        b.crates += bl.crates;
+        b.kg = Math.round((b.kg + bl.kg) * 100) / 100;
+        if (bl.isKgDisplay) b.isKgDisplay = true;
+        if (bl.isSubSale) b.isSubSale = true;
+      }
+
+      const groundCrates = Math.max(0, arrCrates - onTargetSold.crates);
+      const groundKg = isKgCons
+        ? Math.max(0, Math.round((arrKg - onTargetSold.kg) * 100) / 100)
+        : Math.max(0, Math.round((onTargetSold.openedKg - onTargetSold.kg) * 100) / 100);
+      const varieties = [...new Set(items.map(it => it.variety).filter(Boolean))].join(', ');
+
+      todayParties.push({
+        consignmentId: consId,
+        consignmentNo: c.consignmentNo || '',
+        dealerName: c.dealerName || 'Party',
+        varieties,
+        isKg: isKgCons,
+        hasGroundKg: isKgCons || groundKg > 0,
+        arrivalCrates: arrCrates,
+        arrivalKg: Math.round(arrKg * 100) / 100,
+        groundCrates,
+        groundKg,
+        buyers: Array.from(buyerMap.values())
+      });
+    }
+  }
+
+  // Also capture any unlinked sales (no consignmentId) on targetDate into previousGroundSalesList
+  for (const s of daySales) {
+    for (const line of (s.lines || [])) {
+      if (!line.consignmentId) {
+        const { crates, kg, isKgDisplay, isSubSale } = getSaleLineCrateAndKg(line, null);
+        previousGroundSalesList.push({
+          buyerName: s.buyerName || 'Buyer',
+          dealerName: line.dealerName || 'Unlinked Stock',
+          variety: line.variety || '',
+          crates,
+          kg,
+          isKgDisplay,
+          isSubSale
+        });
+      }
+    }
+  }
+
+  const todayGroundStockCrates = Math.max(0, previousGroundStockCrates + todayArrivalsCrates - todaySalesCrates);
+  const todayGroundStockKg = Math.max(
+    0,
+    Math.round((previousGroundStockKg + todayArrivalsKg + todayNonKgOpenedKg - todaySalesKg) * 100) / 100
+  );
+
+  return {
+    date: targetDate,
+    companyName: settings.companyName || 'Al Haseena Exports',
+    harborLocation: settings.harborLocation || '',
+    page1: {
+      cashSales: cashSalesList,
+      cashSalesTotal,
+      cashExpenses: cashExpensesList,
+      cashExpensesTotal,
+      creditSales: creditSalesList,
+      creditSalesTotal,
+      receivedSummary: {
+        cashSales: cashSalesTotal,
+        cashCollections: cashCollectionsTotal,
+        gpay: gpayTotal,
+        bankTransfers,
+        totalAmountReceived
+      }
+    },
+    page2: {
+      stockSummary: {
+        previousGroundStock: previousGroundStockCrates,
+        previousGroundStockKg: Math.round(previousGroundStockKg * 100) / 100,
+        previousGroundHasKg,
+        todayArrivals: todayArrivalsCrates,
+        todayArrivalsKg: Math.round(todayArrivalsKg * 100) / 100,
+        todayArrivalsHasKg,
+        todaySales: todaySalesCrates,
+        todaySalesKg: Math.round(todaySalesKg * 100) / 100,
+        todaySalesHasKg,
+        todayGroundStock: todayGroundStockCrates,
+        todayGroundStockKg,
+        todayGroundHasKg: todayGroundStockKg > 0 || (previousGroundHasKg || todayArrivalsHasKg)
+      },
+      todayArrivalsList: todayParties.map(p => ({
+        consignmentId: p.consignmentId,
+        dealerName: p.dealerName,
+        varieties: p.varieties,
+        isKg: p.isKg,
+        crates: p.arrivalCrates,
+        kg: p.arrivalKg
+      })),
+      parties: todayParties,
+      previousGroundSales: previousGroundSalesList
+    }
+  };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // STATEMENT GENERATOR (PURCHASES ONLY, SALES ONLY, OR COMBINED)
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -2271,28 +2679,134 @@ async function getContactFullStatement(contactId, mode = 'all') {
 // HTTP SERVER & API ROUTES
 // ─────────────────────────────────────────────────────────────────────────────
 
+const MAX_BODY_BYTES = 5 * 1024 * 1024; // 5 MB max JSON request payload
+
+const ALLOWED_ORIGINS = new Set([
+  `http://127.0.0.1:${PORT}`,
+  `http://localhost:${PORT}`,
+  `http://[::1]:${PORT}`,
+  ...String(process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean)
+]);
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'no-referrer'
+};
+
+function getCorsHeaders(req) {
+  const origin = req && req.headers ? req.headers.origin : '';
+  const headers = { 'Vary': 'Origin' };
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
+    headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+  }
+  return headers;
+}
+
+function safeEqualSecret(a, b) {
+  const hashA = crypto.createHash('sha256').update(String(a || '')).digest();
+  const hashB = crypto.createHash('sha256').update(String(b || '')).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+const authRateMap = new Map();
+function checkAuthRateLimit(req, bucket = 'auth', maxAttempts = 5, windowMs = 60000) {
+  const ip = (req && req.socket && req.socket.remoteAddress) || 'local';
+  const key = `${bucket}:${ip}`;
+  const now = Date.now();
+  const rec = authRateMap.get(key) || { count: 0, resetAt: now + windowMs };
+  if (now > rec.resetAt) {
+    rec.count = 0;
+    rec.resetAt = now + windowMs;
+  }
+  if (rec.count >= maxAttempts) {
+    return false;
+  }
+  authRateMap.set(key, rec);
+  return true;
+}
+
+function recordAuthFailure(req, bucket = 'auth', windowMs = 60000) {
+  const ip = (req && req.socket && req.socket.remoteAddress) || 'local';
+  const key = `${bucket}:${ip}`;
+  const now = Date.now();
+  const rec = authRateMap.get(key) || { count: 0, resetAt: now + windowMs };
+  if (now > rec.resetAt) {
+    rec.count = 0;
+    rec.resetAt = now + windowMs;
+  }
+  rec.count += 1;
+  authRateMap.set(key, rec);
+}
+
+function clearAuthFailures(req, bucket = 'auth') {
+  const ip = (req && req.socket && req.socket.remoteAddress) || 'local';
+  authRateMap.delete(`${bucket}:${ip}`);
+}
+
+function sanitizeSettingsForClient(settings) {
+  const clean = { ...(Array.isArray(settings) || !settings ? getDefaultSettings() : settings) };
+  delete clean._id;
+  const hasPin = !!String(clean.settingsPin || '').trim();
+  delete clean.settingsPin;
+  clean.hasSettingsPin = hasPin;
+  return clean;
+}
+
 function sendJson(res, data, status = 200) {
+  const req = reqContext.getStore();
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+    ...SECURITY_HEADERS,
+    ...getCorsHeaders(req)
   });
   res.end(JSON.stringify(data));
 }
 
-function readBody(req) {
+function safeJsonParse(raw) {
+  return JSON.parse(raw, (key, value) => {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+    return value;
+  });
+}
+
+function readBody(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
-    let raw = '';
-    req.on('data', chunk => { raw += chunk; });
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+    req.on('data', chunk => {
+      if (settled) return;
+      totalBytes += chunk.length;
+      if (totalBytes > maxBytes) {
+        settled = true;
+        const err = new Error('Request payload exceeds maximum allowed size');
+        err.statusCode = 413;
+        req.destroy();
+        reject(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => {
+      if (settled) return;
+      settled = true;
       try {
-        resolve(raw ? JSON.parse(raw) : {});
+        const raw = Buffer.concat(chunks).toString('utf8');
+        resolve(raw ? safeJsonParse(raw) : {});
       } catch (err) {
+        err.statusCode = 400;
         reject(err);
       }
     });
-    req.on('error', reject);
+    req.on('error', err => {
+      if (!settled) {
+        settled = true;
+        reject(err);
+      }
+    });
   });
 }
 
@@ -2308,23 +2822,39 @@ const MIME_TYPES = {
 };
 
 function serveStatic(req, res, pathname) {
-  let safePath = pathname === '/' ? '/index.html' : pathname;
-  safePath = path.normalize(safePath).replace(/^(\.\.[\/\\])+/, '');
-  const filePath = path.join(FRONTEND_DIR, safePath);
+  let decodedPath = pathname === '/' ? '/index.html' : pathname;
+  try {
+    decodedPath = decodeURIComponent(decodedPath);
+  } catch {
+    res.writeHead(400, SECURITY_HEADERS);
+    return res.end('Bad Request');
+  }
+  const relPath = decodedPath.replace(/^[\\/]+/, '');
+  if (/(?:^|[\\/])\./.test(relPath)) {
+    res.writeHead(403, SECURITY_HEADERS);
+    return res.end('Forbidden');
+  }
+  const resolvedPath = path.resolve(FRONTEND_DIR, relPath);
+  if (resolvedPath !== FRONTEND_DIR && !resolvedPath.startsWith(FRONTEND_DIR + path.sep)) {
+    res.writeHead(403, SECURITY_HEADERS);
+    return res.end('Forbidden');
+  }
 
+  let filePath = resolvedPath;
   if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
     // Fallback to index.html for SPA
-    const indexPath = path.join(FRONTEND_DIR, 'index.html');
-    if (fs.existsSync(indexPath)) {
+    filePath = path.join(FRONTEND_DIR, 'index.html');
+    if (fs.existsSync(filePath)) {
       res.writeHead(200, {
         'Content-Type': 'text/html; charset=utf-8',
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         'Pragma': 'no-cache',
-        'Expires': '0'
+        'Expires': '0',
+        ...SECURITY_HEADERS
       });
-      return fs.createReadStream(indexPath).pipe(res);
+      return fs.createReadStream(filePath).pipe(res);
     }
-    res.writeHead(404);
+    res.writeHead(404, SECURITY_HEADERS);
     return res.end('Not Found');
   }
 
@@ -2334,22 +2864,41 @@ function serveStatic(req, res, pathname) {
     'Content-Type': contentType,
     'Cache-Control': 'no-cache, no-store, must-revalidate',
     'Pragma': 'no-cache',
-    'Expires': '0'
+    'Expires': '0',
+    ...SECURITY_HEADERS
   });
   fs.createReadStream(filePath).pipe(res);
 }
 
-const server = http.createServer(async (req, res) => {
+const handleHttpRequest = async (req, res) => {
   // CORS Preflight
   if (req.method === 'OPTIONS') {
-    res.writeHead(204, {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-    });
+    const cors = getCorsHeaders(req);
+    if (!cors['Access-Control-Allow-Origin'] && req.headers.origin) {
+      res.writeHead(403, SECURITY_HEADERS);
+      return res.end();
+    }
+    res.writeHead(204, { ...SECURITY_HEADERS, ...cors });
     return res.end();
   }
 
+  // CSRF / Cross-Origin Protection for State-Changing Requests
+  if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
+    const origin = req.headers.origin;
+    const secFetchSite = req.headers['sec-fetch-site'];
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      return sendJson(res, { error: 'Forbidden cross-origin request' }, 403);
+    }
+    if (!origin && secFetchSite === 'cross-site') {
+      return sendJson(res, { error: 'Forbidden cross-site request' }, 403);
+    }
+    const contentLen = Number(req.headers['content-length'] || 0);
+    if (contentLen > MAX_BODY_BYTES) {
+      return sendJson(res, { error: 'Request payload exceeds maximum allowed size' }, 413);
+    }
+  }
+
+  return reqContext.run(req, async () => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
   const searchParams = urlObj.searchParams;
@@ -2382,16 +2931,26 @@ const server = http.createServer(async (req, res) => {
   // ── Auth API ──
   if (req.method === 'POST' && pathname === '/api/auth/login') {
     try {
+      if (!checkAuthRateLimit(req, 'login', 5, 60000)) {
+        return sendJson(res, { error: 'Too many login attempts. Try again in a minute.' }, 429);
+      }
+      const envUser = String(process.env.ADMIN_USERNAME || '').trim();
+      const envPass = String(process.env.ADMIN_PASSWORD || '').trim();
+      if (!envUser || !envPass) {
+        return sendJson(res, { error: 'Authentication is not configured in server environment (.env)' }, 503);
+      }
       const body = await readBody(req);
       const user = String(body.username || '').trim();
       const pass = String(body.password || '').trim();
 
-      if ((user === 'admin' && pass === 'admin123') || (user === '9841021203' && pass === 'Msbdeen@21203')) {
-        return sendJson(res, { ok: true, user: { username: user, name: 'M S Bhathrudeen', role: 'admin' } });
+      if (safeEqualSecret(user, envUser) && safeEqualSecret(pass, envPass)) {
+        clearAuthFailures(req, 'login');
+        return sendJson(res, { ok: true, user: { username: user, name: 'Admin', role: 'admin' } });
       }
+      recordAuthFailure(req, 'login', 60000);
       return sendJson(res, { error: 'Invalid username or password' }, 401);
     } catch (e) {
-      return sendJson(res, { error: e.message }, 500);
+      return sendJson(res, { error: e.message }, e.statusCode || 500);
     }
   }
 
@@ -3562,7 +4121,8 @@ const server = http.createServer(async (req, res) => {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="${safeFileName}"`,
         'Cache-Control': 'no-store',
-        'Access-Control-Allow-Origin': '*'
+        ...SECURITY_HEADERS,
+        ...getCorsHeaders(req)
       });
       return res.end(Buffer.from(buffer));
     } catch (err) {
@@ -3782,24 +4342,57 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // ── Daily Report API (2-Page Summary) ──
+  if (req.method === 'GET' && pathname === '/api/reports/daily') {
+    try {
+      const dateParam = searchParams.get('date') || '';
+      const report = await buildDailyReportData(dateParam);
+      return sendJson(res, report);
+    } catch (err) {
+      console.error('Daily report error:', err);
+      return sendJson(res, { error: err.message }, 500);
+    }
+  }
+
+  async function loadStoredSettings(database) {
+    let stored = null;
+    if (useLocalStorage) {
+      stored = readJsonFile('settings.json', null);
+    } else {
+      stored = await database.collection('settings').findOne({ _id: 'app_settings' });
+    }
+    return (!stored || Array.isArray(stored)) ? getDefaultSettings() : { ...getDefaultSettings(), ...stored };
+  }
+
   // ── Settings API ──
   if (req.method === 'GET' && pathname === '/api/settings') {
     try {
       const database = await connectDb();
-      let settings = null;
-      if (useLocalStorage) {
-        settings = readJsonFile('settings.json', null);
-      } else {
-        settings = await database.collection('settings').findOne({ _id: 'app_settings' });
-      }
-      if (!settings || Array.isArray(settings)) {
-        settings = getDefaultSettings();
-      } else {
-        settings = { ...getDefaultSettings(), ...settings };
-      }
-      return sendJson(res, settings);
+      const settings = await loadStoredSettings(database);
+      return sendJson(res, sanitizeSettingsForClient(settings));
     } catch (err) {
       return sendJson(res, { error: err.message }, 500);
+    }
+  }
+
+  if (req.method === 'POST' && pathname === '/api/settings/verify-pin') {
+    try {
+      if (!checkAuthRateLimit(req, 'pin', 5, 60000)) {
+        return sendJson(res, { error: 'Too many invalid PIN attempts. Wait 1 minute.' }, 429);
+      }
+      const body = await readBody(req);
+      const pin = String(body.pin || '').trim();
+      const database = await connectDb();
+      const settings = await loadStoredSettings(database);
+      const validPin = String(settings.settingsPin || process.env.DEFAULT_SETTINGS_PIN || '8181').trim();
+      if (pin && safeEqualSecret(pin, validPin)) {
+        clearAuthFailures(req, 'pin');
+        return sendJson(res, { ok: true });
+      }
+      recordAuthFailure(req, 'pin', 60000);
+      return sendJson(res, { error: 'Incorrect PIN. Access denied.' }, 403);
+    } catch (err) {
+      return sendJson(res, { error: err.message }, err.statusCode || 500);
     }
   }
 
@@ -3807,35 +4400,59 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readBody(req);
       const database = await connectDb();
-      const current = (useLocalStorage ? readJsonFile('settings.json', null) : await database.collection('settings').findOne({ _id: 'app_settings' })) || getDefaultSettings();
+      const current = await loadStoredSettings(database);
+      const existingPin = String(current.settingsPin || process.env.DEFAULT_SETTINGS_PIN || '8181').trim();
+
+      const { currentPin, settingsPin: requestedNewPin, hasSettingsPin: _ignoredHasPin, ...restBody } = (body && typeof body === 'object' ? body : {});
+      let finalPin = existingPin;
+      if (requestedNewPin !== undefined && String(requestedNewPin).trim() !== '') {
+        const cleanNewPin = String(requestedNewPin).trim();
+        if (!/^\d{4,8}$/.test(cleanNewPin)) {
+          return sendJson(res, { error: 'Security PIN must be 4 to 8 digits' }, 400);
+        }
+        if (cleanNewPin !== existingPin) {
+          if (!currentPin || !safeEqualSecret(String(currentPin).trim(), existingPin)) {
+            return sendJson(res, { error: 'Valid current PIN is required to change Security PIN' }, 403);
+          }
+          finalPin = cleanNewPin;
+        }
+      }
+
       const updated = {
-        ...(Array.isArray(current) ? getDefaultSettings() : current),
-        ...body,
+        ...current,
+        ...restBody,
+        settingsPin: finalPin,
         updatedAt: new Date().toISOString()
       };
+      delete updated._id;
       if (useLocalStorage) {
         writeJsonFile('settings.json', updated);
       } else {
         await database.collection('settings').replaceOne({ _id: 'app_settings' }, { _id: 'app_settings', ...updated }, { upsert: true });
       }
-      return sendJson(res, updated);
+      return sendJson(res, sanitizeSettingsForClient(updated));
     } catch (err) {
-      return sendJson(res, { error: err.message }, 500);
+      return sendJson(res, { error: err.message }, err.statusCode || 500);
     }
   }
 
   // ── Reset / Clear All Business Data ──
   if (req.method === 'POST' && pathname === '/api/system/reset-data') {
     try {
+      if (!checkAuthRateLimit(req, 'reset', 5, 60000)) {
+        return sendJson(res, { error: 'Too many invalid PIN attempts. Wait 1 minute.' }, 429);
+      }
       const body = await readBody(req);
       const pin = String(body.pin || '').trim();
-      const settings = (useLocalStorage ? readJsonFile('settings.json', null) : await (await connectDb()).collection('settings').findOne({ _id: 'app_settings' })) || getDefaultSettings();
-      const validPin = String(settings.settingsPin || '8181').trim();
-      if (pin !== validPin) {
+      const database = await connectDb();
+      const settings = await loadStoredSettings(database);
+      const validPin = String(settings.settingsPin || process.env.DEFAULT_SETTINGS_PIN || '8181').trim();
+      if (!pin || !safeEqualSecret(pin, validPin)) {
+        recordAuthFailure(req, 'reset', 60000);
         return sendJson(res, { error: 'Invalid Security PIN' }, 403);
       }
+      clearAuthFailures(req, 'reset');
 
-      const database = await connectDb();
       await database.collection('consignments').deleteMany({});
       await database.collection('sales').deleteMany({});
       await database.collection('settlements').deleteMany({});
@@ -3884,7 +4501,7 @@ const server = http.createServer(async (req, res) => {
       const products = await database.collection('products').find({}).toArray();
       const bank_accounts = useLocalStorage ? readJsonFile('bank_accounts.json', getDefaultBankAccounts()) : await database.collection('bank_accounts').find({}).toArray();
       const treasury_transactions = useLocalStorage ? readJsonFile('treasury_transactions.json', []) : await database.collection('treasury_transactions').find({}).toArray();
-      const settings = useLocalStorage ? readJsonFile('settings.json', getDefaultSettings()) : (await database.collection('settings').findOne({ _id: 'app_settings' }) || getDefaultSettings());
+      const settings = sanitizeSettingsForClient(await loadStoredSettings(database));
       return sendJson(res, {
         app: 'Billify',
         version: '1.0.0',
@@ -3910,13 +4527,33 @@ const server = http.createServer(async (req, res) => {
   // ── Backup Restore API ──
   if (req.method === 'POST' && pathname === '/api/backup/restore') {
     try {
+      if (!checkAuthRateLimit(req, 'restore', 5, 60000)) {
+        return sendJson(res, { error: 'Too many restore attempts. Wait 1 minute.' }, 429);
+      }
       const body = await readBody(req);
+      const database = await connectDb();
+      const storedSettings = await loadStoredSettings(database);
+      const validPin = String(storedSettings.settingsPin || process.env.DEFAULT_SETTINGS_PIN || '8181').trim();
+      const pin = String(body && body.pin ? body.pin : '').trim();
+      if (!pin || !safeEqualSecret(pin, validPin)) {
+        recordAuthFailure(req, 'restore', 60000);
+        return sendJson(res, { error: 'Valid Security PIN is required to restore database backup' }, 403);
+      }
+      clearAuthFailures(req, 'restore');
+
       const payload = body && body.data ? body.data : body;
-      if (!payload || typeof payload !== 'object') {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
         return sendJson(res, { error: 'Invalid backup payload format' }, 400);
       }
 
-      const database = await connectDb();
+      const normalizers = {
+        contacts: normalizeContact,
+        consignments: normalizeConsignment,
+        sales: normalizeSale,
+        settlements: normalizeSettlement,
+        payments: normalizePayment
+      };
+
       const collections = [
         'consignments',
         'contacts',
@@ -3931,17 +4568,25 @@ const server = http.createServer(async (req, res) => {
 
       for (const col of collections) {
         if (Array.isArray(payload[col])) {
+          const cleanDocs = payload[col]
+            .filter(item => item && typeof item === 'object' && !Array.isArray(item))
+            .map(item => normalizers[col] ? normalizers[col](item) : item);
           await database.collection(col).deleteMany({});
-          if (payload[col].length > 0) {
-            await database.collection(col).insertMany(payload[col]);
+          if (cleanDocs.length > 0) {
+            await database.collection(col).insertMany(cleanDocs);
           }
-          writeJsonFile(`${col}.json`, payload[col]);
+          writeJsonFile(`${col}.json`, cleanDocs);
         }
       }
 
-      if (payload.settings && typeof payload.settings === 'object') {
-        const cleanSettings = { ...payload.settings };
-        delete cleanSettings._id;
+      if (payload.settings && typeof payload.settings === 'object' && !Array.isArray(payload.settings)) {
+        const { settingsPin: _ignoredPin, hasSettingsPin: _ignoredHasPin, _id: _ignoredId, ...safeSettings } = payload.settings;
+        const cleanSettings = {
+          ...storedSettings,
+          ...safeSettings,
+          settingsPin: storedSettings.settingsPin || validPin,
+          updatedAt: new Date().toISOString()
+        };
         if (!useLocalStorage) {
           await database.collection('settings').replaceOne(
             { _id: 'app_settings' },
@@ -3963,17 +4608,28 @@ const server = http.createServer(async (req, res) => {
     return serveStatic(req, res, pathname);
   }
 
-  res.writeHead(405);
+  res.writeHead(405, SECURITY_HEADERS);
   res.end('Method Not Allowed');
-});
+  });
+};
+
+const server = http.createServer(handleHttpRequest);
 
 if (require.main === module) {
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`Fish Brokerage ERP Server running at http://localhost:${PORT}`);
+  const bindHost = process.env.HOST || '127.0.0.1';
+  server.listen(PORT, bindHost, () => {
+    console.log(`Fish Brokerage ERP Server running at http://${bindHost}:${PORT}`);
   });
+  let ipv6Server = null;
+  if (!process.env.HOST) {
+    ipv6Server = http.createServer(handleHttpRequest);
+    ipv6Server.on('error', () => {});
+    ipv6Server.listen(PORT, '::1');
+  }
 
   const handleShutdown = async (signal) => {
     console.log(`\nReceived ${signal}, gracefully shutting down Billify ERP server...`);
+    if (ipv6Server) { try { ipv6Server.close(); } catch {} }
     server.close(async () => {
       console.log('HTTP server closed.');
       if (client) {
@@ -3997,4 +4653,4 @@ if (require.main === module) {
   process.on('SIGINT', () => handleShutdown('SIGINT'));
 }
 
-module.exports = { server, connectDb, getCashAndBankExpenses, buildExpensesExcelWorkbook };
+module.exports = { server, connectDb, getCashAndBankExpenses, buildExpensesExcelWorkbook, buildDailyReportData };
