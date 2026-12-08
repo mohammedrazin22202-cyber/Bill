@@ -2685,8 +2685,17 @@ const ALLOWED_ORIGINS = new Set([
   `http://127.0.0.1:${PORT}`,
   `http://localhost:${PORT}`,
   `http://[::1]:${PORT}`,
+  ...(process.env.RENDER_EXTERNAL_URL ? [String(process.env.RENDER_EXTERNAL_URL).trim()] : []),
   ...String(process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean)
 ]);
+
+function isAllowedOrigin(req, origin) {
+  if (!origin) return true;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  const host = req && req.headers ? String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim() : '';
+  if (host && (origin === `https://${host}` || origin === `http://${host}`)) return true;
+  return false;
+}
 
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -2697,7 +2706,7 @@ const SECURITY_HEADERS = {
 function getCorsHeaders(req) {
   const origin = req && req.headers ? req.headers.origin : '';
   const headers = { 'Vary': 'Origin' };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
+  if (origin && isAllowedOrigin(req, origin)) {
     headers['Access-Control-Allow-Origin'] = origin;
     headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
     headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
@@ -2871,6 +2880,7 @@ function serveStatic(req, res, pathname) {
 }
 
 const handleHttpRequest = async (req, res) => {
+  return reqContext.run(req, async () => {
   // CORS Preflight
   if (req.method === 'OPTIONS') {
     const cors = getCorsHeaders(req);
@@ -2886,7 +2896,7 @@ const handleHttpRequest = async (req, res) => {
   if (['POST', 'PUT', 'DELETE'].includes(req.method)) {
     const origin = req.headers.origin;
     const secFetchSite = req.headers['sec-fetch-site'];
-    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+    if (origin && !isAllowedOrigin(req, origin)) {
       return sendJson(res, { error: 'Forbidden cross-origin request' }, 403);
     }
     if (!origin && secFetchSite === 'cross-site') {
@@ -2898,7 +2908,6 @@ const handleHttpRequest = async (req, res) => {
     }
   }
 
-  return reqContext.run(req, async () => {
   const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = urlObj.pathname;
   const searchParams = urlObj.searchParams;
@@ -4616,12 +4625,20 @@ const handleHttpRequest = async (req, res) => {
 const server = http.createServer(handleHttpRequest);
 
 if (require.main === module) {
-  const bindHost = process.env.HOST || '127.0.0.1';
+  const isCloudEnv = !!(
+    process.env.RENDER ||
+    process.env.RENDER_SERVICE_ID ||
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.RAILWAY_ENVIRONMENT ||
+    process.env.FLY_APP_NAME ||
+    process.env.DYNO
+  );
+  const bindHost = process.env.HOST || (isCloudEnv ? '0.0.0.0' : '127.0.0.1');
   server.listen(PORT, bindHost, () => {
     console.log(`Fish Brokerage ERP Server running at http://${bindHost}:${PORT}`);
   });
   let ipv6Server = null;
-  if (!process.env.HOST) {
+  if (!process.env.HOST && bindHost === '127.0.0.1') {
     ipv6Server = http.createServer(handleHttpRequest);
     ipv6Server.on('error', () => {});
     ipv6Server.listen(PORT, '::1');
