@@ -9604,7 +9604,7 @@ function viewArrivalDetails(id) {
   const bodyEl = document.getElementById('arrDetailModalBody');
   const footerEl = document.getElementById('arrDetailModalFooter');
 
-  if (titleEl) titleEl.innerHTML = `<i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Arrival: ${c.dealerName}`;
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-truck-ramp-box" style="color:#0084ff;"></i> Arrival: ${escapeHtml(c.dealerName)}`;
   if (subEl) subEl.textContent = `${c.consignmentNo || 'INW-' + c.id} • Date: ${formatDateDDMMYYYY(c.date)}`;
 
   // Collect sales linked to this consignment
@@ -9640,7 +9640,7 @@ function viewArrivalDetails(id) {
     const leftTxt = looseLeft > 0 ? (left > 0 ? `${left} Cr + ${looseLeft} KG` : `${looseLeft} KG`) : left;
     return `
       <tr>
-        <td><strong>${it.variety || 'Fish'}</strong>${wt > 0 ? ` <span style="font-size:11px; color:#64748b;">(${wt} KG)</span>` : ''}</td>
+        <td><strong>${escapeHtml(it.variety || 'Fish')}</strong>${wt > 0 ? ` <span style="font-size:11px; color:#64748b;">(${wt} KG)</span>` : ''}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700;">${rec}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">${sold}${looseLeft > 0 ? ' (open)' : ''}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:${(left > 0 || looseLeft > 0) ? '#0084ff' : '#64748b'};">${leftTxt}</td>
@@ -9652,8 +9652,8 @@ function viewArrivalDetails(id) {
     ? linkedSales.map(ls => `
       <tr>
         <td>${formatDateDDMMYYYY(ls.date)}</td>
-        <td><strong style="cursor:pointer; color:#0284c7;" onclick="closeModal('arrivalDetailsModal'); viewSaleBill(${ls.saleId})">${ls.buyerName}</strong></td>
-        <td>${ls.variety}${ls.isSubSale ? ' <span class="badge badge-amber" style="font-size:9.5px;">SUB</span>' : ''}</td>
+        <td><strong style="cursor:pointer; color:#0284c7;" onclick="closeModal('arrivalDetailsModal'); viewSaleBill(${Number(ls.saleId)})">${escapeHtml(ls.buyerName)}</strong></td>
+        <td>${escapeHtml(ls.variety)}${ls.isSubSale ? ' <span class="badge badge-amber" style="font-size:9.5px;">SUB</span>' : ''}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700;">${ls.crates > 0 ? ls.crates : (ls.qtyKg > 0 ? `${ls.qtyKg} KG` : 0)}</td>
         <td class="num" style="font-family:var(--font-mono);">₹${ls.rate.toLocaleString('en-IN')}</td>
         <td class="num" style="font-family:var(--font-mono); font-weight:700; color:#059669;">₹${ls.amount.toLocaleString('en-IN')}</td>
@@ -9666,7 +9666,7 @@ function viewArrivalDetails(id) {
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; background:#f8fafc; padding:12px 14px; border-radius:10px; border:1px solid #e2e8f0;">
         <div>
           <div style="font-size:11.5px; color:#64748b;">Dealer</div>
-          <div style="font-size:15px; font-weight:800; color:#0f172a;">${c.dealerName}</div>
+          <div style="font-size:15px; font-weight:800; color:#0f172a;">${escapeHtml(c.dealerName)}</div>
         </div>
         <div>
           <div style="font-size:11.5px; color:#64748b;">Arrival Date</div>
@@ -9695,9 +9695,9 @@ function viewArrivalDetails(id) {
 
       ${(c.vehicleNo || c.driverPhone || c.lorryBhada > 0) ? `
         <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 12px; margin-bottom:14px; font-size:12px; color:#92400e; display:flex; gap:16px; flex-wrap:wrap;">
-          ${c.vehicleNo ? `<span><strong>Vehicle:</strong> ${c.vehicleNo}</span>` : ''}
-          ${c.driverPhone ? `<span><strong>Driver:</strong> ${c.driverPhone}</span>` : ''}
-          ${c.lorryBhada > 0 ? `<span><strong>Lorry Bhada:</strong> ₹${Number(c.lorryBhada).toLocaleString('en-IN')} (${c.lorryBhadaMode || 'Cash'})</span>` : ''}
+          ${c.vehicleNo ? `<span><strong>Vehicle:</strong> ${escapeHtml(c.vehicleNo)}</span>` : ''}
+          ${c.driverPhone ? `<span><strong>Driver:</strong> ${escapeHtml(c.driverPhone)}</span>` : ''}
+          ${c.lorryBhada > 0 ? `<span><strong>Lorry Bhada:</strong> ₹${Number(c.lorryBhada).toLocaleString('en-IN')} (${escapeHtml(c.lorryBhadaMode || 'Cash')})</span>` : ''}
         </div>
       ` : ''}
 
@@ -16442,7 +16442,7 @@ function previewStockContribution(varietyName) {
 
   const titleEl = document.getElementById('stockContribModalTitle');
   const subEl = document.getElementById('stockContribModalSub');
-  if (titleEl) titleEl.innerHTML = `<i class="fas fa-boxes-stacked" style="color:#0084ff;"></i> Consignment Preview: ${item.variety}`;
+  if (titleEl) titleEl.innerHTML = `<i class="fas fa-boxes-stacked" style="color:#0084ff;"></i> Consignment Preview: ${escapeHtml(item.variety)}`;
   if (subEl) subEl.textContent = `Consignors contributing to live godown stock (${totalKg > 0 ? totalKg + ' KG' : ''}${totalKg > 0 && totalCrates > 0 ? ' • ' : ''}${totalCrates > 0 ? totalCrates + ' Crates' : ''}) across ${dealers.length} active dealer${dealers.length === 1 ? '' : 's'}`;
 
   // Color palette for segments
@@ -16452,7 +16452,7 @@ function previewStockContribution(varietyName) {
   const segmentBars = dealers.map((d, idx) => {
     const color = colors[idx % colors.length];
     const pct = totalKg > 0 ? d.percentOfWeight : d.percentOfCrates;
-    return `<div style="background:${color}; width:${pct}%; height:100%; transition:width 0.3s;" title="${d.name}: ${pct}% (${d.kg ? d.kg + ' KG' : d.crates + ' crates'})"></div>`;
+    return `<div style="background:${color}; width:${pct}%; height:100%; transition:width 0.3s;" title="${escapeHtml(d.name)}: ${pct}% (${d.kg ? d.kg + ' KG' : d.crates + ' crates'})"></div>`;
   }).join('');
 
   // Legend items
@@ -16463,7 +16463,7 @@ function previewStockContribution(varietyName) {
     return `
       <div style="display:flex; align-items:center; gap:8px; font-size:12.5px;">
         <span style="display:inline-block; width:12px; height:12px; border-radius:3px; background:${color};"></span>
-        <strong style="color:#0f172a;">${d.name}:</strong>
+        <strong style="color:#0f172a;">${escapeHtml(d.name)}:</strong>
         <span style="color:#475569;">${weightText}</span>
         <span style="font-weight:800; font-family:var(--font-mono); color:${color};">(${pct}%)</span>
       </div>
@@ -16479,7 +16479,7 @@ function previewStockContribution(varietyName) {
         <td style="padding:10px 14px;">
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="width:9px; height:9px; border-radius:50%; background:${color};"></span>
-            <strong style="color:#0f172a; font-size:13.5px;">${d.name}</strong>
+            <strong style="color:#0f172a; font-size:13.5px;">${escapeHtml(d.name)}</strong>
           </div>
         </td>
         <td class="num" style="padding:10px 14px; font-weight:700; font-family:var(--font-mono); color:#6d28d9; text-align:right;">${d.crates} crates</td>
@@ -16489,8 +16489,8 @@ function previewStockContribution(varietyName) {
             ${pct}%
           </span>
         </td>
-        <td style="padding:10px 14px; color:#64748b; font-size:11.5px; font-family:var(--font-mono);">${d.consignmentNo}</td>
-        <td style="padding:10px 14px; color:#64748b; font-size:12px;">${d.date || '-'}</td>
+        <td style="padding:10px 14px; color:#64748b; font-size:11.5px; font-family:var(--font-mono);">${escapeHtml(d.consignmentNo)}</td>
+        <td style="padding:10px 14px; color:#64748b; font-size:12px;">${escapeHtml(d.date || '-')}</td>
       </tr>
     `;
   }).join('');
