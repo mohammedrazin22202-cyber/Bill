@@ -17176,7 +17176,7 @@ async function loadDailyReportPreview() {
     console.error('Daily report load error:', err);
     activeDailyReportData = null;
     if (container) {
-      container.innerHTML = `<div style="text-align:center; padding:32px; color:#dc2626;">Failed to load daily report: ${escapeExpenseHtml(err.message)}</div>`;
+      container.innerHTML = `<div style="text-align:center; padding:32px; color:#dc2626;">Failed to load daily report: ${escapeHtml(err.message)}</div>`;
     }
   }
 }
@@ -17194,10 +17194,10 @@ function renderDailyReportPreview(data) {
     const bodyRows = rows.length > 0
       ? rows.map((r, i) => `
           <tr>
-            <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${i + 1}. ${escapeExpenseHtml(r.name)}</td>
+            <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9;">${i + 1}. ${escapeHtml(r.name)}</td>
             <td style="padding:6px 10px; border-bottom:1px solid #f1f5f9; text-align:right; font-family:var(--font-mono); font-weight:600;">₹${Math.round(r.amount || 0).toLocaleString('en-IN')}</td>
           </tr>`).join('')
-      : `<tr><td colspan="2" style="padding:12px; text-align:center; color:#94a3b8; font-size:12px;">${emptyLabel}</td></tr>`;
+      : `<tr><td colspan="2" style="padding:12px; text-align:center; color:#94a3b8; font-size:12px;">${escapeHtml(emptyLabel)}</td></tr>`;
 
     return `
       <div style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; background:#ffffff;">
@@ -17229,13 +17229,13 @@ function renderDailyReportPreview(data) {
     ? (p2.parties || []).map((party, idx) => `
         <div style="border:1px solid #cbd5e1; border-radius:10px; padding:10px 12px; background:#ffffff;">
           <div style="font-weight:800; font-size:12.5px; color:#0f172a; border-bottom:1px solid #e2e8f0; padding-bottom:5px; margin-bottom:6px; display:flex; justify-content:space-between;">
-            <span>Party ${idx + 1}: ${escapeExpenseHtml(party.dealerName)}${party.varieties ? ` (${escapeExpenseHtml(party.varieties)})` : ''}</span>
+            <span>Party ${idx + 1}: ${escapeHtml(party.dealerName)}${party.varieties ? ` (${escapeHtml(party.varieties)})` : ''}</span>
             <span style="color:#0284c7;">Arrived: ${formatDailyQtyLabel(party.arrivalCrates, party.arrivalKg, party.isKg)}</span>
           </div>
           ${(party.buyers || []).length > 0
             ? party.buyers.map(b => `
                 <div style="display:flex; justify-content:space-between; font-size:12px; padding:2px 0;">
-                  <span>${escapeExpenseHtml(b.buyerName)}</span>
+                  <span>${escapeHtml(b.buyerName)}</span>
                   <span style="font-family:var(--font-mono); font-weight:600;">${formatDailyQtyLabel(b.crates, b.kg, b.isKgDisplay, b.isSubSale)}</span>
                 </div>`).join('')
             : '<div style="font-size:11.5px; color:#94a3b8; font-style:italic; padding:2px 0;">No buyer sales yet</div>'}
@@ -17254,7 +17254,7 @@ function renderDailyReportPreview(data) {
         </div>
         ${(p2.previousGroundSales || []).map(b => `
           <div style="display:flex; justify-content:space-between; font-size:12px; padding:2px 0;">
-            <span>${escapeExpenseHtml(b.buyerName)}${b.dealerName ? ` (${escapeExpenseHtml(b.dealerName)})` : ''}</span>
+            <span>${escapeHtml(b.buyerName)}${b.dealerName ? ` (${escapeHtml(b.dealerName)})` : ''}</span>
             <span style="font-family:var(--font-mono); font-weight:600;">${formatDailyQtyLabel(b.crates, b.kg, b.isKgDisplay, b.isSubSale)}</span>
           </div>`).join('')}
       </div>`
@@ -17300,16 +17300,23 @@ function renderDailyReportPreview(data) {
 }
 
 async function downloadDailyReportPDF() {
-  const targetDate = document.getElementById('dailyReportDate')?.value || getTodayIsoDate();
-  if (!activeDailyReportData || activeDailyReportData.date !== targetDate) {
-    await loadDailyReportPreview();
-  }
-  const data = activeDailyReportData;
-  if (!data) {
-    return showToast('Daily report data is unavailable.', 'error');
+  const btn = document.getElementById('btnDownloadDailyReportPdf');
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
   }
 
   try {
+    const targetDate = document.getElementById('dailyReportDate')?.value || getTodayIsoDate();
+    if (!activeDailyReportData || activeDailyReportData.date !== targetDate) {
+      await loadDailyReportPreview();
+    }
+    const data = activeDailyReportData;
+    if (!data) {
+      return showToast('Daily report data is unavailable.', 'error');
+    }
+
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF('p', 'mm', 'a4');
     const companyName = data.companyName || 'Al Haseena Exports';
@@ -17436,9 +17443,18 @@ async function downloadDailyReportPDF() {
     const arrivalsList = p2.todayArrivalsList || [];
     const arrDisplayRows = Math.max(1, arrivalsList.length);
     const arrBoxH = 20 + arrDisplayRows * 5.5;
+    if (leftY + arrBoxH > 282) {
+      doc.addPage();
+      drawStockPageChrome();
+      leftY = 14;
+      rightY = 14;
+    }
+    doc.setDrawColor(51, 65, 85);
+    doc.setLineWidth(0.3);
     doc.rect(leftX, leftY, colW, arrBoxH);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
     doc.text('TODAY ARRIVALS', leftX + colW / 2, leftY + 6.5, { align: 'center' });
 
     let arrRowY = leftY + 13;
@@ -17679,11 +17695,27 @@ async function downloadDailyReportPDF() {
       headerColor: [239, 246, 255]
     });
 
+    // Stamp clean page footers across all generated pages
+    const totalPages = doc.getNumberOfPages();
+    for (let p = 1; p <= totalPages; p++) {
+      doc.setPage(p);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`${companyName} · Daily Report (${dateLabel})`, 12, 293);
+      doc.text(`Page ${p} of ${totalPages}`, 198, 293, { align: 'right' });
+    }
+
     doc.save(`Al_Haseena_Daily_Report_${data.date}.pdf`);
     showToast('Daily Report PDF downloaded successfully!', 'success');
   } catch (err) {
     console.error('Daily Report PDF generation error:', err);
     showToast('Failed to generate Daily Report PDF: ' + err.message, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
   }
 }
 </script>
